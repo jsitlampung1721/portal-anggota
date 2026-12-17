@@ -325,6 +325,34 @@
                         </div>
                     </div>
                 </form>
+                function initPortalMap() {
+            if (!window.L || !document.getElementById('portal-map')) return;
+            const map = L.map('portal-map').setView([-2.5, 118], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+
+            let points = [
+                { label: 'Bandar Lampung', count: 145, lat: -5.4292, lng: 105.2611 },
+                { label: 'DKI Jakarta', count: 88, lat: -6.2088, lng: 106.8456 },
+                { label: 'Jawa Timur', count: 102, lat: -7.2575, lng: 112.7521 },
+                { label: 'Kalimantan', count: 64, lat: -0.7893, lng: 113.9213 },
+                { label: 'Sulawesi', count: 76, lat: -5.1477, lng: 119.4327 },
+                { label: 'Papua', count: 52, lat: -2.5337, lng: 140.7181 }
+            ];
+            try {
+                const saved = JSON.parse(localStorage.getItem('jsit_map_points'));
+                if (Array.isArray(saved)) points = saved;
+            } catch (e) {}
+
+            points.forEach(p => {
+                L.circleMarker([p.lat, p.lng], {
+                    radius: 8,
+                    fillColor: '#2563eb',
+                    color: '#fff',
+                    weight: 2,
+                    fillOpacity: 0.85
+                }).addTo(map).bindPopup(`<strong>${p.label}</strong>: ${p.count} Cabang`);
+            });
+        }
             </section>
 
             <!-- TAB 8: MENU SIDEBAR KUSTOM -->
