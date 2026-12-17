@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Admin — JSIT Wilayah Lampung</title>
-    <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256">
-    <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256">
+    <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256">
+    <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -31,8 +31,7 @@
     <style>
         body { font-family: 'Inter', sans-serif; }
         .sidebar-collapsed { width: 76px !important; }
-        .sidebar-collapsed .sb-label { display: none; }
-        .sidebar-collapsed .sb-header-text { display: none; }
+        .sidebar-collapsed .sb-label, .sidebar-collapsed .sb-header-text { display: none; }
         .sidebar-collapsed .sb-item { justify-content: center; padding-left: 0; padding-right: 0; }
         .search-expand { width: 38px; transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
         .search-expand.expanded { width: 220px; }
@@ -41,12 +40,12 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 flex">
 
-    <!-- ==================== SIDEBAR KIRI (COLLAPSIBLE & DINAMIS) ==================== -->
+    <!-- SIDEBAR KIRI -->
     <aside id="admin-sidebar" class="w-64 shrink-0 bg-gradient-to-b from-jsit-primary via-jsit-medium to-[#0b2e5e] text-white flex flex-col transition-all duration-300 sticky top-0 h-screen z-40 shadow-xl">
         <div class="p-4 flex items-center justify-between gap-2 border-b border-white/10">
             <div class="flex items-center gap-3 overflow-hidden">
                 <div class="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm p-1 flex items-center justify-center shadow shrink-0 overflow-hidden">
-                    <img src="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256" alt="Logo JSIT" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <img src="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256" alt="Logo JSIT" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                     <i class="fa-solid fa-mosque text-jsit-primary text-lg hidden"></i>
                 </div>
                 <div class="sb-header-text leading-tight truncate">
@@ -56,9 +55,7 @@
             </div>
         </div>
 
-        <nav id="sidebar-nav" class="flex-1 p-3 space-y-1.5 overflow-y-auto text-xs font-bold">
-            <!-- Dirender otomatis oleh JS berdasarkan hak akses & menu kustom -->
-        </nav>
+        <nav id="sidebar-nav" class="flex-1 p-3 space-y-1.5 overflow-y-auto text-xs font-bold"></nav>
 
         <div class="p-3 border-t border-white/10 space-y-2">
             <button onclick="toggleSidebar()" class="sb-item w-full px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-3 transition-all" title="Perlebar / Ciutkan Menu">
@@ -72,7 +69,7 @@
         </div>
     </aside>
 
-    <!-- ==================== KONTEN KANAN ==================== -->
+    <!-- KONTEN KANAN -->
     <div class="flex-1 flex flex-col min-w-0">
         <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-5 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -98,42 +95,34 @@
                             <p class="text-[11px] font-bold text-slate-400 uppercase">Total Anggota</p>
                             <p id="stat-anggota" class="text-2xl sm:text-3xl font-extrabold text-jsit-primary dark:text-sky-400 mt-1">1</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-jsit-primary dark:text-sky-400 flex items-center justify-center text-xl shrink-0">
-                            <i class="fa-solid fa-users"></i>
-                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-jsit-primary dark:text-sky-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-users"></i></div>
                     </div>
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
                         <div>
                             <p class="text-[11px] font-bold text-slate-400 uppercase">Total Dana Abadi</p>
                             <p id="stat-donasi" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">Rp0</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
-                            <i class="fa-solid fa-hand-holding-heart"></i>
-                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-hand-holding-heart"></i></div>
                     </div>
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
                         <div>
                             <p class="text-[11px] font-bold text-slate-400 uppercase">Agenda Aktif</p>
                             <p id="stat-agenda" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">5</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center text-xl shrink-0">
-                            <i class="fa-solid fa-calendar-days"></i>
-                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-calendar-days"></i></div>
                     </div>
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
                         <div>
-                            <p class="text-[11px] font-bold text-slate-400 uppercase">Info Running Text</p>
-                            <p id="stat-ticker" class="text-2xl sm:text-3xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">3</p>
+                            <p class="text-[11px] font-bold text-slate-400 uppercase">Total Layanan</p>
+                            <p id="stat-layanan" class="text-2xl sm:text-3xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">0</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl shrink-0">
-                            <i class="fa-solid fa-bullhorn"></i>
-                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-table-cells-large"></i></div>
                     </div>
                 </div>
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
                     <h3 class="font-bold text-sm sm:text-base text-jsit-primary dark:text-white mb-2">Selamat Datang, <span id="dash-admin-name">Administrator PW JSIT Lampung</span></h3>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Data anggota (termasuk integrasi Google Sheet & Excel), agenda kegiatan, teks pengumuman beserta tautannya, layanan & fasilitas anggota, serta menu sidebar kustom yang Anda kelola di sini otomatis tersinkronisasi dengan halaman login dan dashboard <strong>index.html</strong>.
+                        Seluruh data anggota, agenda, running text, <strong>Layanan & Fasilitas Anggota</strong> (ikon, teks, link, warna ikon & kolom), serta <strong>Pengaturan Halaman Portal Awal</strong> (menu atas, statistik peta sebaran, bagian Tentang, dan urutan tampilan) tersinkronisasi otomatis ke <strong>index.html</strong>.
                     </p>
                 </div>
             </section>
@@ -142,33 +131,18 @@
             <section id="sec-anggota" class="hidden space-y-4">
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-users text-jsit-accent"></i> Daftar Anggota JSIT Lampung
-                        </h2>
+                        <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2"><i class="fa-solid fa-users text-jsit-accent"></i> Daftar Anggota JSIT Lampung</h2>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openGsheetModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow flex items-center gap-1.5">
-                                <i class="fa-brands fa-google-drive"></i> Google Sheet
-                            </button>
-                            <label class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow flex items-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-file-import"></i> Import Excel
-                                <input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv" onchange="importExcelMembers(event)" class="hidden">
-                            </label>
-                            <button onclick="exportExcelMembers()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5">
-                                <i class="fa-solid fa-file-excel"></i> Unduh Excel
-                            </button>
-                            <button onclick="openMemberModal(-1)" class="px-4 py-2 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white text-xs font-bold shadow flex items-center gap-1.5">
-                                <i class="fa-solid fa-user-plus"></i> Tambah Anggota
-                            </button>
+                            <button onclick="openGsheetModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow flex items-center gap-1.5"><i class="fa-brands fa-google-drive"></i> Google Sheet</button>
+                            <label class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-file-import"></i> Import Excel<input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv" onchange="importExcelMembers(event)" class="hidden"></label>
+                            <button onclick="exportExcelMembers()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Unduh Excel</button>
+                            <button onclick="openMemberModal(-1)" class="px-4 py-2 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white text-xs font-bold shadow flex items-center gap-1.5"><i class="fa-solid fa-user-plus"></i> Tambah Anggota</button>
                         </div>
                     </div>
-
-                    <!-- Toolbar Pagination & Search Expandable -->
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 text-xs">
                         <div class="flex items-center gap-2">
                             <span class="text-slate-500 font-semibold">Tampilkan</span>
-                            <select id="pg-size-anggota" onchange="changePageSize('anggota', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">
-                                <option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
-                            </select>
+                            <select id="pg-size-anggota" onchange="changePageSize('anggota', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
                             <span id="pg-info-anggota" class="text-slate-400 font-medium hidden sm:inline">data</span>
                         </div>
                         <div class="flex items-center gap-2">
@@ -179,20 +153,10 @@
                             <div id="pg-nav-anggota" class="flex items-center gap-1"></div>
                         </div>
                     </div>
-
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 uppercase text-[11px]">
-                                <tr>
-                                    <th class="px-3 py-3 rounded-l-xl">NPA</th>
-                                    <th class="px-3 py-3">Nama Lengkap</th>
-                                    <th class="px-3 py-3">Username</th>
-                                    <th class="px-3 py-3">Password</th>
-                                    <th class="px-3 py-3">Peran / Role</th>
-                                    <th class="px-3 py-3">Unit Sekolah</th>
-                                    <th class="px-3 py-3">Status</th>
-                                    <th class="px-3 py-3 rounded-r-xl text-center">Aksi</th>
-                                </tr>
+                                <tr><th class="px-3 py-3 rounded-l-xl">NPA</th><th class="px-3 py-3">Nama Lengkap</th><th class="px-3 py-3">Username</th><th class="px-3 py-3">Password</th><th class="px-3 py-3">Peran</th><th class="px-3 py-3">Unit Sekolah</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 rounded-r-xl text-center">Aksi</th></tr>
                             </thead>
                             <tbody id="tbody-anggota" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
@@ -207,9 +171,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 text-xs">
                         <div class="flex items-center gap-2">
                             <span class="text-slate-500 font-semibold">Tampilkan</span>
-                            <select id="pg-size-donasi" onchange="changePageSize('donasi', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">
-                                <option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
-                            </select>
+                            <select id="pg-size-donasi" onchange="changePageSize('donasi', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
                             <span id="pg-info-donasi" class="text-slate-400 font-medium hidden sm:inline">data</span>
                         </div>
                         <div class="flex items-center gap-2">
@@ -231,38 +193,19 @@
                     <form onsubmit="addAgenda(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2.5 text-xs">
                         <input type="text" id="ag-day" placeholder="Tgl (mis: 29)" required class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <input type="text" id="ag-title" placeholder="Judul Kegiatan" required class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                        <select id="ag-cat" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                            <option value="Pengurus Wilayah">PW JSIT</option>
-                            <option value="Akademik">Akademik</option>
-                            <option value="Bidang">Pusat/Bidang</option>
-                            <option value="Libur">Libur Nasional</option>
-                        </select>
+                        <select id="ag-cat" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="Pengurus Wilayah">PW JSIT</option><option value="Akademik">Akademik</option><option value="Bidang">Pusat/Bidang</option><option value="Libur">Libur Nasional</option></select>
                         <input type="text" id="ag-loc" placeholder="Lokasi / Zoom" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <button type="submit" class="py-2.5 px-4 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold">+ Tambah</button>
                     </form>
-
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="text-slate-500 font-semibold">Tampilkan</span>
-                            <select id="pg-size-agenda" onchange="changePageSize('agenda', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">
-                                <option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
-                            </select>
-                            <span id="pg-info-agenda" class="text-slate-400 font-medium hidden sm:inline">data</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <div class="search-expand relative flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl h-9" onclick="expandSearch(this)">
-                                <button type="button" class="w-9 h-9 shrink-0 flex items-center justify-center text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></button>
-                                <input type="text" id="srch-agenda" oninput="handleTableSearch('agenda', this.value)" placeholder="Cari agenda..." class="w-full pr-3 bg-transparent text-xs focus:outline-none">
-                            </div>
-                            <div id="pg-nav-agenda" class="flex items-center gap-1"></div>
-                        </div>
+                        <div class="flex items-center gap-2"><span class="text-slate-500 font-semibold">Tampilkan</span><select id="pg-size-agenda" onchange="changePageSize('agenda', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select><span id="pg-info-agenda" class="text-slate-400 font-medium hidden sm:inline">data</span></div>
+                        <div class="flex items-center gap-2"><div class="search-expand relative flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl h-9" onclick="expandSearch(this)"><button type="button" class="w-9 h-9 shrink-0 flex items-center justify-center text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></button><input type="text" id="srch-agenda" oninput="handleTableSearch('agenda', this.value)" placeholder="Cari agenda..." class="w-full pr-3 bg-transparent text-xs focus:outline-none"></div><div id="pg-nav-agenda" class="flex items-center gap-1"></div></div>
                     </div>
-
                     <div id="list-agenda-admin" class="space-y-2.5 text-xs"></div>
                 </div>
             </section>
 
-            <!-- TAB 5: TICKER INFO (EDIT + LINK) -->
+            <!-- TAB 5: TICKER INFO -->
             <section id="sec-ticker" class="hidden space-y-4">
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                     <h2 class="font-bold text-base text-jsit-primary dark:text-white">Kelola Running Text (Pengumuman & Tautan)</h2>
@@ -270,54 +213,34 @@
                         <input type="hidden" id="tk-edit-idx" value="-1">
                         <input type="text" id="tk-text" placeholder="Tulis pengumuman baru..." required class="sm:col-span-6 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <input type="url" id="tk-link" placeholder="Link opsional (https://...)" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                        <div class="sm:col-span-2 flex gap-1.5">
-                            <button type="submit" id="tk-submit-btn" class="flex-1 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold">Tambah</button>
-                            <button type="button" id="tk-cancel-btn" onclick="cancelEditTicker()" class="hidden px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold">Batal</button>
-                        </div>
+                        <div class="sm:col-span-2 flex gap-1.5"><button type="submit" id="tk-submit-btn" class="flex-1 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold">Tambah</button><button type="button" id="tk-cancel-btn" onclick="cancelEditTicker()" class="hidden px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold">Batal</button></div>
                     </form>
-
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="text-slate-500 font-semibold">Tampilkan</span>
-                            <select id="pg-size-ticker" onchange="changePageSize('ticker', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">
-                                <option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
-                            </select>
-                            <span id="pg-info-ticker" class="text-slate-400 font-medium hidden sm:inline">data</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <div class="search-expand relative flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl h-9" onclick="expandSearch(this)">
-                                <button type="button" class="w-9 h-9 shrink-0 flex items-center justify-center text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></button>
-                                <input type="text" id="srch-ticker" oninput="handleTableSearch('ticker', this.value)" placeholder="Cari info..." class="w-full pr-3 bg-transparent text-xs focus:outline-none">
-                            </div>
-                            <div id="pg-nav-ticker" class="flex items-center gap-1"></div>
-                        </div>
+                        <div class="flex items-center gap-2"><span class="text-slate-500 font-semibold">Tampilkan</span><select id="pg-size-ticker" onchange="changePageSize('ticker', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select><span id="pg-info-ticker" class="text-slate-400 font-medium hidden sm:inline">data</span></div>
+                        <div class="flex items-center gap-2"><div class="search-expand relative flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl h-9" onclick="expandSearch(this)"><button type="button" class="w-9 h-9 shrink-0 flex items-center justify-center text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></button><input type="text" id="srch-ticker" oninput="handleTableSearch('ticker', this.value)" placeholder="Cari info..." class="w-full pr-3 bg-transparent text-xs focus:outline-none"></div><div id="pg-nav-ticker" class="flex items-center gap-1"></div></div>
                     </div>
-
                     <div id="list-ticker-admin" class="space-y-2 text-xs"></div>
                 </div>
             </section>
 
-            <!-- TAB 6: LAYANAN & FASILITAS ANGGOTA (SINKRON KE INDEX.HTML) -->
+            <!-- TAB 6: LAYANAN & FASILITAS ANGGOTA (LENGKAP: BAWAAN + KUSTOM + WARNA IKON/KOLOM) -->
             <section id="sec-layanan" class="hidden space-y-4">
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2">
-                                <i class="fa-solid fa-table-cells-large text-jsit-accent"></i> Kelola Layanan & Fasilitas Anggota
-                            </h2>
-                            <p class="text-[11px] text-slate-400">Layanan yang ditambahkan di sini otomatis tampil di portal anggota (index.html)</p>
+                            <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2"><i class="fa-solid fa-table-cells-large text-jsit-accent"></i> Kelola Layanan & Fasilitas Anggota</h2>
+                            <p class="text-[11px] text-slate-400">Kelola ikon, teks, link, warna ikon & kolom. Perubahan langsung sinkron ke Portal Awal & Dashboard Anggota.</p>
                         </div>
-                        <button onclick="openServiceModal(-1)" class="px-4 py-2 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white text-xs font-bold shadow flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> Tambah Layanan
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetDefaultServices()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold"><i class="fa-solid fa-rotate-left mr-1"></i> Reset Bawaan</button>
+                            <button onclick="openServiceModal(-1)" class="px-4 py-2 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white text-xs font-bold shadow flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Tambah Layanan</button>
+                        </div>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 text-xs">
                         <div class="flex items-center gap-2">
                             <span class="text-slate-500 font-semibold">Tampilkan</span>
-                            <select id="pg-size-layanan" onchange="changePageSize('layanan', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">
-                                <option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
-                            </select>
+                            <select id="pg-size-layanan" onchange="changePageSize('layanan', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold"><option value="12">12</option><option value="24">24</option><option value="50">50</option><option value="100">100</option></select>
                             <span id="pg-info-layanan" class="text-slate-400 font-medium hidden sm:inline">data</span>
                         </div>
                         <div class="flex items-center gap-2">
@@ -333,88 +256,128 @@
                 </div>
             </section>
 
-            <!-- TAB 7: KELOLA MENU SIDEBAR & KONTROL TAMPILAN PENGURUS -->
+            <!-- TAB 7: PENGATURAN PORTAL AWAL (LINK MENU, STATISTIK, PETA, TENTANG & PENEMPATAN) -->
+            <section id="sec-portal-cfg" class="hidden space-y-5">
+                <form onsubmit="savePortalConfig(event)" class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                        <div>
+                            <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2"><i class="fa-solid fa-globe text-jsit-accent"></i> Pengaturan Halaman Portal Awal</h2>
+                            <p class="text-[11px] text-slate-400">Atur teks hero, tautan menu navigasi atas, angka & peta sebaran, teks Tentang, dan urutan penempatan bagian.</p>
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow flex items-center gap-1.5"><i class="fa-solid fa-floppy-disk"></i> Simpan Portal</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="block font-bold text-slate-500 mb-1">Judul Hero Tengah</label><input type="text" id="pc-hero-title" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+                        <div><label class="block font-bold text-slate-500 mb-1">Subjudul Hero Tengah</label><input type="text" id="pc-hero-sub" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <h3 class="font-bold text-sm text-jsit-primary dark:text-sky-400">Link Menu Navigasi Atas & Tombol Cek/Upload</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div><label class="block font-semibold text-slate-500 mb-1">Statistik Anggota</label><input type="text" id="pc-link-stat" placeholder="#peta" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-semibold text-slate-500 mb-1">Layanan</label><input type="text" id="pc-link-layanan" placeholder="#layanan" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-semibold text-slate-500 mb-1">Peta Sebaran</label><input type="text" id="pc-link-peta" placeholder="#peta" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-semibold text-slate-500 mb-1">Tentang</label><input type="text" id="pc-link-tentang" placeholder="#tentang" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-semibold text-slate-500 mb-1">Tombol Cek/Upload</label><input type="text" id="pc-link-cek" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <h3 class="font-bold text-sm text-jsit-primary dark:text-sky-400">Bagian Peta Sebaran & Statistik (Gambar 5)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <div><label class="block font-semibold text-slate-500 mb-1">Lokasi Cabang</label><input type="number" id="pc-stat-cabang" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-semibold text-slate-500 mb-1">Gratis</label><input type="number" id="pc-stat-gratis" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-semibold text-slate-500 mb-1">Bayar</label><input type="number" id="pc-stat-bayar" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-semibold text-slate-500 mb-1">Link Statistik Lengkap</label><input type="text" id="pc-link-stat-lengkap" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <h3 class="font-bold text-sm text-jsit-primary dark:text-sky-400">Bagian Tentang & Footer (Gambar 6)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="block font-semibold text-slate-500 mb-1">Judul Tentang</label><input type="text" id="pc-about-title" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-semibold text-slate-500 mb-1">Email Kontak</label><input type="text" id="pc-about-email" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                        </div>
+                        <div><label class="block font-semibold text-slate-500 mb-1">Deskripsi Tentang</label><textarea id="pc-about-desc" rows="2" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></textarea></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="block font-semibold text-slate-500 mb-1">Teks Footer / Copyright</label><input type="text" id="pc-footer-copy" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-semibold text-slate-500 mb-1">Link Tombol Bantuan (?)</label><input type="text" id="pc-link-help" placeholder="https://wa.me/..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <h3 class="font-bold text-sm text-jsit-primary dark:text-sky-400">Penempatan & Urutan Bagian Portal Awal</h3>
+                        <p class="text-[11px] text-slate-400">Atur urutan tampil (1 = paling atas, 3 = paling bawah) dan aktifkan/nonaktifkan bagian sesuai kebutuhan.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <label class="font-bold flex items-center gap-2"><input type="checkbox" id="pc-show-layanan" class="accent-jsit-primary"> Layanan</label>
+                                <input type="number" id="pc-ord-layanan" min="1" max="3" class="w-14 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border text-center font-bold">
+                            </div>
+                            <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <label class="font-bold flex items-center gap-2"><input type="checkbox" id="pc-show-peta" class="accent-jsit-primary"> Peta Sebaran</label>
+                                <input type="number" id="pc-ord-peta" min="1" max="3" class="w-14 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border text-center font-bold">
+                            </div>
+                            <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <label class="font-bold flex items-center gap-2"><input type="checkbox" id="pc-show-tentang" class="accent-jsit-primary"> Tentang</label>
+                                <input type="number" id="pc-ord-tentang" min="1" max="3" class="w-14 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border text-center font-bold">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB 8: MENU SIDEBAR KUSTOM -->
             <section id="sec-menu-sidebar" class="hidden space-y-4">
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                     <div>
-                        <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-bars-staggered text-jsit-accent"></i> Tambah Menu Sidebar Kustom
-                        </h2>
-                        <p class="text-[11px] text-slate-400">Tambahkan link langsung ke sidebar kiri dan atur apakah menu tampil untuk akun Pengurus / Admin lain.</p>
+                        <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2"><i class="fa-solid fa-bars-staggered text-jsit-accent"></i> Tambah Menu Sidebar Kustom</h2>
+                        <p class="text-[11px] text-slate-400">Tambahkan link langsung ke sidebar kiri dan atur apakah tampil untuk akun Pengurus.</p>
                     </div>
                     <form onsubmit="addCustomMenu(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
-                        <input type="text" id="cm-label" placeholder="Nama Menu (mis: Drive Wilayah)" required class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <input type="text" id="cm-label" placeholder="Nama Menu" required class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <input type="url" id="cm-url" placeholder="Link URL (https://...)" required class="sm:col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                        <input type="text" id="cm-icon" placeholder="Ikon FA (mis: fa-folder)" value="fa-link" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
-                        <label class="sm:col-span-2 flex items-center gap-2 px-2 cursor-pointer font-semibold text-slate-600 dark:text-slate-300">
-                            <input type="checkbox" id="cm-show-pengurus" checked class="w-4 h-4 accent-jsit-primary"> Tampil di Pengurus
-                        </label>
+                        <input type="text" id="cm-icon" placeholder="Ikon FA (fa-folder)" value="fa-link" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        <label class="sm:col-span-2 flex items-center gap-2 px-2 cursor-pointer font-semibold text-slate-600 dark:text-slate-300"><input type="checkbox" id="cm-show-pengurus" checked class="w-4 h-4 accent-jsit-primary"> Tampil di Pengurus</label>
                         <button type="submit" class="sm:col-span-1 py-2.5 px-3 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold">+</button>
                     </form>
                     <div id="list-custom-menus" class="space-y-2 text-xs"></div>
                 </div>
             </section>
 
-            <!-- TAB 8: PENGATURAN AKUN & HAK AKSES -->
+            <!-- TAB 9: PENGATURAN AKUN & HAK AKSES -->
             <section id="sec-pengaturan" class="hidden space-y-5">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                        <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-user-gear text-jsit-accent"></i> Pengaturan Akun Admin Penuh
-                        </h2>
+                        <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2"><i class="fa-solid fa-user-gear text-jsit-accent"></i> Pengaturan Akun Admin Penuh</h2>
                         <form onsubmit="saveAdminAccount(event)" class="space-y-3 text-xs">
-                            <div>
-                                <label class="block font-bold text-slate-500 mb-1">Nama Tampilan Admin</label>
-                                <input type="text" id="cfg-admin-nama" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-slate-500 mb-1">Username Admin</label>
-                                <input type="text" id="cfg-admin-user" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-slate-500 mb-1">Password Admin</label>
-                                <input type="text" id="cfg-admin-pass" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
-                            </div>
-                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold shadow">
-                                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Akun Admin
-                            </button>
+                            <div><label class="block font-bold text-slate-500 mb-1">Nama Tampilan Admin</label><input type="text" id="cfg-admin-nama" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+                            <div><label class="block font-bold text-slate-500 mb-1">Username Admin</label><input type="text" id="cfg-admin-user" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"></div>
+                            <div><label class="block font-bold text-slate-500 mb-1">Password Admin</label><input type="text" id="cfg-admin-pass" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"></div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold shadow"><i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Akun Admin</button>
                         </form>
                     </div>
-
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                        <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-shield-halved text-emerald-500"></i> Kontrol Menu & Hak Akses Pengurus
-                        </h2>
+                        <h2 class="font-bold text-base text-jsit-primary dark:text-white flex items-center gap-2"><i class="fa-solid fa-shield-halved text-emerald-500"></i> Kontrol Menu & Hak Akses Pengurus</h2>
                         <div class="overflow-x-auto">
                             <table class="w-full text-xs">
                                 <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 text-[11px] uppercase">
-                                    <tr>
-                                        <th class="px-2 py-2.5 text-left rounded-l-xl">Peran</th>
-                                        <th class="px-1.5 py-2.5 text-center">Anggota</th>
-                                        <th class="px-1.5 py-2.5 text-center">Donasi</th>
-                                        <th class="px-1.5 py-2.5 text-center">Agenda</th>
-                                        <th class="px-1.5 py-2.5 text-center">Info</th>
-                                        <th class="px-1.5 py-2.5 text-center rounded-r-xl">Layanan</th>
-                                    </tr>
+                                    <tr><th class="px-2 py-2.5 text-left rounded-l-xl">Peran</th><th class="px-1.5 py-2.5 text-center">Anggota</th><th class="px-1.5 py-2.5 text-center">Donasi</th><th class="px-1.5 py-2.5 text-center">Agenda</th><th class="px-1.5 py-2.5 text-center">Info</th><th class="px-1.5 py-2.5 text-center rounded-r-xl">Layanan</th></tr>
                                 </thead>
                                 <tbody id="tbody-roles" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                             </table>
                         </div>
-                        <button onclick="saveRolePermissions()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
-                            <i class="fa-solid fa-check-double mr-1"></i> Simpan Hak Akses
-                        </button>
+                        <button onclick="saveRolePermissions()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"><i class="fa-solid fa-check-double mr-1"></i> Simpan Hak Akses</button>
                     </div>
                 </div>
             </section>
 
-            <!-- VIEW IFRAME / EXTERNAL CUSTOM LINK -->
+            <!-- VIEW CUSTOM LINK -->
             <section id="sec-custom-frame" class="hidden space-y-3">
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-3">
                     <h3 id="cf-title" class="font-bold text-base text-jsit-primary dark:text-white">Menu Kustom</h3>
                     <p id="cf-url-text" class="text-xs text-slate-400 break-all"></p>
-                    <a id="cf-open-btn" href="#" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-jsit-primary text-white text-xs font-bold shadow">
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Tautan di Tab Baru
-                    </a>
+                    <a id="cf-open-btn" href="#" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-jsit-primary text-white text-xs font-bold shadow"><i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Tautan di Tab Baru</a>
                 </div>
             </section>
         </main>
@@ -438,19 +401,8 @@
                     <div><label class="block font-bold text-slate-500 mb-1">Password Login</label><input type="text" id="m-pass" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div><label class="block font-bold text-slate-500 mb-1">Peran / Role</label>
-                        <select id="m-role" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                            <option value="Guru / Anggota">Guru / Anggota</option>
-                            <option value="Pengurus Daerah">Pengurus Daerah</option>
-                            <option value="Admin Wilayah">Admin Wilayah</option>
-                        </select>
-                    </div>
-                    <div><label class="block font-bold text-slate-500 mb-1">Status</label>
-                        <select id="m-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                            <option value="Aktif">Aktif</option>
-                            <option value="Nonaktif">Nonaktif</option>
-                        </select>
-                    </div>
+                    <div><label class="block font-bold text-slate-500 mb-1">Peran / Role</label><select id="m-role" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="Guru / Anggota">Guru / Anggota</option><option value="Pengurus Daerah">Pengurus Daerah</option><option value="Admin Wilayah">Admin Wilayah</option></select></div>
+                    <div><label class="block font-bold text-slate-500 mb-1">Status</label><select id="m-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block font-bold text-slate-500 mb-1">Unit Sekolah</label><input type="text" id="m-sekolah" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
@@ -460,10 +412,7 @@
                     <div><label class="block font-bold text-slate-500 mb-1">Email</label><input type="email" id="m-email" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
                     <div><label class="block font-bold text-slate-500 mb-1">No. WhatsApp</label><input type="text" id="m-wa" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
                 </div>
-                <div class="pt-2 flex gap-2">
-                    <button type="button" onclick="closeMemberModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold shadow">Simpan Data</button>
-                </div>
+                <div class="pt-2 flex gap-2"><button type="button" onclick="closeMemberModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 font-bold">Batal</button><button type="submit" class="flex-1 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold shadow">Simpan Data</button></div>
             </form>
         </div>
     </div>
@@ -476,17 +425,14 @@
                 <button onclick="document.getElementById('modal-gsheet').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-5 space-y-3 text-xs">
-                <p class="text-slate-500 dark:text-slate-400">Masukkan URL Google Sheet yang sudah di-publish ke web sebagai <strong>CSV</strong> (File &rarr; Share &rarr; Publish to web &rarr; CSV).</p>
+                <p class="text-slate-500 dark:text-slate-400">Masukkan URL Google Sheet yang sudah di-publish ke web sebagai <strong>CSV</strong>.</p>
                 <input type="url" id="gsheet-url-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <div class="flex gap-2 pt-2">
-                    <button onclick="syncFromGoogleSheet()" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold">Sinkronisasi Sekarang</button>
-                    <button onclick="document.getElementById('modal-gsheet').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Tutup</button>
-                </div>
+                <div class="flex gap-2 pt-2"><button onclick="syncFromGoogleSheet()" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold">Sinkronisasi Sekarang</button><button onclick="document.getElementById('modal-gsheet').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Tutup</button></div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL TAMBAH / EDIT LAYANAN ANGGOTA -->
+    <!-- MODAL TAMBAH / EDIT LAYANAN ANGGOTA (DENGAN WARNA IKON & KOLOM) -->
     <div id="modal-service" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
             <div class="px-5 py-4 bg-gradient-to-r from-jsit-primary to-jsit-light text-white flex items-center justify-between">
@@ -496,10 +442,24 @@
             <form onsubmit="saveService(event)" class="p-5 space-y-3 text-xs">
                 <input type="hidden" id="svc-idx" value="-1">
                 <div><label class="block font-bold text-slate-500 mb-1">Nama Layanan</label><input type="text" id="svc-name" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
-                <div><label class="block font-bold text-slate-500 mb-1">Link URL (opsional)</label><input type="url" id="svc-link" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+                <div><label class="block font-bold text-slate-500 mb-1">Sisipkan Link URL (opsional)</label><input type="text" id="svc-link" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
                 <div class="grid grid-cols-2 gap-3">
                     <div><label class="block font-bold text-slate-500 mb-1">Ikon FontAwesome</label><input type="text" id="svc-icon" value="fa-link" placeholder="fa-globe" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"></div>
                     <div><label class="block font-bold text-slate-500 mb-1">Atau URL Logo Gambar</label><input type="url" id="svc-img" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1">Warna Ikon</label>
+                        <input type="color" id="svc-icon-color" value="#2563eb" oninput="updateSvcPreview()" class="w-full h-9 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1">Warna Kolom / Kotak Ikon</label>
+                        <input type="color" id="svc-box-color" value="#eff6ff" oninput="updateSvcPreview()" class="w-full h-9 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 cursor-pointer">
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <div id="svc-preview-box" class="w-11 h-11 rounded-xl flex items-center justify-center text-lg shadow-sm shrink-0" style="background-color:#eff6ff; color:#2563eb;"><i id="svc-preview-icon" class="fa-solid fa-link"></i></div>
+                    <span class="text-[11px] text-slate-500">Pratinjau warna ikon & kolom</span>
                 </div>
                 <div><label class="block font-bold text-slate-500 mb-1">Deskripsi Singkat</label><textarea id="svc-desc" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></div>
                 <div class="flex gap-2 pt-2">
@@ -519,44 +479,24 @@
         const currentRole = localStorage.getItem('jsit_role') || 'admin';
         const isFullAdmin = (currentRole === 'admin' || currentRole === 'Admin Wilayah');
 
-        // State Pagination & Search untuk semua tabel
         const TABLE_STATE = {
             anggota: { page: 1, size: 10, query: '' },
             donasi: { page: 1, size: 10, query: '' },
             agenda: { page: 1, size: 10, query: '' },
             ticker: { page: 1, size: 10, query: '' },
-            layanan: { page: 1, size: 10, query: '' }
+            layanan: { page: 1, size: 12, query: '' }
         };
 
-        // Expand / Collapse Search otomatis
-        window.expandSearch = function(el) {
-            el.classList.add('expanded');
-            const inp = el.querySelector('input');
-            if (inp) inp.focus();
-        };
+        window.expandSearch = function(el) { el.classList.add('expanded'); const inp = el.querySelector('input'); if (inp) inp.focus(); };
         document.addEventListener('click', function(e) {
             document.querySelectorAll('.search-expand').forEach(box => {
-                if (!box.contains(e.target)) {
-                    const inp = box.querySelector('input');
-                    if (!inp || !inp.value.trim()) box.classList.remove('expanded');
-                }
+                if (!box.contains(e.target)) { const inp = box.querySelector('input'); if (!inp || !inp.value.trim()) box.classList.remove('expanded'); }
             });
         });
 
-        window.changePageSize = function(key, val) {
-            TABLE_STATE[key].size = parseInt(val, 10);
-            TABLE_STATE[key].page = 1;
-            renderAll();
-        };
-        window.changePage = function(key, delta) {
-            TABLE_STATE[key].page += delta;
-            renderAll();
-        };
-        window.handleTableSearch = function(key, val) {
-            TABLE_STATE[key].query = (val || '').trim().toLowerCase();
-            TABLE_STATE[key].page = 1;
-            renderAll();
-        };
+        window.changePageSize = function(key, val) { TABLE_STATE[key].size = parseInt(val, 10); TABLE_STATE[key].page = 1; renderAll(); };
+        window.changePage = function(key, delta) { TABLE_STATE[key].page += delta; renderAll(); };
+        window.handleTableSearch = function(key, val) { TABLE_STATE[key].query = (val || '').trim().toLowerCase(); TABLE_STATE[key].page = 1; renderAll(); };
         function paginateData(list, key) {
             const st = TABLE_STATE[key];
             const total = list.length;
@@ -564,86 +504,81 @@
             if (st.page > totalPages) st.page = totalPages;
             if (st.page < 1) st.page = 1;
             const start = (st.page - 1) * st.size;
-            const slice = list.slice(start, start + st.size);
-
             const infoEl = document.getElementById(`pg-info-${key}`);
             if (infoEl) infoEl.textContent = `${total === 0 ? 0 : start + 1}-${Math.min(start + st.size, total)} dari ${total}`;
             const navEl = document.getElementById(`pg-nav-${key}`);
-            if (navEl) {
-                navEl.innerHTML = `
-                    <button onclick="changePage('${key}', -1)" ${st.page <= 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 disabled:opacity-40"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
-                    <span class="px-2 font-bold text-slate-600 dark:text-slate-300">${st.page}/${totalPages}</span>
-                    <button onclick="changePage('${key}', 1)" ${st.page >= totalPages ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 disabled:opacity-40"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
-                `;
-            }
-            return slice;
+            if (navEl) navEl.innerHTML = `<button onclick="changePage('${key}', -1)" ${st.page <= 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 disabled:opacity-40"><i class="fa-solid fa-chevron-left text-[10px]"></i></button><span class="px-2 font-bold text-slate-600 dark:text-slate-300">${st.page}/${totalPages}</span><button onclick="changePage('${key}', 1)" ${st.page >= totalPages ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 disabled:opacity-40"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`;
+            return list.slice(start, start + st.size);
         }
+
+        // --- DEFAULT LAYANAN (LENGKAP DARI PORTAL ANGGOTA) ---
+        const DEFAULT_SERVICES_SEED = [
+            { name: 'Pendaftaran Anggota Baru', icon: 'fa-user-plus', iconColor: '#1e293b', boxColor: '#f1f5f9', desc: 'Bergabunglah bersama JSIT Wilayah Lampung untuk belajar, berbagi, dan berkembang bersama.', link: '' },
+            { name: 'Kartu Anggota (KTA)', icon: 'fa-id-card', iconColor: '#2563eb', boxColor: '#eff6ff', action: 'kta', desc: 'Lihat, cetak, atau unduh ragam kartu tanda anggota resmi digital Anda secara instan.', link: '' },
+            { name: 'Email JSIT & Canva', icon: 'fa-envelope', iconColor: '#0284c7', boxColor: '#e0f2fe', desc: 'Email resmi @jsitlampung.or.id dan integrasi Canva for Education.', link: '' },
+            { name: 'Advokasi Guru', icon: 'fa-scale-balanced', iconColor: '#e11d48', boxColor: '#ffe4e6', desc: 'Pusat bantuan hukum, konsultasi, serta sistem perlindungan profesi guru bagi anggota.', link: '' },
+            { name: 'Twibbon JSIT', icon: 'fa-image', iconColor: '#0d9488', boxColor: '#ccfbf1', desc: 'Buat template bingkai foto (Twibbon) kustom untuk mendukung syiar dan kegiatan.', link: '' },
+            { name: 'Guru Pembelajar', icon: 'fa-graduation-cap', iconColor: '#7c3aed', boxColor: '#ede9fe', desc: 'Akses portal LMS, manajemen kelas, & diklat pelatihan kompetensi online resmi.', link: '' },
+            { name: 'Donasi / KitaBantu', icon: 'fa-hand-holding-heart', iconColor: '#dc2626', boxColor: '#fee2e2', action: 'donasi', desc: 'Salurkan kepedulian Anda untuk mendukung program sosial & Dana Abadi.', link: '' },
+            { name: 'ShortURL JSIT', icon: 'fa-link', iconColor: '#334155', boxColor: '#f1f5f9', desc: 'Layanan pemendek tautan (URL Shortener) gratis dan eksklusif dengan domain organisasi.', link: '' },
+            { name: 'Cari Anggota', icon: 'fa-magnifying-glass', iconColor: '#0369a1', boxColor: '#e0f2fe', desc: 'Verifikasi status keanggotaan secara real-time via input Nama, NPA, atau Email.', link: '' },
+            { name: 'Info & Pengumuman', icon: 'fa-newspaper', iconColor: '#475569', boxColor: '#f1f5f9', desc: 'Warta berita, surat keputusan organisasi, dan pengumuman kegiatan terkini.', link: '' },
+            { name: 'Media Sosial & Grup', icon: 'fa-hashtag', iconColor: '#2563eb', boxColor: '#eff6ff', desc: 'Kumpulan tautan grup komunikasi resmi WhatsApp, Telegram, dan media sosial.', link: '' },
+            { name: 'Toko JSIT', icon: 'fa-cart-shopping', iconColor: '#059669', boxColor: '#d1fae5', desc: 'Etalase resmi penyedia seragam, atribut, dan aksesoris khas organisasi.', link: '' },
+            { name: 'Arena Catur JSIT', icon: 'fa-chess-knight', iconColor: '#d97706', boxColor: '#fef3c7', desc: 'Kanal refreshing asah strategi, turnamen berkala, dan komunitas catur guru.', link: '' },
+            { name: 'JSIT PDF Tools', icon: 'fa-file-pdf', iconColor: '#ef4444', boxColor: '#fee2e2', desc: 'Kompres, gabung, pecah berkas PDF, serta otomasi pasang kop surat digital.', link: '' },
+            { name: 'QR Code Generator', icon: 'fa-qrcode', iconColor: '#1d4ed8', boxColor: '#dbeafe', desc: 'Buat QR Code berlogo kustom dengan fitur pengaman tautan soal ujian.', link: '' },
+            { name: 'Aplikasi Mobile', icon: 'fa-mobile-screen-button', iconColor: '#4f46e5', boxColor: '#e0e7ff', desc: 'Unduh aplikasi Android resmi sebagai gerbang utama pelaksanaan layanan.', link: '' },
+            { name: 'Karya Guru', icon: 'fa-book-open', iconColor: '#0284c7', boxColor: '#e0f2fe', desc: 'Jelajahi dan bagikan karya terbaik anggota sebagai media publikasi & inspirasi.', link: '' }
+        ];
+
+        const DEFAULT_PORTAL_CFG = {
+            heroTitle: 'Selamat Datang di Portal JSIT Lampung',
+            heroSub: 'Sistem Informasi Manajemen satu pintu untuk semua layanan anggota JSIT Wilayah Lampung',
+            linkStat: '#peta', linkLayanan: '#layanan', linkPeta: '#peta', linkTentang: '#tentang', linkCek: '',
+            statCabang: 527, statGratis: 10, statBayar: 517, linkStatLengkap: '',
+            aboutTitle: 'Tentang Portal JSIT Lampung',
+            aboutDesc: 'Portal JSIT Wilayah Lampung adalah pusat layanan terpadu anggota. Satu pintu untuk pendaftaran, KTA, email resmi, shortURL, pelatihan, donasi KitaBantu-Soskem, dan info kegiatan resmi.',
+            aboutEmail: 'info@jsitlampung.or.id',
+            footerCopy: '© 2026 JSIT Wilayah Lampung',
+            linkHelp: '',
+            showLayanan: true, ordLayanan: 1,
+            showPeta: true, ordPeta: 2,
+            showTentang: true, ordTentang: 3
+        };
 
         // --- GETTERS ---
         function getMembers() {
-            try {
-                const s = JSON.parse(localStorage.getItem('jsit_members_db'));
-                if (Array.isArray(s) && s.length > 0) return s;
-            } catch (e) {}
-            return [{
-                npa: '18.71.00482', username: 'ramzil', nama: 'Ramzil Huda, S.Pd.',
-                sekolah: 'SDIT Permata Bunda Bandar Lampung', dpd: 'DPD Kota Bandar Lampung',
-                email: 'ramzil@jsitlampung.or.id', wa: '0812-3456-7890', pass: '123456',
-                role: 'Guru / Anggota', status: 'Aktif'
-            }];
+            try { const s = JSON.parse(localStorage.getItem('jsit_members_db')); if (Array.isArray(s) && s.length > 0) return s; } catch (e) {}
+            return [{ npa: '18.71.00482', username: 'ramzil', nama: 'Ramzil Huda, S.Pd.', sekolah: 'SDIT Permata Bunda Bandar Lampung', dpd: 'DPD Kota Bandar Lampung', email: 'ramzil@jsitlampung.or.id', wa: '0812-3456-7890', pass: '123456', role: 'Guru / Anggota', status: 'Aktif' }];
         }
         function getAgenda() {
-            try {
-                const s = JSON.parse(localStorage.getItem('jsit_agenda_list'));
-                if (Array.isArray(s) && s.length > 0) return s;
-            } catch (e) {}
+            try { const s = JSON.parse(localStorage.getItem('jsit_agenda_list')); if (Array.isArray(s) && s.length > 0) return s; } catch (e) {}
             return [
                 { day: '18', monthShort: 'DEC', year: '2026', timeLabel: '18 Dec', title: 'ANUGERAH GURU SIT LAMPUNG 2026', cat: 'Pengurus Wilayah', location: 'Daring (Zoom)', isHoliday: false },
-                { day: '22', monthShort: 'DEC', year: '2026', timeLabel: '22 Dec', title: 'Rakorwil Pengurus Wilayah & Daerah JSIT Lampung', cat: 'Bidang', location: 'Bandar Lampung', isHoliday: false },
-                { day: '24', monthShort: 'DEC', year: '2026', timeLabel: '24 Dec', title: 'Cuti Bersama Hari Raya Natal', cat: 'Libur', location: '', isHoliday: true },
-                { day: '25', monthShort: 'DEC', year: '2026', timeLabel: '25 Dec', title: 'Hari Raya Natal', cat: 'Libur', location: '', isHoliday: true },
-                { day: '28', monthShort: 'DEC', year: '2026', timeLabel: '28 Dec', title: 'Penyerahan Bantuan Sosial KitaBantu-Soskem', cat: 'Akademik', location: 'DPD Se-Lampung', isHoliday: false }
+                { day: '22', monthShort: 'DEC', year: '2026', timeLabel: '22 Dec', title: 'Rakorwil Pengurus Wilayah & Daerah JSIT Lampung', cat: 'Bidang', location: 'Bandar Lampung', isHoliday: false }
             ];
         }
         function getTicker() {
-            try {
-                const s = JSON.parse(localStorage.getItem('jsit_ticker_list'));
-                if (Array.isArray(s) && s.length > 0) {
-                    return s.map(item => typeof item === 'string' ? { text: item, link: '' } : item);
-                }
-            } catch (e) {}
-            return [
-                { text: 'CBT Sekolah Berteknologi Tinggi, AI, dan Exambro Super Ringan', link: '' },
-                { text: 'Mari raih Lencana Donatur Dana Abadi melalui KitaBantu-Soskem JSIT Lampung', link: '' },
-                { text: 'Rakorwil JSIT Lampung 2026 segera dilaksanakan — cek menu Agenda!', link: '' }
-            ];
+            try { const s = JSON.parse(localStorage.getItem('jsit_ticker_list')); if (Array.isArray(s) && s.length > 0) return s.map(item => typeof item === 'string' ? { text: item, link: '' } : item); } catch (e) {}
+            return [{ text: 'CBT Sekolah Berteknologi Tinggi, AI, dan Exambro Super Ringan', link: '' }, { text: 'Mari raih Lencana Donatur Dana Abadi melalui KitaBantu-Soskem JSIT Lampung', link: '' }];
         }
         function getServices() {
             try {
-                const s = JSON.parse(localStorage.getItem('jsit_custom_services'));
-                if (Array.isArray(s)) return s;
+                const s = JSON.parse(localStorage.getItem('jsit_all_services'));
+                if (Array.isArray(s) && s.length > 0) return s;
             } catch (e) {}
-            return [];
+            localStorage.setItem('jsit_all_services', JSON.stringify(DEFAULT_SERVICES_SEED));
+            return [...DEFAULT_SERVICES_SEED];
         }
-        function getCustomMenus() {
-            try {
-                const s = JSON.parse(localStorage.getItem('jsit_custom_sidebar_menus'));
-                if (Array.isArray(s)) return s;
-            } catch (e) {}
-            return [];
+        function getPortalConfig() {
+            try { const c = JSON.parse(localStorage.getItem('jsit_portal_config')); if (c) return { ...DEFAULT_PORTAL_CFG, ...c }; } catch (e) {}
+            return { ...DEFAULT_PORTAL_CFG };
         }
-        function getAdminConfig() {
-            try {
-                const c = JSON.parse(localStorage.getItem('jsit_admin_config'));
-                if (c && c.username) return c;
-            } catch (e) {}
-            return { nama: 'Administrator PW JSIT Lampung', username: 'admin', pass: 'admin123' };
-        }
+        function getCustomMenus() { try { const s = JSON.parse(localStorage.getItem('jsit_custom_sidebar_menus')); if (Array.isArray(s)) return s; } catch (e) {} return []; }
+        function getAdminConfig() { try { const c = JSON.parse(localStorage.getItem('jsit_admin_config')); if (c && c.username) return c; } catch (e) {} return { nama: 'Administrator PW JSIT Lampung', username: 'admin', pass: 'admin123' }; }
         function getRolePermissions() {
-            try {
-                const r = JSON.parse(localStorage.getItem('jsit_role_permissions'));
-                if (Array.isArray(r) && r.length > 0) return r;
-            } catch (e) {}
+            try { const r = JSON.parse(localStorage.getItem('jsit_role_permissions')); if (Array.isArray(r) && r.length > 0) return r; } catch (e) {}
             return [
                 { role: 'Admin Wilayah', anggota: true, donasi: true, agenda: true, info: true, layanan: true },
                 { role: 'Pengurus Daerah', anggota: true, donasi: true, agenda: true, info: false, layanan: false },
@@ -651,544 +586,277 @@
             ];
         }
 
-        // --- RENDER SIDEBAR DINAMIS ---
         let activeTab = 'dashboard';
         function renderSidebarNav() {
             const permsList = getRolePermissions();
-            const myPerm = isFullAdmin
-                ? { anggota: true, donasi: true, agenda: true, info: true, layanan: true }
-                : (permsList.find(p => p.role === currentRole) || { anggota: false, donasi: false, agenda: false, info: false, layanan: false });
-
+            const myPerm = isFullAdmin ? { anggota: true, donasi: true, agenda: true, info: true, layanan: true } : (permsList.find(p => p.role === currentRole) || {});
             document.getElementById('sb-role-label').textContent = isFullAdmin ? 'Admin Penuh' : currentRole;
-
             const baseMenus = [
                 { id: 'dashboard', label: 'Ringkasan', icon: 'fa-chart-pie', show: true },
                 { id: 'anggota', label: 'Data Anggota', icon: 'fa-users', show: myPerm.anggota },
                 { id: 'donasi', label: 'Dana Abadi', icon: 'fa-hand-holding-heart', show: myPerm.donasi },
                 { id: 'agenda', label: 'Agenda', icon: 'fa-calendar-days', show: myPerm.agenda },
                 { id: 'ticker', label: 'Info Running Text', icon: 'fa-bullhorn', show: myPerm.info },
-                { id: 'layanan', label: 'Layanan Anggota', icon: 'fa-table-cells-large', show: myPerm.layanan }
+                { id: 'layanan', label: 'Layanan & Fasilitas', icon: 'fa-table-cells-large', show: myPerm.layanan },
+                { id: 'portal-cfg', label: 'Portal Awal', icon: 'fa-globe', show: isFullAdmin }
             ];
-
             let html = baseMenus.filter(m => m.show).map(m => `
                 <button onclick="switchTab('${m.id}')" id="tab-${m.id}" class="sb-item w-full px-3.5 py-3 rounded-xl ${activeTab === m.id ? 'bg-white/20 text-white' : 'text-sky-100 hover:bg-white/10'} flex items-center gap-3 transition-all" title="${m.label}">
-                    <i class="fa-solid ${m.icon} w-5 text-center text-sm"></i>
-                    <span class="sb-label truncate">${m.label}</span>
-                </button>
-            `).join('');
-
+                    <i class="fa-solid ${m.icon} w-5 text-center text-sm"></i><span class="sb-label truncate">${m.label}</span>
+                </button>`).join('');
             const customMenus = getCustomMenus().filter(cm => isFullAdmin || cm.showPengurus);
             if (customMenus.length > 0) {
-                html += `<div class="pt-2 mt-2 border-t border-white/10 space-y-1">`;
-                html += customMenus.map((cm, idx) => `
+                html += `<div class="pt-2 mt-2 border-t border-white/10 space-y-1">` + customMenus.map(cm => `
                     <button onclick="openCustomLink('${cm.label.replace(/'/g, "\\'")}', '${cm.url}')" class="sb-item w-full px-3.5 py-2.5 rounded-xl text-sky-100 hover:bg-white/10 flex items-center gap-3 transition-all" title="${cm.label}">
-                        <i class="fa-solid ${cm.icon || 'fa-link'} w-5 text-center text-sm"></i>
-                        <span class="sb-label truncate">${cm.label}</span>
-                    </button>
-                `).join('');
-                html += `</div>`;
+                        <i class="fa-solid ${cm.icon || 'fa-link'} w-5 text-center text-sm"></i><span class="sb-label truncate">${cm.label}</span>
+                    </button>`).join('') + `</div>`;
             }
-
             if (isFullAdmin) {
-                html += `
-                    <div class="pt-3 mt-3 border-t border-white/10 space-y-1">
-                        <button onclick="switchTab('menu-sidebar')" id="tab-menu-sidebar" class="sb-item w-full px-3.5 py-3 rounded-xl ${activeTab === 'menu-sidebar' ? 'bg-white/20 text-white' : 'text-sky-100 hover:bg-white/10'} flex items-center gap-3 transition-all" title="Kelola Menu Sidebar">
-                            <i class="fa-solid fa-bars-staggered w-5 text-center text-sm"></i>
-                            <span class="sb-label truncate">Menu Sidebar</span>
-                        </button>
-                        <button onclick="switchTab('pengaturan')" id="tab-pengaturan" class="sb-item w-full px-3.5 py-3 rounded-xl ${activeTab === 'pengaturan' ? 'bg-white/20 text-white' : 'text-sky-100 hover:bg-white/10'} flex items-center gap-3 transition-all" title="Akun & Hak Akses">
-                            <i class="fa-solid fa-user-shield w-5 text-center text-sm"></i>
-                            <span class="sb-label truncate">Akun & Hak Akses</span>
-                        </button>
-                    </div>
-                `;
+                html += `<div class="pt-3 mt-3 border-t border-white/10 space-y-1">
+                    <button onclick="switchTab('menu-sidebar')" id="tab-menu-sidebar" class="sb-item w-full px-3.5 py-3 rounded-xl ${activeTab === 'menu-sidebar' ? 'bg-white/20 text-white' : 'text-sky-100 hover:bg-white/10'} flex items-center gap-3 transition-all"><i class="fa-solid fa-bars-staggered w-5 text-center text-sm"></i><span class="sb-label truncate">Menu Sidebar</span></button>
+                    <button onclick="switchTab('pengaturan')" id="tab-pengaturan" class="sb-item w-full px-3.5 py-3 rounded-xl ${activeTab === 'pengaturan' ? 'bg-white/20 text-white' : 'text-sky-100 hover:bg-white/10'} flex items-center gap-3 transition-all"><i class="fa-solid fa-user-shield w-5 text-center text-sm"></i><span class="sb-label truncate">Akun & Hak Akses</span></button>
+                </div>`;
             }
             document.getElementById('sidebar-nav').innerHTML = html;
         }
 
         function renderAll() {
-            const members = getMembers();
-            const agenda = getAgenda();
-            const ticker = getTicker();
-            const services = getServices();
-            const adminCfg = getAdminConfig();
-            let donasiLog = [];
-            try { donasiLog = JSON.parse(localStorage.getItem('jsit_donasi_log') || '[]'); } catch (e) {}
+            const members = getMembers(), agenda = getAgenda(), ticker = getTicker(), services = getServices(), adminCfg = getAdminConfig(), pc = getPortalConfig();
+            let donasiLog = []; try { donasiLog = JSON.parse(localStorage.getItem('jsit_donasi_log') || '[]'); } catch (e) {}
             const totalDonasi = donasiLog.reduce((a, b) => a + (b.jumlah || 0), 0);
 
             document.getElementById('stat-anggota').textContent = members.length;
             document.getElementById('stat-donasi').textContent = 'Rp' + totalDonasi.toLocaleString('id-ID');
             document.getElementById('stat-agenda').textContent = agenda.length;
-            document.getElementById('stat-ticker').textContent = ticker.length;
+            document.getElementById('stat-layanan').textContent = services.length;
             document.getElementById('dash-admin-name').textContent = adminCfg.nama;
+
+            // Load Portal Config form
+            document.getElementById('pc-hero-title').value = pc.heroTitle;
+            document.getElementById('pc-hero-sub').value = pc.heroSub;
+            document.getElementById('pc-link-stat').value = pc.linkStat;
+            document.getElementById('pc-link-layanan').value = pc.linkLayanan;
+            document.getElementById('pc-link-peta').value = pc.linkPeta;
+            document.getElementById('pc-link-tentang').value = pc.linkTentang;
+            document.getElementById('pc-link-cek').value = pc.linkCek;
+            document.getElementById('pc-stat-cabang').value = pc.statCabang;
+            document.getElementById('pc-stat-gratis').value = pc.statGratis;
+            document.getElementById('pc-stat-bayar').value = pc.statBayar;
+            document.getElementById('pc-link-stat-lengkap').value = pc.linkStatLengkap;
+            document.getElementById('pc-about-title').value = pc.aboutTitle;
+            document.getElementById('pc-about-email').value = pc.aboutEmail;
+            document.getElementById('pc-about-desc').value = pc.aboutDesc;
+            document.getElementById('pc-footer-copy').value = pc.footerCopy;
+            document.getElementById('pc-link-help').value = pc.linkHelp;
+            document.getElementById('pc-show-layanan').checked = !!pc.showLayanan;
+            document.getElementById('pc-ord-layanan').value = pc.ordLayanan || 1;
+            document.getElementById('pc-show-peta').checked = !!pc.showPeta;
+            document.getElementById('pc-ord-peta').value = pc.ordPeta || 2;
+            document.getElementById('pc-show-tentang').checked = !!pc.showTentang;
+            document.getElementById('pc-ord-tentang').value = pc.ordTentang || 3;
 
             document.getElementById('cfg-admin-nama').value = adminCfg.nama;
             document.getElementById('cfg-admin-user').value = adminCfg.username;
             document.getElementById('cfg-admin-pass').value = adminCfg.pass;
 
             // Anggota
-            const fMembers = members.map((m, origIdx) => ({ ...m, origIdx }))
-                .filter(m => !TABLE_STATE.anggota.query || `${m.npa} ${m.nama} ${m.username} ${m.sekolah} ${m.dpd}`.toLowerCase().includes(TABLE_STATE.anggota.query));
-            const pMembers = paginateData(fMembers, 'anggota');
-            document.getElementById('tbody-anggota').innerHTML = pMembers.map(m => `
+            const fMembers = members.map((m, origIdx) => ({ ...m, origIdx })).filter(m => !TABLE_STATE.anggota.query || `${m.npa} ${m.nama} ${m.username} ${m.sekolah}`.toLowerCase().includes(TABLE_STATE.anggota.query));
+            document.getElementById('tbody-anggota').innerHTML = paginateData(fMembers, 'anggota').map(m => `
                 <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td class="px-3 py-3 font-mono font-bold whitespace-nowrap">${m.npa}</td>
                     <td class="px-3 py-3 font-semibold whitespace-nowrap">${m.nama}</td>
                     <td class="px-3 py-3 font-mono text-jsit-primary dark:text-sky-400">${m.username || '-'}</td>
                     <td class="px-3 py-3 font-mono text-slate-500">${m.pass || '-'}</td>
-                    <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-sky-300 text-[10px] font-bold whitespace-nowrap">${m.role || 'Guru / Anggota'}</span></td>
+                    <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">${m.role || 'Guru / Anggota'}</span></td>
                     <td class="px-3 py-3 text-slate-500">${m.sekolah}</td>
                     <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full ${m.status === 'Nonaktif' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-bold">${m.status || 'Aktif'}</span></td>
                     <td class="px-3 py-3 text-center whitespace-nowrap">
-                        <button onclick="openMemberModal(${m.origIdx})" title="Edit Anggota" class="w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400 inline-flex items-center justify-center mr-1"><i class="fa-solid fa-pen-to-square"></i></button>
-                        <button onclick="deleteAnggota(${m.origIdx})" title="Hapus Anggota" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400 inline-flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="openMemberModal(${m.origIdx})" class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 inline-flex items-center justify-center mr-1"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteAnggota(${m.origIdx})" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 inline-flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
                     </td>
-                </tr>
-            `).join('');
+                </tr>`).join('');
 
             // Donasi
-            const fDonasi = donasiLog.filter(d => !TABLE_STATE.donasi.query || `${d.nama} ${d.npa} ${d.tanggal}`.toLowerCase().includes(TABLE_STATE.donasi.query));
+            const fDonasi = donasiLog.filter(d => !TABLE_STATE.donasi.query || `${d.nama} ${d.npa}`.toLowerCase().includes(TABLE_STATE.donasi.query));
             const pDonasi = paginateData(fDonasi, 'donasi');
-            document.getElementById('list-donasi').innerHTML = pDonasi.length === 0
-                ? `<div class="p-6 text-center text-slate-400">Tidak ada riwayat donasi ditemukan.</div>`
-                : pDonasi.map(d => `
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                        <div><p class="font-bold">${d.nama} <span class="font-mono text-slate-400">(${d.npa})</span></p><p class="text-[11px] text-slate-400">${d.tanggal} • ${d.status}</p></div>
-                        <span class="font-extrabold text-emerald-600 dark:text-emerald-400">Rp${(d.jumlah || 0).toLocaleString('id-ID')}</span>
-                    </div>
-                `).join('');
+            document.getElementById('list-donasi').innerHTML = pDonasi.length === 0 ? `<div class="p-6 text-center text-slate-400">Tidak ada riwayat donasi.</div>` : pDonasi.map(d => `<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between"><div><p class="font-bold">${d.nama} <span class="font-mono text-slate-400">(${d.npa})</span></p><p class="text-[11px] text-slate-400">${d.tanggal} • ${d.status}</p></div><span class="font-extrabold text-emerald-600">Rp${(d.jumlah || 0).toLocaleString('id-ID')}</span></div>`).join('');
 
             // Agenda
-            const fAgenda = agenda.map((a, origIdx) => ({ ...a, origIdx }))
-                .filter(a => !TABLE_STATE.agenda.query || `${a.title} ${a.cat} ${a.location}`.toLowerCase().includes(TABLE_STATE.agenda.query));
-            const pAgenda = paginateData(fAgenda, 'agenda');
-            document.getElementById('list-agenda-admin').innerHTML = pAgenda.map(a => `
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <div>
-                        <span class="font-bold text-jsit-primary dark:text-sky-400 mr-2">${a.day || a.date} ${a.monthShort || 'DEC'}</span>
-                        <span class="font-semibold">${a.title}</span>
-                        <span class="ml-2 px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">${a.cat || 'Kegiatan'}</span>
-                    </div>
-                    <button onclick="deleteAgenda(${a.origIdx})" title="Hapus" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-trash"></i></button>
-                </div>
-            `).join('');
+            const fAgenda = agenda.map((a, origIdx) => ({ ...a, origIdx })).filter(a => !TABLE_STATE.agenda.query || `${a.title} ${a.cat}`.toLowerCase().includes(TABLE_STATE.agenda.query));
+            document.getElementById('list-agenda-admin').innerHTML = paginateData(fAgenda, 'agenda').map(a => `<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"><div><span class="font-bold text-jsit-primary dark:text-sky-400 mr-2">${a.day} ${a.monthShort}</span><span class="font-semibold">${a.title}</span><span class="ml-2 px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">${a.cat}</span></div><button onclick="deleteAgenda(${a.origIdx})" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 inline-flex items-center justify-center"><i class="fa-solid fa-trash"></i></button></div>`).join('');
 
             // Ticker
-            const fTicker = ticker.map((t, origIdx) => ({ ...t, origIdx }))
-                .filter(t => !TABLE_STATE.ticker.query || `${t.text} ${t.link}`.toLowerCase().includes(TABLE_STATE.ticker.query));
-            const pTicker = paginateData(fTicker, 'ticker');
-            document.getElementById('list-ticker-admin').innerHTML = pTicker.map(t => `
-                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="font-medium truncate">${t.text}</p>
-                        ${t.link ? `<a href="${t.link}" target="_blank" class="text-[11px] text-blue-600 hover:underline truncate block"><i class="fa-solid fa-link mr-1"></i>${t.link}</a>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="editTicker(${t.origIdx})" title="Edit" class="w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 inline-flex items-center justify-center"><i class="fa-solid fa-pen-to-square"></i></button>
-                        <button onclick="deleteTicker(${t.origIdx})" title="Hapus" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </div>
-            `).join('');
+            const fTicker = ticker.map((t, origIdx) => ({ ...t, origIdx })).filter(t => !TABLE_STATE.ticker.query || `${t.text} ${t.link}`.toLowerCase().includes(TABLE_STATE.ticker.query));
+            document.getElementById('list-ticker-admin').innerHTML = paginateData(fTicker, 'ticker').map(t => `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-medium truncate">${t.text}</p>${t.link ? `<a href="${t.link}" target="_blank" class="text-[11px] text-blue-600 hover:underline truncate block"><i class="fa-solid fa-link mr-1"></i>${t.link}</a>` : ''}</div><div class="flex items-center gap-1 shrink-0"><button onclick="editTicker(${t.origIdx})" class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 inline-flex items-center justify-center"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleteTicker(${t.origIdx})" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 inline-flex items-center justify-center"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
 
-            // Layanan Anggota (Kustom)
-            const fSvc = services.map((s, origIdx) => ({ ...s, origIdx }))
-                .filter(s => !TABLE_STATE.layanan.query || `${s.name} ${s.desc} ${s.link}`.toLowerCase().includes(TABLE_STATE.layanan.query));
-            const pSvc = paginateData(fSvc, 'layanan');
-            document.getElementById('list-layanan-admin').innerHTML = pSvc.length === 0
-                ? `<div class="col-span-full p-6 text-center text-slate-400">Belum ada layanan tambahan. Klik "Tambah Layanan" untuk menambahkan ke portal anggota.</div>`
-                : pSvc.map(s => `
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            // Layanan & Fasilitas Anggota (LENGKAP: ikon, teks, link, warna ikon & kolom, edit & delete)
+            const fSvc = services.map((s, origIdx) => ({ ...s, origIdx })).filter(s => !TABLE_STATE.layanan.query || `${s.name} ${s.desc} ${s.link}`.toLowerCase().includes(TABLE_STATE.layanan.query));
+            document.getElementById('list-layanan-admin').innerHTML = paginateData(fSvc, 'layanan').map(s => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-2.5">
+                    <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-jsit-primary dark:text-sky-300 flex items-center justify-center shrink-0 overflow-hidden">
-                                ${s.img ? `<img src="${s.img}" class="w-full h-full object-contain p-1">` : `<i class="fa-solid ${s.icon || 'fa-link'} text-base"></i>`}
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden shadow-sm" style="background-color:${s.boxColor || '#eff6ff'}; color:${s.iconColor || '#2563eb'};">
+                                ${s.img ? `<img src="${s.img}" class="w-full h-full object-contain p-1">` : `<i class="fa-solid ${s.icon || 'fa-link'} text-lg"></i>`}
                             </div>
                             <div class="min-w-0">
-                                <p class="font-bold truncate">${s.name}</p>
-                                <p class="text-[11px] text-slate-400 truncate">${s.link || s.desc || '-'}</p>
+                                <p class="font-bold text-slate-800 dark:text-white truncate">${s.name}</p>
+                                <p class="text-[11px] text-slate-500 line-clamp-2">${s.desc || '-'}</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="openServiceModal(${s.origIdx})" class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 inline-flex items-center justify-center"><i class="fa-solid fa-pen-to-square"></i></button>
-                            <button onclick="deleteService(${s.origIdx})" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 inline-flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="openServiceModal(${s.origIdx})" title="Edit" class="w-7 h-7 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 inline-flex items-center justify-center"><i class="fa-solid fa-pen-to-square text-[11px]"></i></button>
+                            <button onclick="deleteService(${s.origIdx})" title="Hapus" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center"><i class="fa-solid fa-trash text-[11px]"></i></button>
                         </div>
                     </div>
-                `).join('');
+                    <div class="flex items-center gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+                        <i class="fa-solid fa-link text-[10px] text-slate-400"></i>
+                        <input type="text" value="${s.link || ''}" placeholder="Sisipkan link URL..." onchange="updateServiceLink(${s.origIdx}, this.value)" class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] focus:outline-none focus:ring-1 focus:ring-jsit-primary">
+                    </div>
+                </div>`).join('');
 
             // Menu Sidebar Kustom
             const cms = getCustomMenus();
-            document.getElementById('list-custom-menus').innerHTML = cms.length === 0
-                ? `<div class="p-4 text-center text-slate-400">Belum ada menu sidebar kustom.</div>`
-                : cms.map((cm, i) => `
-                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <i class="fa-solid ${cm.icon || 'fa-link'} text-jsit-primary dark:text-sky-400 w-5 text-center"></i>
-                            <div class="min-w-0">
-                                <p class="font-bold truncate">${cm.label}</p>
-                                <p class="text-[11px] text-slate-400 truncate">${cm.url}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <label class="text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
-                                <input type="checkbox" ${cm.showPengurus ? 'checked' : ''} onchange="toggleCustomMenuPengurus(${i}, this.checked)" class="accent-jsit-primary"> Pengurus
-                            </label>
-                            <button onclick="deleteCustomMenu(${i})" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 inline-flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
-                        </div>
-                    </div>
-                `).join('');
+            document.getElementById('list-custom-menus').innerHTML = cms.length === 0 ? `<div class="p-4 text-center text-slate-400">Belum ada menu sidebar kustom.</div>` : cms.map((cm, i) => `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"><div class="flex items-center gap-3 min-w-0"><i class="fa-solid ${cm.icon || 'fa-link'} text-jsit-primary w-5 text-center"></i><div class="min-w-0"><p class="font-bold truncate">${cm.label}</p><p class="text-[11px] text-slate-400 truncate">${cm.url}</p></div></div><div class="flex items-center gap-2 shrink-0"><label class="text-[11px] font-semibold flex items-center gap-1 cursor-pointer"><input type="checkbox" ${cm.showPengurus ? 'checked' : ''} onchange="toggleCustomMenuPengurus(${i}, this.checked)" class="accent-jsit-primary"> Pengurus</label><button onclick="deleteCustomMenu(${i})" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 inline-flex items-center justify-center"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
 
             // Hak Akses
             const perms = getRolePermissions();
-            document.getElementById('tbody-roles').innerHTML = perms.map((p, i) => `
-                <tr>
-                    <td class="px-2 py-3 font-bold">${p.role}</td>
-                    <td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-anggota" ${p.anggota ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td>
-                    <td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-donasi" ${p.donasi ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td>
-                    <td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-agenda" ${p.agenda ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td>
-                    <td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-info" ${p.info ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td>
-                    <td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-layanan" ${p.layanan ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td>
-                </tr>
-            `).join('');
+            document.getElementById('tbody-roles').innerHTML = perms.map((p, i) => `<tr><td class="px-2 py-3 font-bold">${p.role}</td><td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-anggota" ${p.anggota ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td><td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-donasi" ${p.donasi ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td><td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-agenda" ${p.agenda ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td><td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-info" ${p.info ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td><td class="px-1.5 py-3 text-center"><input type="checkbox" id="perm-${i}-layanan" ${p.layanan ? 'checked' : ''} class="w-4 h-4 accent-jsit-primary"></td></tr>`).join('');
 
             renderSidebarNav();
         }
 
-        // --- EXCEL & GOOGLE SHEET ---
-        window.exportExcelMembers = function() {
-            const members = getMembers();
-            const ws = XLSX.utils.json_to_sheet(members);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Data Anggota');
-            XLSX.writeFile(wb, 'Data_Anggota_JSIT_Lampung.xlsx');
-            showToast('File Excel berhasil diunduh!');
-        };
-        window.importExcelMembers = function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                const data = new Uint8Array(evt.target.result);
-                const wb = XLSX.read(data, { type: 'array' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                if (!rows || rows.length === 0) return showToast('File kosong!', true);
-                const members = getMembers();
-                rows.forEach(r => {
-                    members.push({
-                        npa: String(r.npa || r.NPA || ('18.71.' + Math.floor(10000 + Math.random() * 89999))),
-                        nama: String(r.nama || r.Nama || r['Nama Lengkap'] || 'Anggota Baru'),
-                        username: String(r.username || r.Username || ('user' + Math.floor(1000 + Math.random() * 8999))).toLowerCase(),
-                        pass: String(r.pass || r.Password || '123456'),
-                        role: String(r.role || r.Peran || 'Guru / Anggota'),
-                        sekolah: String(r.sekolah || r['Unit Sekolah'] || '-'),
-                        dpd: String(r.dpd || r.DPD || 'DPD Kota Bandar Lampung'),
-                        email: String(r.email || r.Email || ''),
-                        wa: String(r.wa || r.WA || ''),
-                        status: String(r.status || r.Status || 'Aktif')
-                    });
-                });
-                localStorage.setItem('jsit_members_db', JSON.stringify(members));
-                e.target.value = '';
-                renderAll();
-                showToast(`${rows.length} data anggota berhasil diimpor!`);
+        // --- PORTAL CONFIG SAVE ---
+        window.savePortalConfig = function(e) {
+            e.preventDefault();
+            const cfg = {
+                heroTitle: document.getElementById('pc-hero-title').value.trim(),
+                heroSub: document.getElementById('pc-hero-sub').value.trim(),
+                linkStat: document.getElementById('pc-link-stat').value.trim() || '#peta',
+                linkLayanan: document.getElementById('pc-link-layanan').value.trim() || '#layanan',
+                linkPeta: document.getElementById('pc-link-peta').value.trim() || '#peta',
+                linkTentang: document.getElementById('pc-link-tentang').value.trim() || '#tentang',
+                linkCek: document.getElementById('pc-link-cek').value.trim(),
+                statCabang: parseInt(document.getElementById('pc-stat-cabang').value, 10) || 0,
+                statGratis: parseInt(document.getElementById('pc-stat-gratis').value, 10) || 0,
+                statBayar: parseInt(document.getElementById('pc-stat-bayar').value, 10) || 0,
+                linkStatLengkap: document.getElementById('pc-link-stat-lengkap').value.trim(),
+                aboutTitle: document.getElementById('pc-about-title').value.trim(),
+                aboutEmail: document.getElementById('pc-about-email').value.trim(),
+                aboutDesc: document.getElementById('pc-about-desc').value.trim(),
+                footerCopy: document.getElementById('pc-footer-copy').value.trim(),
+                linkHelp: document.getElementById('pc-link-help').value.trim(),
+                showLayanan: document.getElementById('pc-show-layanan').checked,
+                ordLayanan: parseInt(document.getElementById('pc-ord-layanan').value, 10) || 1,
+                showPeta: document.getElementById('pc-show-peta').checked,
+                ordPeta: parseInt(document.getElementById('pc-ord-peta').value, 10) || 2,
+                showTentang: document.getElementById('pc-show-tentang').checked,
+                ordTentang: parseInt(document.getElementById('pc-ord-tentang').value, 10) || 3
             };
-            reader.readAsArrayBuffer(file);
-        };
-        window.openGsheetModal = function() {
-            document.getElementById('gsheet-url-input').value = localStorage.getItem('jsit_gsheet_url') || '';
-            document.getElementById('modal-gsheet').classList.remove('hidden');
-        };
-        window.syncFromGoogleSheet = async function() {
-            const url = document.getElementById('gsheet-url-input').value.trim();
-            if (!url) return showToast('Masukkan URL CSV Google Sheet!', true);
-            try {
-                const res = await fetch(url);
-                const csv = await res.text();
-                const wb = XLSX.read(csv, { type: 'string' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                if (rows.length === 0) return showToast('Data Google Sheet kosong.', true);
-                const mapped = rows.map(r => ({
-                    npa: String(r.npa || r.NPA || ('18.71.' + Math.floor(10000 + Math.random() * 89999))),
-                    nama: String(r.nama || r.Nama || r['Nama Lengkap'] || '-'),
-                    username: String(r.username || r.Username || '').toLowerCase(),
-                    pass: String(r.pass || r.Password || '123456'),
-                    role: String(r.role || r.Peran || 'Guru / Anggota'),
-                    sekolah: String(r.sekolah || r['Unit Sekolah'] || '-'),
-                    dpd: String(r.dpd || r.DPD || '-'),
-                    email: String(r.email || r.Email || ''),
-                    wa: String(r.wa || r.WA || ''),
-                    status: String(r.status || r.Status || 'Aktif')
-                }));
-                localStorage.setItem('jsit_gsheet_url', url);
-                localStorage.setItem('jsit_members_db', JSON.stringify(mapped));
-                document.getElementById('modal-gsheet').classList.add('hidden');
-                renderAll();
-                showToast(`Berhasil sinkronisasi ${mapped.length} data dari Google Sheet!`);
-            } catch (err) {
-                showToast('Gagal mengambil data. Pastikan link CSV publik aktif.', true);
-            }
+            localStorage.setItem('jsit_portal_config', JSON.stringify(cfg));
+            showToast('Pengaturan Portal Awal disimpan & tersinkronisasi!');
         };
 
-        // --- CRUD ANGGOTA ---
-        window.openMemberModal = function(idx) {
-            const members = getMembers();
-            document.getElementById('m-idx').value = idx;
-            if (idx >= 0 && members[idx]) {
-                const m = members[idx];
-                document.getElementById('modal-member-title').textContent = 'Edit Data Anggota';
-                document.getElementById('m-npa').value = m.npa;
-                document.getElementById('m-nama').value = m.nama;
-                document.getElementById('m-username').value = m.username || '';
-                document.getElementById('m-pass').value = m.pass || '123456';
-                document.getElementById('m-role').value = m.role || 'Guru / Anggota';
-                document.getElementById('m-status').value = m.status || 'Aktif';
-                document.getElementById('m-sekolah').value = m.sekolah;
-                document.getElementById('m-dpd').value = m.dpd;
-                document.getElementById('m-email').value = m.email || '';
-                document.getElementById('m-wa').value = m.wa || '';
-            } else {
-                document.getElementById('modal-member-title').textContent = 'Tambah Anggota Baru';
-                document.getElementById('m-npa').value = '18.71.' + Math.floor(10000 + Math.random() * 89999);
-                document.getElementById('m-nama').value = '';
-                document.getElementById('m-username').value = '';
-                document.getElementById('m-pass').value = '123456';
-                document.getElementById('m-role').value = 'Guru / Anggota';
-                document.getElementById('m-status').value = 'Aktif';
-                document.getElementById('m-sekolah').value = '';
-                document.getElementById('m-dpd').value = 'DPD Kota Bandar Lampung';
-                document.getElementById('m-email').value = '';
-                document.getElementById('m-wa').value = '';
-            }
-            document.getElementById('modal-member').classList.remove('hidden');
+        // --- CRUD LAYANAN ---
+        window.updateSvcPreview = function() {
+            const ic = document.getElementById('svc-icon-color').value;
+            const bc = document.getElementById('svc-box-color').value;
+            const ico = document.getElementById('svc-icon').value.trim() || 'fa-link';
+            const box = document.getElementById('svc-preview-box');
+            box.style.backgroundColor = bc;
+            box.style.color = ic;
+            document.getElementById('svc-preview-icon').className = `fa-solid ${ico}`;
         };
-        window.closeMemberModal = function() { document.getElementById('modal-member').classList.add('hidden'); };
-        window.saveMember = function(e) {
-            e.preventDefault();
-            const idx = parseInt(document.getElementById('m-idx').value, 10);
-            const data = {
-                npa: document.getElementById('m-npa').value.trim(),
-                nama: document.getElementById('m-nama').value.trim(),
-                username: document.getElementById('m-username').value.trim().toLowerCase(),
-                pass: document.getElementById('m-pass').value,
-                role: document.getElementById('m-role').value,
-                status: document.getElementById('m-status').value,
-                sekolah: document.getElementById('m-sekolah').value.trim(),
-                dpd: document.getElementById('m-dpd').value.trim(),
-                email: document.getElementById('m-email').value.trim(),
-                wa: document.getElementById('m-wa').value.trim()
-            };
-            const members = getMembers();
-            if (idx >= 0) members[idx] = data; else members.push(data);
-            localStorage.setItem('jsit_members_db', JSON.stringify(members));
-            closeMemberModal(); renderAll();
-            showToast(idx >= 0 ? 'Data anggota diperbarui!' : 'Anggota baru ditambahkan!');
-        };
-        window.deleteAnggota = function(idx) {
-            const members = getMembers();
-            if (members.length <= 1) return showToast('Minimal harus ada 1 akun anggota.', true);
-            if (!confirm(`Hapus anggota "${members[idx].nama}"?`)) return;
-            members.splice(idx, 1);
-            localStorage.setItem('jsit_members_db', JSON.stringify(members));
-            renderAll(); showToast('Data anggota dihapus.');
-        };
-
-        // --- AGENDA & TICKER ---
-        window.addAgenda = function(e) {
-            e.preventDefault();
-            const day = document.getElementById('ag-day').value.trim();
-            const title = document.getElementById('ag-title').value.trim();
-            const cat = document.getElementById('ag-cat').value;
-            const location = document.getElementById('ag-loc').value.trim();
-            const agenda = getAgenda();
-            agenda.unshift({ day, monthShort: 'DEC', year: '2026', timeLabel: `${day} Dec`, title, cat, location, isHoliday: cat === 'Libur' });
-            localStorage.setItem('jsit_agenda_list', JSON.stringify(agenda));
-            e.target.reset(); renderAll(); showToast('Agenda ditambahkan!');
-        };
-        window.deleteAgenda = function(idx) {
-            const agenda = getAgenda(); agenda.splice(idx, 1);
-            localStorage.setItem('jsit_agenda_list', JSON.stringify(agenda));
-            renderAll(); showToast('Agenda dihapus.');
-        };
-        window.saveTicker = function(e) {
-            e.preventDefault();
-            const idx = parseInt(document.getElementById('tk-edit-idx').value, 10);
-            const text = document.getElementById('tk-text').value.trim();
-            const link = document.getElementById('tk-link').value.trim();
-            const ticker = getTicker();
-            if (idx >= 0) ticker[idx] = { text, link };
-            else ticker.push({ text, link });
-            localStorage.setItem('jsit_ticker_list', JSON.stringify(ticker));
-            cancelEditTicker(); renderAll();
-            showToast(idx >= 0 ? 'Running text diperbarui!' : 'Running text ditambahkan!');
-        };
-        window.editTicker = function(idx) {
-            const t = getTicker()[idx];
-            document.getElementById('tk-edit-idx').value = idx;
-            document.getElementById('tk-text').value = t.text;
-            document.getElementById('tk-link').value = t.link || '';
-            document.getElementById('tk-submit-btn').textContent = 'Simpan';
-            document.getElementById('tk-cancel-btn').classList.remove('hidden');
-        };
-        window.cancelEditTicker = function() {
-            document.getElementById('tk-edit-idx').value = '-1';
-            document.getElementById('tk-text').value = '';
-            document.getElementById('tk-link').value = '';
-            document.getElementById('tk-submit-btn').textContent = 'Tambah';
-            document.getElementById('tk-cancel-btn').classList.add('hidden');
-        };
-        window.deleteTicker = function(idx) {
-            const ticker = getTicker(); ticker.splice(idx, 1);
-            localStorage.setItem('jsit_ticker_list', JSON.stringify(ticker));
-            renderAll(); showToast('Running text dihapus.');
-        };
-
-        // --- CRUD LAYANAN ANGGOTA ---
         window.openServiceModal = function(idx) {
             const list = getServices();
             document.getElementById('svc-idx').value = idx;
             if (idx >= 0 && list[idx]) {
+                const s = list[idx];
                 document.getElementById('modal-svc-title').textContent = 'Edit Layanan Anggota';
-                document.getElementById('svc-name').value = list[idx].name;
-                document.getElementById('svc-link').value = list[idx].link || '';
-                document.getElementById('svc-icon').value = list[idx].icon || 'fa-link';
-                document.getElementById('svc-img').value = list[idx].img || '';
-                document.getElementById('svc-desc').value = list[idx].desc || '';
+                document.getElementById('svc-name').value = s.name;
+                document.getElementById('svc-link').value = s.link || '';
+                document.getElementById('svc-icon').value = s.icon || 'fa-link';
+                document.getElementById('svc-img').value = s.img || '';
+                document.getElementById('svc-icon-color').value = s.iconColor || '#2563eb';
+                document.getElementById('svc-box-color').value = s.boxColor || '#eff6ff';
+                document.getElementById('svc-desc').value = s.desc || '';
             } else {
                 document.getElementById('modal-svc-title').textContent = 'Tambah Layanan Anggota';
                 document.getElementById('svc-name').value = '';
                 document.getElementById('svc-link').value = '';
                 document.getElementById('svc-icon').value = 'fa-link';
                 document.getElementById('svc-img').value = '';
+                document.getElementById('svc-icon-color').value = '#2563eb';
+                document.getElementById('svc-box-color').value = '#eff6ff';
                 document.getElementById('svc-desc').value = '';
             }
+            updateSvcPreview();
             document.getElementById('modal-service').classList.remove('hidden');
         };
         window.saveService = function(e) {
             e.preventDefault();
             const idx = parseInt(document.getElementById('svc-idx').value, 10);
+            const list = getServices();
+            const prevAction = (idx >= 0 && list[idx]) ? (list[idx].action || '') : '';
             const item = {
                 name: document.getElementById('svc-name').value.trim(),
                 link: document.getElementById('svc-link').value.trim(),
                 icon: document.getElementById('svc-icon').value.trim() || 'fa-link',
                 img: document.getElementById('svc-img').value.trim(),
+                iconColor: document.getElementById('svc-icon-color').value,
+                boxColor: document.getElementById('svc-box-color').value,
                 desc: document.getElementById('svc-desc').value.trim(),
-                bg: 'bg-blue-50 dark:bg-blue-900/30',
-                text: 'text-blue-600 dark:text-blue-400'
+                action: prevAction
             };
-            const list = getServices();
             if (idx >= 0) list[idx] = item; else list.push(item);
-            localStorage.setItem('jsit_custom_services', JSON.stringify(list));
+            localStorage.setItem('jsit_all_services', JSON.stringify(list));
             document.getElementById('modal-service').classList.add('hidden');
             renderAll(); showToast('Layanan berhasil disimpan!');
         };
+        window.updateServiceLink = function(idx, val) {
+            const list = getServices();
+            if (list[idx]) { list[idx].link = val.trim(); localStorage.setItem('jsit_all_services', JSON.stringify(list)); showToast('Link layanan diperbarui!'); }
+        };
         window.deleteService = function(idx) {
-            const list = getServices(); list.splice(idx, 1);
-            localStorage.setItem('jsit_custom_services', JSON.stringify(list));
+            const list = getServices();
+            if (!confirm(`Hapus layanan "${list[idx].name}"?`)) return;
+            list.splice(idx, 1); localStorage.setItem('jsit_all_services', JSON.stringify(list));
             renderAll(); showToast('Layanan dihapus.');
         };
-
-        // --- MENU SIDEBAR KUSTOM ---
-        window.addCustomMenu = function(e) {
-            e.preventDefault();
-            const list = getCustomMenus();
-            list.push({
-                label: document.getElementById('cm-label').value.trim(),
-                url: document.getElementById('cm-url').value.trim(),
-                icon: document.getElementById('cm-icon').value.trim() || 'fa-link',
-                showPengurus: document.getElementById('cm-show-pengurus').checked
-            });
-            localStorage.setItem('jsit_custom_sidebar_menus', JSON.stringify(list));
-            e.target.reset(); renderAll(); showToast('Menu sidebar kustom ditambahkan!');
-        };
-        window.toggleCustomMenuPengurus = function(idx, checked) {
-            const list = getCustomMenus(); list[idx].showPengurus = checked;
-            localStorage.setItem('jsit_custom_sidebar_menus', JSON.stringify(list));
-            showToast('Visibilitas menu diperbarui!');
-        };
-        window.deleteCustomMenu = function(idx) {
-            const list = getCustomMenus(); list.splice(idx, 1);
-            localStorage.setItem('jsit_custom_sidebar_menus', JSON.stringify(list));
-            renderAll(); showToast('Menu dihapus.');
-        };
-        window.openCustomLink = function(label, url) {
-            ['dashboard','anggota','donasi','agenda','ticker','layanan','menu-sidebar','pengaturan'].forEach(t => {
-                document.getElementById('sec-' + t).classList.add('hidden');
-            });
-            document.getElementById('sec-custom-frame').classList.remove('hidden');
-            document.getElementById('cf-title').textContent = label;
-            document.getElementById('cf-url-text').textContent = url;
-            document.getElementById('cf-open-btn').href = url;
-            document.getElementById('page-title').textContent = label;
+        window.resetDefaultServices = function() {
+            if (!confirm('Reset daftar layanan ke bawaan portal?')) return;
+            localStorage.setItem('jsit_all_services', JSON.stringify(DEFAULT_SERVICES_SEED));
+            renderAll(); showToast('Layanan dikembalikan ke bawaan.');
         };
 
-        // --- PENGATURAN AKUN & HAK AKSES ---
-        window.saveAdminAccount = function(e) {
-            e.preventDefault();
-            const cfg = {
-                nama: document.getElementById('cfg-admin-nama').value.trim(),
-                username: document.getElementById('cfg-admin-user').value.trim(),
-                pass: document.getElementById('cfg-admin-pass').value
-            };
-            localStorage.setItem('jsit_admin_config', JSON.stringify(cfg));
-            renderAll(); showToast('Akun admin berhasil diperbarui!');
-        };
-        window.saveRolePermissions = function() {
-            const perms = getRolePermissions();
-            perms.forEach((p, i) => {
-                p.anggota = document.getElementById(`perm-${i}-anggota`).checked;
-                p.donasi = document.getElementById(`perm-${i}-donasi`).checked;
-                p.agenda = document.getElementById(`perm-${i}-agenda`).checked;
-                p.info = document.getElementById(`perm-${i}-info`).checked;
-                p.layanan = document.getElementById(`perm-${i}-layanan`).checked;
-            });
-            localStorage.setItem('jsit_role_permissions', JSON.stringify(perms));
-            renderSidebarNav(); showToast('Pengaturan hak akses disimpan!');
-        };
+        // --- EXCEL, GSHEET, CRUD ANGGOTA, AGENDA, TICKER, MENU, AKUN ---
+        window.exportExcelMembers = function() { const ws = XLSX.utils.json_to_sheet(getMembers()); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Data Anggota'); XLSX.writeFile(wb, 'Data_Anggota_JSIT_Lampung.xlsx'); showToast('File Excel berhasil diunduh!'); };
+        window.importExcelMembers = function(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(evt) { const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' }); const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]); if (!rows.length) return showToast('File kosong!', true); const members = getMembers(); rows.forEach(r => members.push({ npa: String(r.npa || r.NPA || ('18.71.' + Math.floor(10000 + Math.random() * 89999))), nama: String(r.nama || r.Nama || 'Anggota Baru'), username: String(r.username || r.Username || ('user' + Math.floor(1000 + Math.random() * 8999))).toLowerCase(), pass: String(r.pass || r.Password || '123456'), role: String(r.role || r.Peran || 'Guru / Anggota'), sekolah: String(r.sekolah || '-'), dpd: String(r.dpd || 'DPD Kota Bandar Lampung'), email: String(r.email || ''), wa: String(r.wa || ''), status: 'Aktif' })); localStorage.setItem('jsit_members_db', JSON.stringify(members)); e.target.value = ''; renderAll(); showToast(`${rows.length} anggota diimpor!`); }; reader.readAsArrayBuffer(file); };
+        window.openGsheetModal = function() { document.getElementById('gsheet-url-input').value = localStorage.getItem('jsit_gsheet_url') || ''; document.getElementById('modal-gsheet').classList.remove('hidden'); };
+        window.syncFromGoogleSheet = async function() { const url = document.getElementById('gsheet-url-input').value.trim(); if (!url) return showToast('Masukkan URL CSV!', true); try { const res = await fetch(url); const wb = XLSX.read(await res.text(), { type: 'string' }); const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]); if (!rows.length) return showToast('Data kosong.', true); localStorage.setItem('jsit_gsheet_url', url); localStorage.setItem('jsit_members_db', JSON.stringify(rows.map(r => ({ npa: String(r.npa || r.NPA || '-'), nama: String(r.nama || r.Nama || '-'), username: String(r.username || '').toLowerCase(), pass: String(r.pass || '123456'), role: String(r.role || 'Guru / Anggota'), sekolah: String(r.sekolah || '-'), dpd: String(r.dpd || '-'), email: String(r.email || ''), wa: String(r.wa || ''), status: 'Aktif' })))); document.getElementById('modal-gsheet').classList.add('hidden'); renderAll(); showToast('Sinkronisasi berhasil!'); } catch (err) { showToast('Gagal mengambil data CSV.', true); } };
+        window.openMemberModal = function(idx) { const members = getMembers(); document.getElementById('m-idx').value = idx; if (idx >= 0 && members[idx]) { const m = members[idx]; document.getElementById('modal-member-title').textContent = 'Edit Data Anggota'; ['npa','nama','username','pass','role','status','sekolah','dpd','email','wa'].forEach(k => document.getElementById('m-'+k).value = m[k] || (k==='status'?'Aktif':'')); } else { document.getElementById('modal-member-title').textContent = 'Tambah Anggota Baru'; document.getElementById('m-npa').value = '18.71.' + Math.floor(10000 + Math.random() * 89999); ['nama','username','sekolah','email','wa'].forEach(k => document.getElementById('m-'+k).value = ''); document.getElementById('m-pass').value = '123456'; document.getElementById('m-dpd').value = 'DPD Kota Bandar Lampung'; } document.getElementById('modal-member').classList.remove('hidden'); };
+        window.closeMemberModal = function() { document.getElementById('modal-member').classList.add('hidden'); };
+        window.saveMember = function(e) { e.preventDefault(); const idx = parseInt(document.getElementById('m-idx').value, 10); const data = {}; ['npa','nama','username','pass','role','status','sekolah','dpd','email','wa'].forEach(k => data[k] = document.getElementById('m-'+k).value.trim()); const members = getMembers(); if (idx >= 0) members[idx] = data; else members.push(data); localStorage.setItem('jsit_members_db', JSON.stringify(members)); closeMemberModal(); renderAll(); showToast('Data anggota disimpan!'); };
+        window.deleteAnggota = function(idx) { const members = getMembers(); if (members.length <= 1) return showToast('Minimal 1 anggota.', true); if (!confirm(`Hapus "${members[idx].nama}"?`)) return; members.splice(idx, 1); localStorage.setItem('jsit_members_db', JSON.stringify(members)); renderAll(); showToast('Anggota dihapus.'); };
+        window.addAgenda = function(e) { e.preventDefault(); const day = document.getElementById('ag-day').value.trim(), title = document.getElementById('ag-title').value.trim(), cat = document.getElementById('ag-cat').value, location = document.getElementById('ag-loc').value.trim(); const agenda = getAgenda(); agenda.unshift({ day, monthShort: 'DEC', year: '2026', timeLabel: `${day} Dec`, title, cat, location, isHoliday: cat === 'Libur' }); localStorage.setItem('jsit_agenda_list', JSON.stringify(agenda)); e.target.reset(); renderAll(); showToast('Agenda ditambahkan!'); };
+        window.deleteAgenda = function(idx) { const agenda = getAgenda(); agenda.splice(idx, 1); localStorage.setItem('jsit_agenda_list', JSON.stringify(agenda)); renderAll(); showToast('Agenda dihapus.'); };
+        window.saveTicker = function(e) { e.preventDefault(); const idx = parseInt(document.getElementById('tk-edit-idx').value, 10), text = document.getElementById('tk-text').value.trim(), link = document.getElementById('tk-link').value.trim(); const ticker = getTicker(); if (idx >= 0) ticker[idx] = { text, link }; else ticker.push({ text, link }); localStorage.setItem('jsit_ticker_list', JSON.stringify(ticker)); cancelEditTicker(); renderAll(); showToast('Running text disimpan!'); };
+        window.editTicker = function(idx) { const t = getTicker()[idx]; document.getElementById('tk-edit-idx').value = idx; document.getElementById('tk-text').value = t.text; document.getElementById('tk-link').value = t.link || ''; document.getElementById('tk-submit-btn').textContent = 'Simpan'; document.getElementById('tk-cancel-btn').classList.remove('hidden'); };
+        window.cancelEditTicker = function() { document.getElementById('tk-edit-idx').value = '-1'; document.getElementById('tk-text').value = ''; document.getElementById('tk-link').value = ''; document.getElementById('tk-submit-btn').textContent = 'Tambah'; document.getElementById('tk-cancel-btn').classList.add('hidden'); };
+        window.deleteTicker = function(idx) { const ticker = getTicker(); ticker.splice(idx, 1); localStorage.setItem('jsit_ticker_list', JSON.stringify(ticker)); renderAll(); showToast('Running text dihapus.'); };
+        window.addCustomMenu = function(e) { e.preventDefault(); const list = getCustomMenus(); list.push({ label: document.getElementById('cm-label').value.trim(), url: document.getElementById('cm-url').value.trim(), icon: document.getElementById('cm-icon').value.trim() || 'fa-link', showPengurus: document.getElementById('cm-show-pengurus').checked }); localStorage.setItem('jsit_custom_sidebar_menus', JSON.stringify(list)); e.target.reset(); renderAll(); showToast('Menu ditambahkan!'); };
+        window.toggleCustomMenuPengurus = function(idx, checked) { const list = getCustomMenus(); list[idx].showPengurus = checked; localStorage.setItem('jsit_custom_sidebar_menus', JSON.stringify(list)); showToast('Visibilitas diperbarui!'); };
+        window.deleteCustomMenu = function(idx) { const list = getCustomMenus(); list.splice(idx, 1); localStorage.setItem('jsit_custom_sidebar_menus', JSON.stringify(list)); renderAll(); showToast('Menu dihapus.'); };
+        window.openCustomLink = function(label, url) { ['dashboard','anggota','donasi','agenda','ticker','layanan','portal-cfg','menu-sidebar','pengaturan'].forEach(t => document.getElementById('sec-' + t).classList.add('hidden')); document.getElementById('sec-custom-frame').classList.remove('hidden'); document.getElementById('cf-title').textContent = label; document.getElementById('cf-url-text').textContent = url; document.getElementById('cf-open-btn').href = url; document.getElementById('page-title').textContent = label; };
+        window.saveAdminAccount = function(e) { e.preventDefault(); localStorage.setItem('jsit_admin_config', JSON.stringify({ nama: document.getElementById('cfg-admin-nama').value.trim(), username: document.getElementById('cfg-admin-user').value.trim(), pass: document.getElementById('cfg-admin-pass').value })); renderAll(); showToast('Akun admin diperbarui!'); };
+        window.saveRolePermissions = function() { const perms = getRolePermissions(); perms.forEach((p, i) => ['anggota','donasi','agenda','info','layanan'].forEach(k => p[k] = document.getElementById(`perm-${i}-${k}`).checked)); localStorage.setItem('jsit_role_permissions', JSON.stringify(perms)); renderSidebarNav(); showToast('Hak akses disimpan!'); };
 
-        // --- SIDEBAR & TAB ---
-        window.toggleSidebar = function() {
-            const sb = document.getElementById('admin-sidebar');
-            const icon = document.getElementById('sb-toggle-icon');
-            const collapsed = sb.classList.toggle('sidebar-collapsed');
-            icon.className = collapsed ? 'fa-solid fa-angles-right w-5 text-center' : 'fa-solid fa-angles-left w-5 text-center';
-        };
-        const TAB_TITLES = {
-            dashboard: 'Ringkasan Panel Admin',
-            anggota: 'Manajemen Data Anggota',
-            donasi: 'Riwayat Dana Abadi',
-            agenda: 'Kelola Agenda Kegiatan',
-            ticker: 'Kelola Running Text Info',
-            layanan: 'Kelola Layanan & Fasilitas Anggota',
-            'menu-sidebar': 'Kelola Menu Sidebar Kustom',
-            pengaturan: 'Pengaturan Akun & Hak Akses'
-        };
-        window.switchTab = function(tab) {
-            activeTab = tab;
-            document.getElementById('sec-custom-frame').classList.add('hidden');
-            Object.keys(TAB_TITLES).forEach(t => {
-                document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab);
-            });
-            document.getElementById('page-title').textContent = TAB_TITLES[tab] || 'Panel Admin';
-            renderSidebarNav();
-        };
-
-        window.logoutAdmin = function() {
-            try { localStorage.removeItem('jsit_role'); } catch (e) {}
-            try { window.location.assign('index.html'); }
-            catch (e) { showToast('Kembali ke index.html secara manual.'); }
-        };
-        window.toggleDarkMode = function() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            document.querySelectorAll('.theme-icon-sync').forEach(el => {
-                el.className = isDark ? 'theme-icon-sync fa-solid fa-sun text-amber-300 text-sm' : 'theme-icon-sync fa-solid fa-moon text-sm text-slate-600';
-            });
-        };
+        window.toggleSidebar = function() { const collapsed = document.getElementById('admin-sidebar').classList.toggle('sidebar-collapsed'); document.getElementById('sb-toggle-icon').className = collapsed ? 'fa-solid fa-angles-right w-5 text-center' : 'fa-solid fa-angles-left w-5 text-center'; };
+        const TAB_TITLES = { dashboard: 'Ringkasan Panel Admin', anggota: 'Manajemen Data Anggota', donasi: 'Riwayat Dana Abadi', agenda: 'Kelola Agenda Kegiatan', ticker: 'Kelola Running Text Info', layanan: 'Kelola Layanan & Fasilitas Anggota', 'portal-cfg': 'Pengaturan Halaman Portal Awal', 'menu-sidebar': 'Kelola Menu Sidebar Kustom', pengaturan: 'Pengaturan Akun & Hak Akses' };
+        window.switchTab = function(tab) { activeTab = tab; document.getElementById('sec-custom-frame').classList.add('hidden'); Object.keys(TAB_TITLES).forEach(t => document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab)); document.getElementById('page-title').textContent = TAB_TITLES[tab] || 'Panel Admin'; renderSidebarNav(); };
+        window.logoutAdmin = function() { try { localStorage.removeItem('jsit_role'); } catch (e) {} try { window.location.assign('index.html'); } catch (e) { showToast('Kembali ke index.html secara manual.'); } };
+        window.toggleDarkMode = function() { const isDark = document.documentElement.classList.toggle('dark'); document.querySelectorAll('.theme-icon-sync').forEach(el => el.className = isDark ? 'theme-icon-sync fa-solid fa-sun text-amber-300 text-sm' : 'theme-icon-sync fa-solid fa-moon text-sm text-slate-600'); };
         let toastTimer;
-        window.showToast = function(msg, isError = false) {
-            const t = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
-            t.className = `fixed top-20 right-4 z-[60] flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
-        };
+        window.showToast = function(msg, isError = false) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.className = `fixed top-20 right-4 z-[60] flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800); };
 
         window.onload = renderAll;
     </script>
