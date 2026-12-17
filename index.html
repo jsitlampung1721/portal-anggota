@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="id" class="light">
+<html lang="id" class="light scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal & Dashboard Anggota — JSIT Wilayah Lampung</title>
-    <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256">
-    <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256">
+    <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256">
+    <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
@@ -17,9 +19,9 @@
                     fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
                         jsit: {
-                            primary: '#0f3c78',
-                            medium: '#164d96',
-                            light: '#1d5eb5',
+                            primary: '#1e3a8a',
+                            medium: '#1e40af',
+                            light: '#2563eb',
                             accent: '#f59e0b',
                             accentLight: '#fcd34d',
                         }
@@ -29,219 +31,189 @@
         }
     </script>
     <style>
-        body { font-family: 'Inter', sans-serif; padding-bottom: 90px; }
-        @keyframes marquee {
-            0% { transform: translateX(0%); }
-            100% { transform: translateX(-50%); }
-        }
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes marquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
         .animate-marquee { display: flex; width: max-content; animation: marquee 28s linear infinite; }
         .animate-marquee:hover { animation-play-state: paused; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .agenda-hero-bg {
-            background-color: #164488;
-            background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
+        .agenda-hero-bg { background-color: #164488; background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px); background-size: 20px 20px; }
+        #portal-map { z-index: 1; }
     </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-    <!-- ==================== HALAMAN PORTAL (SEBELUM LOGIN) ==================== -->
-    <div id="portal-view" class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
-        <nav class="sticky top-0 z-40 bg-gradient-to-r from-jsit-primary via-jsit-medium to-jsit-light text-white shadow-md">
-            <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm p-1 flex items-center justify-center shadow overflow-hidden shrink-0">
-                        <img src="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256" alt="Logo JSIT Lampung" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                        <i class="fa-solid fa-mosque text-jsit-primary text-lg hidden"></i>
+    <!-- ==================== HALAMAN PORTAL AWAL (SESUAI GAMBAR 1 - 6) ==================== -->
+    <div id="portal-view" class="min-h-screen flex flex-col bg-white dark:bg-slate-950">
+        <!-- NAVBAR ATAS (Gambar 1) -->
+        <header class="sticky top-0 z-40 bg-[#1c3d82] text-white shadow-md">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+                <a href="#top" class="flex items-center gap-2.5 shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shadow overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256" alt="Logo JSIT" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <i class="fa-solid fa-mosque text-[#1c3d82] hidden"></i>
                     </div>
                     <div class="leading-tight">
-                        <h1 class="font-extrabold text-sm sm:text-base tracking-tight">JSIT WILAYAH LAMPUNG</h1>
-                        <p class="text-[11px] text-sky-200 font-medium">Portal Resmi Anggota & Layanan Digital</p>
+                        <span class="font-extrabold text-sm tracking-tight block">JSIT</span>
+                        <span class="text-[10px] text-sky-200 font-medium block">Wilayah Lampung</span>
                     </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="toggleDarkMode()" title="Ganti Tema" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all">
-                        <i class="theme-icon-sync fa-solid fa-moon text-sm"></i>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-5 text-xs font-semibold">
+                    <a id="nav-top-stat" href="#peta" class="flex items-center gap-1.5 hover:text-amber-300 transition-colors"><i class="fa-solid fa-chart-line"></i> Statistik Anggota</a>
+                    <a id="nav-top-layanan" href="#layanan" class="flex items-center gap-1.5 hover:text-amber-300 transition-colors"><i class="fa-solid fa-bell-concierge"></i> Layanan</a>
+                    <a id="nav-top-peta" href="#peta" class="flex items-center gap-1.5 hover:text-amber-300 transition-colors"><i class="fa-solid fa-map-location-dot"></i> Peta Sebaran</a>
+                    <a id="nav-top-tentang" href="#tentang" class="flex items-center gap-1.5 hover:text-amber-300 transition-colors"><i class="fa-solid fa-circle-info"></i> Tentang</a>
+                </nav>
+
+                <div class="flex items-center gap-2.5">
+                    <button onclick="toggleDarkMode()" title="Ganti Tema" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all">
+                        <i class="theme-icon-sync fa-solid fa-moon text-xs"></i>
                     </button>
-                    <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl bg-jsit-accent hover:bg-amber-600 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 transition-all active:scale-95">
-                        <i class="fa-solid fa-right-to-bracket"></i> Masuk / Daftar
-                    </button>
+                    <a id="btn-top-cek" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-extrabold shadow flex items-center gap-1.5 transition-all active:scale-95">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Cek/Upload
+                    </a>
                 </div>
             </div>
-        </nav>
+        </header>
 
-        <section class="relative bg-gradient-to-br from-jsit-primary via-jsit-medium to-jsit-light text-white py-16 sm:py-24 px-4 overflow-hidden">
-            <div class="max-w-5xl mx-auto text-center space-y-5 relative z-10">
-                <div class="flex justify-center">
-                    <div class="w-20 h-20 rounded-2xl bg-white/90 backdrop-blur-sm p-2 shadow-2xl flex items-center justify-center overflow-hidden">
-                        <img src="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256" alt="Logo JSIT Lampung" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                        <i class="fa-solid fa-mosque text-jsit-primary text-4xl hidden"></i>
-                    </div>
-                </div>
-                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-jsit-accentLight">
-                    <i class="fa-solid fa-sparkles"></i> Ekosistem Digital Pendidik SIT Lampung
+        <!-- RUNNING TEXT INFO (Gambar 1) -->
+        <div class="bg-[#fff7d6] dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800/50 overflow-hidden">
+            <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-3">
+                <span class="shrink-0 inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-700 dark:text-amber-300 uppercase">
+                    <i class="fa-solid fa-bullhorn"></i> INFO :
                 </span>
-                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-                    Selamat Datang di Portal <br class="hidden sm:block">JSIT Wilayah Lampung
-                </h2>
-                <p class="text-sm sm:text-base text-sky-100 max-w-2xl mx-auto leading-relaxed">
-                    Satu pintu layanan terpadu untuk seluruh guru dan tenaga kependidikan Sekolah Islam Terpadu se-Provinsi Lampung. Akses E-KTA, Bank Soal, AI Perangkat KBM, KitaBantu-Soskem, hingga Forum Sosial Anggota.
-                </p>
-                <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
-                    <button onclick="openAuthModal('login')" class="px-7 py-3.5 rounded-2xl bg-jsit-accent hover:bg-amber-600 text-white font-extrabold text-sm shadow-xl shadow-black/20 flex items-center gap-2 transition-all active:scale-95">
-                        <i class="fa-solid fa-right-to-bracket"></i> Login Multiuser
-                    </button>
-                    <button onclick="openAuthModal('register')" class="px-6 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-sm transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-user-plus"></i> Buat Akun Anggota
+                <div class="overflow-hidden flex-1">
+                    <div id="portal-ticker-track" class="animate-marquee items-center gap-8 text-xs font-semibold text-slate-700 dark:text-slate-200"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HERO TENGAH (Hanya tombol Login Anggota menuju pop-up) -->
+        <section id="top" class="bg-gradient-to-b from-[#eff6ff] to-white dark:from-slate-900 dark:to-slate-950 py-16 sm:py-20 px-4 text-center">
+            <div class="max-w-2xl mx-auto space-y-4">
+                <h1 id="portal-hero-title" class="text-2xl sm:text-4xl font-extrabold text-[#1c3d82] dark:text-sky-300 tracking-tight">Selamat Datang di Portal JSIT Lampung</h1>
+                <p id="portal-hero-sub" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Sistem Informasi Manajemen satu pintu untuk semua layanan anggota JSIT Wilayah Lampung</p>
+                <div class="pt-3">
+                    <button onclick="openAuthModal('login')" class="px-8 py-3 rounded-xl bg-[#1c3d82] hover:bg-[#15316b] text-white font-bold text-sm shadow-lg shadow-blue-900/20 transition-all active:scale-95">
+                        Login Anggota
                     </button>
                 </div>
             </div>
         </section>
 
-        <section id="portal-fitur" class="max-w-6xl mx-auto px-4 py-12 space-y-8 flex-1 w-full">
-            <div class="text-center space-y-1.5">
-                <h3 class="text-xl sm:text-2xl font-extrabold text-jsit-primary dark:text-white">Layanan Unggulan Anggota</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Masuk dengan akun anggota Anda untuk menikmati seluruh fasilitas berikut</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
-                    <div class="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg"><i class="fa-solid fa-id-card"></i></div>
-                    <h4 class="font-bold text-sm">E-KTA & Direktori</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Kartu Tanda Anggota digital resmi dan direktori rekan guru se-Lampung.</p>
+        <!-- WADAH DINAMIS (Urutan diatur dari Admin: Layanan, Peta Sebaran, Tentang) -->
+        <div id="portal-sections-container" class="flex flex-col flex-1">
+            <!-- SECTION: LAYANAN UTAMA (Gambar 2, 3, 4) -->
+            <section id="layanan" class="py-12 sm:py-16 px-4 bg-white dark:bg-slate-950">
+                <div class="max-w-5xl mx-auto space-y-8">
+                    <div class="text-center space-y-1">
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">Layanan Utama</h2>
+                        <p class="text-[11px] font-bold tracking-widest uppercase text-slate-400">Ekosistem Alat Digital JSIT Wilayah Lampung</p>
+                    </div>
+                    <div id="portal-services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
-                    <div class="w-11 h-11 rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center text-lg"><i class="fa-solid fa-robot"></i></div>
-                    <h4 class="font-bold text-sm">AI Perangkat & Soal</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Generator Modul Ajar, Bank Soal, dan CBT Private berbasis teknologi AI.</p>
-                </div>
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
-                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-hand-holding-heart"></i></div>
-                    <h4 class="font-bold text-sm">KitaBantu-Soskem</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Salurkan Dana Abadi dan raih Poin Abadi serta Lencana Donatur resmi.</p>
-                </div>
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
-                    <div class="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg"><i class="fa-solid fa-comments"></i></div>
-                    <h4 class="font-bold text-sm">Kabar, Pesan & Agenda</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Ruang obrolan anggota, pesan pribadi, dan kalender kegiatan JSIT.</p>
-                </div>
-            </div>
-        </section>
+            </section>
 
-        <footer class="py-6 text-center text-xs text-slate-400 border-t border-slate-200 dark:border-slate-800">
-            &copy; 2026 JSIT Wilayah Lampung — Sistem Informasi Anggota Terpadu
+            <!-- SECTION: PETA SEBARAN ANGGOTA (Gambar 5) -->
+            <section id="peta" class="py-12 sm:py-16 px-4 bg-slate-50/70 dark:bg-slate-900/40">
+                <div class="max-w-5xl mx-auto space-y-6">
+                    <div class="text-center">
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-[#1c3d82] dark:text-sky-300 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-map text-emerald-500"></i> Peta Sebaran Anggota JSIT
+                        </h2>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 p-4 flex items-center justify-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-location-dot"></i></div>
+                                <div><p class="text-[10px] font-bold text-slate-400 uppercase">Lokasi Cabang</p><p id="p-stat-cabang" class="text-xl font-extrabold text-slate-800 dark:text-white">527</p></div>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 p-4 flex items-center justify-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-gift"></i></div>
+                                <div><p class="text-[10px] font-bold text-slate-400 uppercase">Gratis</p><p id="p-stat-gratis" class="text-xl font-extrabold text-slate-800 dark:text-white">10</p></div>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 p-4 flex items-center justify-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-500 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></div>
+                                <div><p class="text-[10px] font-bold text-slate-400 uppercase">Bayar</p><p id="p-stat-bayar" class="text-xl font-extrabold text-slate-800 dark:text-white">517</p></div>
+                            </div>
+                        </div>
+                        <div id="portal-map" class="w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700"></div>
+                        <div class="text-center space-y-3">
+                            <p class="text-[11px] text-slate-400"><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> Tip: Klik pada bulatan biru untuk melihat detail jumlah anggota di setiap cabang</p>
+                            <a id="btn-stat-lengkap" href="#" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition-all">
+                                <i class="fa-solid fa-chart-column"></i> Lihat Statistik Lengkap
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: TENTANG (Gambar 6) -->
+            <section id="tentang" class="py-14 px-4 bg-[#eef3f8] dark:bg-slate-900 text-center">
+                <div class="max-w-2xl mx-auto space-y-3">
+                    <h2 id="portal-about-title" class="text-xl font-extrabold text-[#1c3d82] dark:text-sky-300">Tentang Portal JSIT Lampung</h2>
+                    <p id="portal-about-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Portal JSIT Wilayah Lampung adalah pusat layanan terpadu anggota. Satu pintu untuk pendaftaran, KTA, email resmi, shortURL, pelatihan, donasi KitaBantu-Soskem, dan info kegiatan resmi.
+                    </p>
+                    <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Kontak: <span id="portal-about-email" class="text-[#1c3d82] dark:text-sky-400">info@jsitlampung.or.id</span></p>
+                </div>
+            </section>
+        </div>
+
+        <!-- FOOTER (Gambar 6) -->
+        <footer class="py-6 text-center text-xs text-slate-500 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 space-y-1">
+            <p id="portal-footer-copy" class="font-semibold text-[#1c3d82] dark:text-sky-400">&copy; 2026 JSIT Wilayah Lampung</p>
+            <p class="italic text-[11px] text-slate-400">Sharing and Growing Together</p>
         </footer>
+
+        <!-- Tombol Bantuan Melayang (?) -->
+        <a id="btn-floating-help" href="#" target="_blank" title="Bantuan" class="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-xl flex items-center justify-center text-lg transition-transform hover:scale-105">
+            <i class="fa-solid fa-question"></i>
+        </a>
     </div>
 
     <!-- ==================== MODAL LOGIN & BUAT AKUN ==================== -->
     <div id="modal-login" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-            <div class="px-6 py-4 bg-gradient-to-r from-jsit-primary to-jsit-light text-white flex items-center justify-between">
+            <div class="px-6 py-4 bg-gradient-to-r from-[#1c3d82] to-blue-600 text-white flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-white/90 backdrop-blur-sm p-1 flex items-center justify-center overflow-hidden shrink-0">
-                        <img src="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256" alt="Logo" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                        <i class="fa-solid fa-mosque text-jsit-primary hidden"></i>
+                    <div class="w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center overflow-hidden shrink-0">
+                        <img src="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256" alt="Logo" class="w-full h-full object-contain">
                     </div>
-                    <div>
-                        <h3 class="font-extrabold text-sm sm:text-base">Akses Multiuser</h3>
-                        <p class="text-[11px] text-sky-200">JSIT Wilayah Lampung</p>
-                    </div>
+                    <div><h3 class="font-extrabold text-sm sm:text-base">Akses Multiuser</h3><p class="text-[11px] text-sky-200">JSIT Wilayah Lampung</p></div>
                 </div>
-                <button onclick="closeModal('modal-login')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <button onclick="closeModal('modal-login')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
             <div class="grid grid-cols-2 border-b border-slate-200 dark:border-slate-700 text-xs font-bold">
-                <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-3 text-jsit-primary dark:text-sky-400 border-b-2 border-jsit-primary dark:border-sky-400 bg-blue-50/50 dark:bg-slate-800/50 transition-all">
-                    <i class="fa-solid fa-right-to-bracket mr-1"></i> Masuk Akun
-                </button>
-                <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-3 text-slate-500 hover:text-jsit-primary dark:hover:text-sky-300 border-b-2 border-transparent transition-all">
-                    <i class="fa-solid fa-user-plus mr-1"></i> Buat Akun Baru
-                </button>
+                <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-3 text-[#1c3d82] dark:text-sky-400 border-b-2 border-[#1c3d82] bg-blue-50/50 dark:bg-slate-800/50"><i class="fa-solid fa-right-to-bracket mr-1"></i> Masuk Akun</button>
+                <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-3 text-slate-500 border-b-2 border-transparent"><i class="fa-solid fa-user-plus mr-1"></i> Buat Akun Baru</button>
             </div>
-
             <form id="form-login" onsubmit="handleLogin(event)" class="p-6 space-y-4 text-xs sm:text-sm">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Username / NPA / Email</label>
-                    <input type="text" id="login-npa" placeholder="Masukkan Username, NPA, atau Email" required
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary font-semibold">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Kata Sandi</label>
-                    <input type="password" id="login-pass" placeholder="Masukkan kata sandi" required
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-extrabold shadow-lg transition-all active:scale-95">
-                    Masuk ke Sistem
-                </button>
-                <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/80 dark:border-amber-800/50 text-[11px] text-amber-800 dark:text-amber-300 flex items-center gap-2">
-                    <i class="fa-solid fa-circle-info text-amber-500 shrink-0"></i>
-                    <span><strong>Lupa Password?</strong> Silakan hubungi <strong>Admin Wilayah</strong> untuk reset kata sandi akun Anda.</span>
-                </div>
-                <p class="text-[11px] text-center text-slate-500">
-                    Belum punya akun?
-                    <button type="button" onclick="switchAuthTab('register')" class="font-bold text-jsit-primary dark:text-sky-400 hover:underline">Buat akun terlebih dahulu</button>
-                </p>
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Username / NPA / Email</label><input type="text" id="login-npa" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold"></div>
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Kata Sandi</label><input type="password" id="login-pass" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-[#1c3d82] hover:bg-[#15316b] text-white font-extrabold shadow-lg">Masuk ke Sistem</button>
+                <p class="text-[11px] text-center text-slate-500">Belum punya akun? <button type="button" onclick="switchAuthTab('register')" class="font-bold text-[#1c3d82] dark:text-sky-400 hover:underline">Daftar di sini</button></p>
             </form>
-
-            <form id="form-register" onsubmit="handleRegister(event)" class="hidden p-6 space-y-3.5 text-xs sm:text-sm max-h-[75vh] overflow-y-auto">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nama Lengkap & Gelar</label>
-                    <input type="text" id="reg-nama" placeholder="Contoh: Ahmad Fauzi, S.Pd." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Username Login</label>
-                        <input type="text" id="reg-username" placeholder="Contoh: ahmadfauzi" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">NPA (Opsional)</label>
-                        <input type="text" id="reg-npa" placeholder="Otomatis jika kosong" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">No. WhatsApp</label>
-                        <input type="text" id="reg-wa" placeholder="0812xxxxxxxx" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Email</label>
-                        <input type="email" id="reg-email" placeholder="nama@sekolah.sch.id" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Unit Sekolah</label>
-                    <input type="text" id="reg-sekolah" placeholder="Contoh: SDIT Permata Bunda" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">DPD / Kabupaten-Kota</label>
-                    <input type="text" id="reg-dpd" placeholder="Contoh: DPD Kota Bandar Lampung" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Kata Sandi</label>
-                    <input type="password" id="reg-pass" placeholder="Minimal 6 karakter" minlength="6" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-lg transition-all active:scale-95">
-                    Daftar & Simpan Akun
-                </button>
-                <p class="text-[11px] text-center text-slate-500">
-                    Sudah punya akun?
-                    <button type="button" onclick="switchAuthTab('login')" class="font-bold text-jsit-primary dark:text-sky-400 hover:underline">Masuk di sini</button>
-                </p>
+            <form id="form-register" onsubmit="handleRegister(event)" class="hidden p-6 space-y-3 text-xs max-h-[75vh] overflow-y-auto">
+                <input type="text" id="reg-nama" placeholder="Nama Lengkap & Gelar" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border">
+                <div class="grid grid-cols-2 gap-2"><input type="text" id="reg-username" placeholder="Username" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border"><input type="text" id="reg-npa" placeholder="NPA (Opsional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border"></div>
+                <div class="grid grid-cols-2 gap-2"><input type="text" id="reg-wa" placeholder="No. WhatsApp" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border"><input type="email" id="reg-email" placeholder="Email" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border"></div>
+                <input type="text" id="reg-sekolah" placeholder="Unit Sekolah" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border">
+                <input type="text" id="reg-dpd" placeholder="DPD / Kabupaten-Kota" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border">
+                <input type="password" id="reg-pass" placeholder="Kata Sandi (min. 6 karakter)" minlength="6" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border">
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-lg">Daftar & Simpan Akun</button>
             </form>
         </div>
     </div>
 
-    <!-- ==================== WRAPPER DASHBOARD ANGGOTA ==================== -->
-    <div id="dashboard-wrapper" class="hidden">
-        <header class="sticky top-0 z-40 bg-gradient-to-r from-jsit-primary via-jsit-medium to-jsit-light text-white shadow-lg">
+    <!-- ==================== WRAPPER DASHBOARD ANGGOTA (SETELAH LOGIN) ==================== -->
+    <div id="dashboard-wrapper" class="hidden pb-24">
+        <header class="sticky top-0 z-40 bg-gradient-to-r from-[#1c3d82] via-blue-700 to-blue-600 text-white shadow-lg">
             <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('profil')">
-                    <div class="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm p-1 flex items-center justify-center shadow-md overflow-hidden shrink-0">
-                        <img src="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256" alt="Logo JSIT Lampung" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                        <i class="fa-solid fa-mosque text-jsit-primary text-lg hidden"></i>
+                    <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow overflow-hidden shrink-0">
+                        <img src="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256" alt="Logo" class="w-full h-full object-contain">
                     </div>
                     <div class="leading-tight">
                         <h1 class="font-extrabold text-sm sm:text-base tracking-tight">JSIT WILAYAH LAMPUNG</h1>
@@ -249,952 +221,276 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <span class="hidden md:inline-block text-xs font-medium text-sky-100">
-                        Halo, <strong id="header-user-name" class="text-white">ANGGOTA!</strong>
-                    </span>
-
-                    <!-- TOMBOL & DROPDOWN MENU FASILITAS (Muncul khusus di Kabar, Pesan, Agenda) -->
-                    <div id="fasilitas-menu-wrapper" class="relative hidden">
-                        <button onclick="toggleFasilitasMenu(event)" id="btn-fasilitas-toggle"
-                                class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold flex items-center gap-2 transition-all active:scale-95">
-                            <i class="fa-solid fa-table-cells-large text-sm"></i>
-                            <span class="hidden sm:inline">Menu Fasilitas</span>
-                            <i id="fasilitas-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
-                        </button>
-                        <div id="fasilitas-dropdown" class="hidden absolute right-0 mt-3 w-80 sm:w-[400px] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50 text-slate-800 dark:text-slate-100">
-                            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                                <span class="text-xs font-extrabold tracking-wide text-slate-600 dark:text-slate-300 uppercase">Fasilitas Anggota JSIT</span>
-                                <span id="fasilitas-count-badge" class="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-sky-300 text-[10px] font-extrabold">30 Modul</span>
-                            </div>
-                            <div id="fasilitas-dropdown-grid" class="p-4 grid grid-cols-4 gap-3 max-h-[65vh] overflow-y-auto no-scrollbar"></div>
-                        </div>
-                    </div>
-
-                    <button onclick="toggleDarkMode()" title="Ganti Tema" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all active:scale-95">
-                        <i class="theme-icon-sync fa-solid fa-moon text-sm"></i>
-                    </button>
-                    <button onclick="handleLogout()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all active:scale-95">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span class="hidden sm:inline">Keluar</span>
-                    </button>
+                    <span class="hidden md:inline-block text-xs font-medium text-sky-100">Halo, <strong id="header-user-name" class="text-white">ANGGOTA!</strong></span>
+                    <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="theme-icon-sync fa-solid fa-moon text-sm"></i></button>
+                    <button onclick="handleLogout()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow flex items-center gap-1.5"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Keluar</span></button>
                 </div>
             </div>
         </header>
 
-        <!-- RUNNING TEXT -->
-        <div class="bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200/80 dark:border-amber-800/50 overflow-hidden">
-            <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-3">
-                <span class="shrink-0 inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-700 dark:text-amber-300 uppercase tracking-wider bg-amber-100 dark:bg-amber-900/60 px-2.5 py-1 rounded-lg">
-                    <i class="fa-solid fa-bullhorn"></i> INFO :
-                </span>
-                <div class="overflow-hidden flex-1">
-                    <div id="ticker-track" class="animate-marquee items-center gap-8 text-xs font-semibold text-slate-700 dark:text-slate-200"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- KONTEN UTAMA -->
         <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-            <!-- VIEW 1: PROFIL -->
             <div id="view-profil" class="space-y-6">
-                <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
-                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-                        <div class="relative shrink-0">
-                            <div id="profile-avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-jsit-primary to-jsit-light text-white flex items-center justify-center text-3xl font-extrabold shadow-lg ring-4 ring-blue-50 dark:ring-slate-800">RH</div>
-                            <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-white border-2 border-white dark:border-slate-900 flex items-center justify-center text-[10px]" title="Anggota Aktif"><i class="fa-solid fa-check"></i></span>
-                        </div>
-                        <div class="flex-1 text-center sm:text-left space-y-1.5">
-                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                                <h2 id="profile-name" class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">Ramzil Huda, S.Pd.</h2>
-                                <span id="profile-role-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">Anggota</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Aktif</span>
-                            </div>
-                            <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
-                                <i class="fa-solid fa-id-badge text-jsit-primary dark:text-sky-400 mr-1"></i>
-                                NPA: <span id="profile-npa" class="font-mono font-bold text-slate-700 dark:text-slate-200">18.71.00482</span>
-                            </p>
-                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                                <i class="fa-solid fa-school text-jsit-accent mr-1"></i>
-                                <span id="profile-school-dpd">SDIT Permata Bunda Bandar Lampung • DPD Kota Bandar Lampung</span>
-                            </p>
-                        </div>
-                        <div class="flex flex-wrap justify-center gap-2 shrink-0">
-                            <button onclick="openEditProfil()" class="px-4 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white text-xs font-bold shadow-md flex items-center gap-2 transition-all active:scale-95">
-                                <i class="fa-solid fa-pen-to-square"></i> Edit Profil
-                            </button>
-                            <button onclick="openDetailProfil()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shadow-sm border border-slate-200 dark:border-slate-700 flex items-center gap-2 transition-all active:scale-95">
-                                <i class="fa-solid fa-user-check"></i> Lihat Detail Profil
-                            </button>
-                        </div>
+                <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
+                    <div id="profile-avatar" class="w-20 h-20 rounded-2xl bg-[#1c3d82] text-white flex items-center justify-center text-3xl font-extrabold shadow-lg shrink-0">RH</div>
+                    <div class="flex-1 text-center sm:text-left space-y-1">
+                        <h2 id="profile-name" class="text-xl font-extrabold">Ramzil Huda, S.Pd.</h2>
+                        <p class="text-xs text-slate-500">NPA: <span id="profile-npa" class="font-mono font-bold">18.71.00482</span></p>
+                        <p id="profile-school-dpd" class="text-xs text-slate-600 dark:text-slate-300"></p>
                     </div>
+                    <button onclick="openModal('modal-kta')" class="px-4 py-2.5 rounded-xl bg-[#1c3d82] text-white text-xs font-bold shadow"><i class="fa-solid fa-id-card mr-1"></i> Lihat E-KTA</button>
                 </section>
 
-                <section id="services-section" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-5">
+                <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-jsit-primary dark:text-white flex items-center gap-2">
-                                <i class="fa-solid fa-grid-2 text-jsit-accent"></i> Layanan & Fasilitas Anggota
-                            </h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Akses cepat seluruh ekosistem digital JSIT Wilayah Lampung</p>
-                        </div>
-                        <div class="relative w-full sm:w-64">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" id="service-search" oninput="renderServices(this.value)" placeholder="Cari layanan..."
-                                   class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                        </div>
+                        <h2 class="text-lg font-bold text-[#1c3d82] dark:text-white"><i class="fa-solid fa-table-cells-large text-amber-500 mr-1.5"></i> Layanan & Fasilitas Anggota</h2>
+                        <input type="text" oninput="renderDashboardServices(this.value)" placeholder="Cari layanan..." class="px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs w-full sm:w-64">
                     </div>
-                    <div id="services-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4"></div>
-                    <div id="services-empty" class="hidden py-10 text-center text-slate-400">
-                        <i class="fa-solid fa-box-open text-3xl mb-2 opacity-60"></i>
-                        <p class="text-sm font-medium">Layanan yang Anda cari tidak ditemukan.</p>
-                    </div>
+                    <div id="services-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4"></div>
                 </section>
-
-                <section id="donatur-section" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-5">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-bold text-jsit-primary dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-medal text-jsit-accent"></i> Lencana Donatur Dana Abadi
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Setiap donasi Dana Abadi melalui <strong class="text-jsit-primary dark:text-sky-400">KitaBantu-Soskem JSIT Lampung</strong> yang terverifikasi menjadi <strong>Poin Abadi</strong>: <span class="font-semibold text-slate-700 dark:text-slate-200">Rp1.000 = 1 poin</span>.
-                        </p>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                        <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200/80 dark:border-amber-800/50 p-4 text-center">
-                            <div id="donasi-total-poin" class="text-2xl sm:text-3xl font-extrabold text-amber-700 dark:text-amber-300 leading-none">0</div>
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1.5">Total Poin Abadi</div>
-                        </div>
-                        <div class="rounded-2xl bg-blue-50/80 dark:bg-blue-900/20 border border-blue-200/80 dark:border-blue-800/50 p-4 text-center">
-                            <div id="donasi-current-badge" class="text-xl sm:text-2xl font-extrabold text-jsit-primary dark:text-sky-300 leading-none">—</div>
-                            <div id="donasi-badge-count" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1.5">Lencana Saat Ini (0 dari 6)</div>
-                        </div>
-                        <div class="rounded-2xl bg-emerald-50/80 dark:bg-emerald-900/20 border border-emerald-200/80 dark:border-emerald-800/50 p-4 text-center">
-                            <div id="donasi-total-count" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 dark:text-emerald-300 leading-none">0 kali</div>
-                            <div id="donasi-total-rp" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1.5">Donasi Terverifikasi • Rp0</div>
-                        </div>
-                    </div>
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between text-xs font-semibold">
-                            <span id="donasi-progress-label" class="text-slate-700 dark:text-slate-200">Menuju lencana Sahabat Abadi</span>
-                            <span id="donasi-progress-rem" class="text-slate-500 dark:text-slate-400">Kurang 10 poin lagi</span>
-                        </div>
-                        <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
-                            <div id="donasi-progress-bar" class="h-full rounded-full bg-gradient-to-r from-jsit-primary to-emerald-500 transition-all duration-500" style="width: 0%;"></div>
-                        </div>
-                    </div>
-                    <div id="donasi-badges-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
-                    <div class="rounded-2xl bg-blue-50/60 dark:bg-slate-800/70 border border-blue-100 dark:border-slate-700 p-5 text-center space-y-3">
-                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-                            Mulai dari <strong>Rp10.000</strong> saja, donasi pertama Anda langsung membuka lencana <span class="text-emerald-600 dark:text-emerald-400 font-semibold"><i class="fa-solid fa-seedling"></i> Sahabat Abadi</span>.
-                        </p>
-                        <button onclick="openModal('modal-donasi')" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold text-xs sm:text-sm shadow-lg shadow-jsit-primary/25 transition-all active:scale-95">
-                            <i class="fa-solid fa-hand-holding-heart text-jsit-accentLight"></i> Donasi Dana Abadi Sekarang
-                        </button>
-                    </div>
-                </section>
-            </div>
-
-            <!-- VIEW 2: KABAR -->
-            <div id="view-kabar" class="hidden space-y-5">
-                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
-                    <h2 class="text-lg font-bold text-jsit-primary dark:text-white flex items-center gap-2">
-                        <i class="fa-solid fa-users-line text-jsit-accent"></i> Kabar Komunitas JSIT Lampung
-                    </h2>
-                    <textarea id="new-post-input" rows="2" placeholder="Bagikan inspirasi, praktik baik, atau informasi kegiatan sekolah Anda..." class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-jsit-primary resize-none"></textarea>
-                    <div class="flex justify-end">
-                        <button onclick="addNewPost()" class="px-5 py-2 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white text-xs font-bold shadow-md transition-all active:scale-95">
-                            <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Postingan
-                        </button>
-                    </div>
-                </div>
-                <div id="sosial-feed-list" class="space-y-4"></div>
-            </div>
-
-            <!-- VIEW 3: PESAN -->
-            <div id="view-pesan" class="hidden space-y-4">
-                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <h2 class="text-lg font-bold text-jsit-primary dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-comments text-jsit-accent"></i> Kotak Masuk Pesan
-                        </h2>
-                        <div class="relative w-full sm:w-64">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" id="inbox-search" oninput="renderInboxList(this.value)" placeholder="Cari nama anggota atau sekolah..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-jsit-primary">
-                        </div>
-                    </div>
-                    <div id="inbox-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
-                </div>
-            </div>
-
-            <!-- VIEW 4: AGENDA -->
-            <div id="view-agenda" class="hidden -mx-4 sm:mx-0">
-                <div class="agenda-hero-bg text-white px-5 pt-8 pb-20 sm:rounded-t-3xl text-center space-y-3">
-                    <span class="inline-block px-4 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-extrabold tracking-wide uppercase">
-                        INFORMASI & AGENDA
-                    </span>
-                    <p class="text-xs sm:text-sm text-sky-100 max-w-xl mx-auto leading-relaxed">
-                        Pantau agenda JSIT Lampung, libur nasional, hari pendidikan, dan simpan jadwal mengajar Anda di kalender digital ini.
-                    </p>
-                </div>
-
-                <div class="px-4 -mt-14 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
-                        <div class="bg-gradient-to-br from-[#2b589c] to-[#1a3e78] text-white px-5 py-5 flex items-center justify-between">
-                            <button onclick="changeCalMonth(-1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-                            <div class="text-center">
-                                <h3 id="cal-month-title" class="text-xl font-extrabold tracking-tight">Desember 2026</h3>
-                                <p id="cal-hijri-subtitle" class="text-[11px] text-sky-200 font-medium mt-0.5">Jumadil Akhir - Rajab 1448 H</p>
-                            </div>
-                            <button onclick="changeCalMonth(1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all"><i class="fa-solid fa-chevron-right text-xs"></i></button>
-                        </div>
-                        <div class="p-4">
-                            <div class="grid grid-cols-7 text-center text-[11px] font-extrabold pb-2.5 border-b border-slate-100 dark:border-slate-800 mb-2">
-                                <div class="text-rose-500">Min</div><div class="text-slate-600 dark:text-slate-300">Sen</div><div class="text-slate-600 dark:text-slate-300">Sel</div><div class="text-slate-600 dark:text-slate-300">Rab</div><div class="text-slate-600 dark:text-slate-300">Kam</div><div class="text-emerald-600">Jum</div><div class="text-slate-600 dark:text-slate-300">Sab</div>
-                            </div>
-                            <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-7 space-y-4">
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 shadow-md border border-slate-200/80 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-bold">
-                            <button onclick="setAgendaFilter('Semua')" data-filter="Semua" class="ag-filter-btn px-4 py-2 rounded-xl bg-blue-600 text-white whitespace-nowrap transition-all">Semua Jadwal</button>
-                            <button onclick="setAgendaFilter('Akademik')" data-filter="Akademik" class="ag-filter-btn px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition-all">Akademik</button>
-                            <button onclick="setAgendaFilter('Libur')" data-filter="Libur" class="ag-filter-btn px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition-all">Libur</button>
-                            <button onclick="setAgendaFilter('Pengurus Wilayah')" data-filter="Pengurus Wilayah" class="ag-filter-btn px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition-all">PW JSIT</button>
-                            <button onclick="setAgendaFilter('Bidang')" data-filter="Bidang" class="ag-filter-btn px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition-all">Pusat/Bidang</button>
-                            <button onclick="setAgendaFilter('Saya')" data-filter="Saya" class="ag-filter-btn px-4 py-2 rounded-xl text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 whitespace-nowrap transition-all flex items-center gap-1.5"><i class="fa-solid fa-bookmark"></i> Agenda Saya</button>
-                        </div>
-                        <div id="btn-add-my-agenda" class="hidden flex justify-end">
-                            <button onclick="addPersonalAgendaPrompt()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i> Tambah Agenda Saya
-                            </button>
-                        </div>
-                        <div id="agenda-list" class="space-y-3"></div>
-                    </div>
-                </div>
             </div>
         </main>
-
-        <!-- MODAL: EDIT PROFIL -->
-        <div id="modal-edit-profil" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
-            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-                <div class="px-5 py-4 bg-gradient-to-r from-jsit-primary to-jsit-light text-white flex items-center justify-between">
-                    <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-jsit-accentLight"></i> Edit Profil Anggota</h3>
-                    <button onclick="closeModal('modal-edit-profil')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <form onsubmit="saveEditProfil(event)" class="p-5 space-y-3.5 text-xs sm:text-sm">
-                    <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nama Lengkap</label><input type="text" id="edit-nama" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary font-semibold"></div>
-                    <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Unit Sekolah</label><input type="text" id="edit-sekolah" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary"></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">DPD / Kabupaten-Kota</label><input type="text" id="edit-dpd" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">No. WhatsApp</label><input type="text" id="edit-wa" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary"></div>
-                    </div>
-                    <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Email</label><input type="email" id="edit-email" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-jsit-primary"></div>
-                    <div class="pt-2 flex items-center gap-2">
-                        <button type="button" onclick="closeModal('modal-edit-profil')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold text-xs">Batal</button>
-                        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold text-xs shadow-md"><i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Perubahan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- MODAL: DETAIL PROFIL -->
-        <div id="modal-detail-profil" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
-            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-                <div class="px-5 py-4 bg-gradient-to-r from-jsit-primary to-jsit-light text-white flex items-center justify-between">
-                    <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-id-badge text-jsit-accentLight"></i> Detail Profil Anggota</h3>
-                    <button onclick="closeModal('modal-detail-profil')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <div class="p-5 space-y-3 text-xs sm:text-sm">
-                    <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                        <div id="detail-avatar" class="w-12 h-12 rounded-2xl bg-jsit-primary text-white flex items-center justify-center font-extrabold text-lg">RH</div>
-                        <div>
-                            <p id="detail-nama" class="font-extrabold text-slate-800 dark:text-white text-base">Ramzil Huda, S.Pd.</p>
-                            <p id="detail-npa-badge" class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">NPA: 18.71.00482 • Status Aktif</p>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2.5 text-xs">
-                        <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Username</span><span id="detail-username" class="font-mono font-semibold text-slate-800 dark:text-slate-100">-</span></div>
-                        <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Peran / Role</span><span id="detail-role" class="font-semibold text-blue-600 dark:text-sky-400">-</span></div>
-                        <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Unit Sekolah</span><span id="detail-sekolah" class="font-semibold text-right text-slate-800 dark:text-slate-100">-</span></div>
-                        <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">DPD / Daerah</span><span id="detail-dpd" class="font-semibold text-right text-slate-800 dark:text-slate-100">-</span></div>
-                        <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Email Resmi</span><span id="detail-email" class="font-semibold text-right text-slate-800 dark:text-slate-100">-</span></div>
-                        <div class="flex justify-between py-1.5"><span class="text-slate-500">No. WhatsApp</span><span id="detail-wa" class="font-semibold text-right text-slate-800 dark:text-slate-100">-</span></div>
-                    </div>
-                    <div class="pt-2 flex gap-2">
-                        <button onclick="closeModal('modal-detail-profil'); openEditProfil();" class="flex-1 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white font-bold text-xs"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit Data</button>
-                        <button onclick="closeModal('modal-detail-profil')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold text-xs">Tutup</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL: E-KTA -->
-        <div id="modal-kta" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
-            <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-                <div class="bg-gradient-to-br from-jsit-primary via-jsit-medium to-jsit-light p-6 text-white relative">
-                    <button onclick="closeModal('modal-kta')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
-                    <div class="flex items-center gap-3 mb-5">
-                        <div class="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm p-1 flex items-center justify-center overflow-hidden">
-                            <img src="https://drive.google.com/thumbnail?id=15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz&sz=w256" alt="Logo" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                            <i class="fa-solid fa-mosque text-jsit-primary text-lg hidden"></i>
-                        </div>
-                        <div>
-                            <p class="text-[10px] uppercase tracking-widest text-sky-200 font-bold">Kartu Tanda Anggota</p>
-                            <h3 class="font-extrabold text-sm">JSIT WILAYAH LAMPUNG</h3>
-                        </div>
-                    </div>
-                    <div class="space-y-1">
-                        <p class="text-xs text-sky-200">Nama Lengkap</p>
-                        <p id="kta-nama" class="text-lg font-extrabold tracking-tight">Ramzil Huda, S.Pd.</p>
-                        <p class="text-xs text-sky-200 pt-2">Nomor Pokok Anggota (NPA)</p>
-                        <p id="kta-npa" class="font-mono text-base font-bold text-jsit-accentLight tracking-wider">18.71.00482</p>
-                    </div>
-                    <div class="mt-5 pt-4 border-t border-white/20 flex items-center justify-between text-[11px] text-sky-100">
-                        <span id="kta-dpd">DPD Kota Bandar Lampung</span>
-                        <span class="px-2 py-0.5 rounded bg-emerald-500/90 text-white font-bold">AKTIF</span>
-                    </div>
-                </div>
-                <div class="p-4 flex gap-2 bg-slate-50 dark:bg-slate-900">
-                    <button onclick="showToast('Simulasi unduh E-KTA berhasil!')" class="flex-1 py-2.5 rounded-xl bg-jsit-primary hover:bg-jsit-medium text-white text-xs font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-download"></i> Unduh KTA</button>
-                    <button onclick="closeModal('modal-kta')" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold">Tutup</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL: INFO LAYANAN -->
-        <div id="modal-info" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-                <div class="px-5 py-4 bg-gradient-to-r from-jsit-primary to-jsit-light text-white flex items-center justify-between">
-                    <h3 id="modal-info-title" class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-jsit-accentLight"></i> Pengumuman</h3>
-                    <button onclick="closeModal('modal-info')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <div class="p-6 space-y-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                    <p id="modal-info-body"></p>
-                    <div class="pt-3 flex justify-end gap-2">
-                        <a id="modal-info-link" href="#" target="_blank" class="hidden px-4 py-2 rounded-xl bg-jsit-primary text-white text-xs font-bold">Buka Tautan</a>
-                        <button onclick="closeModal('modal-info')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">Tutup</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL: DONASI -->
-        <div id="modal-donasi" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
-            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-                <div class="px-5 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"><i class="fa-solid fa-hand-holding-heart text-lg"></i></div>
-                        <div class="leading-tight">
-                            <h3 class="font-bold text-sm">KitaBantu-Soskem</h3>
-                            <p class="text-[11px] text-emerald-100">Portal Donasi JSIT Wilayah Lampung</p>
-                        </div>
-                    </div>
-                    <button onclick="closeModal('modal-donasi')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <div class="p-5 space-y-4 text-xs sm:text-sm">
-                    <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2.5">
-                        <i class="fa-solid fa-id-card text-base shrink-0"></i>
-                        <span>Donasi otomatis tercatat ke NPA: <strong id="donasi-modal-npa" class="font-mono">18.71.00482</strong></span>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Pilih Nominal Donasi (Simulasi):</label>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="selectDonasiAmount(10000)" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 font-bold text-xs">Rp10.000</button>
-                            <button type="button" onclick="selectDonasiAmount(50000)" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 font-bold text-xs">Rp50.000</button>
-                            <button type="button" onclick="selectDonasiAmount(100000)" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 font-bold text-xs">Rp100.000</button>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Atau Masukkan Nominal Lain (Rp):</label>
-                        <input type="number" id="donasi-custom-amount" min="1000" step="1000" placeholder="Contoh: 250000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    </div>
-                    <div class="pt-1 flex items-center gap-2">
-                        <button type="button" onclick="closeModal('modal-donasi')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold text-xs">Batal</button>
-                        <button type="button" onclick="submitDonasiSimulasi()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md flex items-center justify-center gap-1.5"><i class="fa-solid fa-check-circle"></i> Konfirmasi Donasi</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- BOTTOM NAVIGATION BAR -->
-        <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-            <div class="max-w-lg mx-auto px-2 h-16 flex items-center justify-around relative">
-                <button onclick="navigateTo('kabar')" id="nav-kabar" class="nav-btn flex flex-col items-center justify-center gap-1 w-16 text-slate-400 hover:text-jsit-primary transition-colors">
-                    <i class="fa-solid fa-users text-lg"></i><span class="text-[10px] font-bold">Kabar</span>
-                </button>
-                <button onclick="navigateTo('pesan')" id="nav-pesan" class="nav-btn relative flex flex-col items-center justify-center gap-1 w-16 text-slate-400 hover:text-jsit-primary transition-colors">
-                    <span class="absolute top-1 right-3.5 w-2 h-2 rounded-full bg-blue-500"></span>
-                    <i class="fa-solid fa-comments text-lg"></i><span class="text-[10px] font-bold">Pesan</span>
-                </button>
-                <button onclick="openModal('modal-kta')" class="-mt-7 flex flex-col items-center justify-center gap-1 group">
-                    <div class="w-14 h-14 rounded-full bg-gradient-to-br from-jsit-primary to-blue-500 text-white shadow-lg shadow-blue-500/40 ring-4 ring-white dark:ring-slate-900 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
-                        <i class="fa-solid fa-id-card"></i>
-                    </div>
-                    <span class="text-[10px] font-extrabold text-jsit-primary dark:text-sky-400">KTA</span>
-                </button>
-                <button onclick="navigateTo('agenda')" id="nav-agenda" class="nav-btn flex flex-col items-center justify-center gap-1 w-16 text-slate-400 hover:text-jsit-primary transition-colors">
-                    <i class="fa-solid fa-calendar-days text-lg"></i><span class="text-[10px] font-bold">Agenda</span>
-                </button>
-                <button onclick="navigateTo('profil')" id="nav-profil" class="nav-btn flex flex-col items-center justify-center gap-1 w-16 text-jsit-primary dark:text-sky-400 transition-colors">
-                    <i class="fa-solid fa-circle-user text-lg"></i><span class="text-[10px] font-bold">Profil</span>
-                </button>
-            </div>
-        </nav>
     </div>
 
-    <!-- TOAST -->
-    <div id="toast" class="fixed top-20 right-4 z-[60] hidden items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-emerald-600 transition-all">
-        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
-        <span id="toast-msg">Berhasil!</span>
+    <!-- MODAL: E-KTA -->
+    <div id="modal-kta" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="bg-gradient-to-br from-[#1c3d82] to-blue-600 p-6 text-white relative">
+                <button onclick="closeModal('modal-kta')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center"><img src="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256" class="w-full h-full object-contain"></div>
+                    <div><p class="text-[10px] uppercase tracking-widest text-sky-200 font-bold">Kartu Tanda Anggota</p><h3 class="font-extrabold text-sm">JSIT WILAYAH LAMPUNG</h3></div>
+                </div>
+                <p id="kta-nama" class="text-lg font-extrabold">Ramzil Huda, S.Pd.</p>
+                <p id="kta-npa" class="font-mono text-base font-bold text-amber-300 mt-1">18.71.00482</p>
+                <p id="kta-dpd" class="text-xs text-sky-100 mt-4 pt-3 border-t border-white/20">DPD Kota Bandar Lampung</p>
+            </div>
+            <div class="p-4 flex gap-2"><button onclick="showToast('Simulasi unduh E-KTA berhasil!')" class="flex-1 py-2.5 rounded-xl bg-[#1c3d82] text-white text-xs font-bold">Unduh KTA</button><button onclick="closeModal('modal-kta')" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Tutup</button></div>
+        </div>
     </div>
+
+    <!-- MODAL INFO LAYANAN -->
+    <div id="modal-info" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border overflow-hidden">
+            <div class="px-5 py-4 bg-[#1c3d82] text-white flex items-center justify-between"><h3 id="modal-info-title" class="font-bold text-sm">Layanan</h3><button onclick="closeModal('modal-info')" class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="p-6 space-y-4 text-sm text-slate-700 dark:text-slate-300">
+                <p id="modal-info-body"></p>
+                <div class="flex justify-end gap-2"><a id="modal-info-link" href="#" target="_blank" class="hidden px-4 py-2 rounded-xl bg-[#1c3d82] text-white text-xs font-bold">Buka Tautan</a><button onclick="closeModal('modal-info')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Tutup</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-20 right-4 z-[60] hidden items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-emerald-600"><span id="toast-msg">Berhasil!</span></div>
 
     <script>
-        const DEFAULT_MEMBERS = [{
-            npa: '18.71.00482', username: 'ramzil', nama: 'Ramzil Huda, S.Pd.',
-            sekolah: 'SDIT Permata Bunda Bandar Lampung', dpd: 'DPD Kota Bandar Lampung',
-            email: 'ramzil@jsitlampung.or.id', wa: '0812-3456-7890', pass: '123456',
-            role: 'Guru / Anggota', status: 'Aktif'
-        }];
-
-        function loadMembers() {
-            try {
-                const saved = JSON.parse(localStorage.getItem('jsit_members_db'));
-                if (Array.isArray(saved) && saved.length > 0) return saved;
-            } catch (e) {}
-            localStorage.setItem('jsit_members_db', JSON.stringify(DEFAULT_MEMBERS));
-            return [...DEFAULT_MEMBERS];
-        }
-        function saveMembers(list) { try { localStorage.setItem('jsit_members_db', JSON.stringify(list)); } catch (e) {} }
-        function getAdminConfig() {
-            try {
-                const cfg = JSON.parse(localStorage.getItem('jsit_admin_config'));
-                if (cfg && cfg.username && cfg.pass) return cfg;
-            } catch (e) {}
-            return { username: 'admin', pass: 'admin123', nama: 'Administrator PW JSIT Lampung' };
-        }
-
-        let membersDB = loadMembers();
-        let currentUser = membersDB[0];
-
-        function getInitials(name) {
-            return (name || 'RH').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
-        }
-        function syncProfileUI(user) {
-            currentUser = user;
-            const init = getInitials(user.nama);
-            document.getElementById('profile-avatar').textContent = init;
-            document.getElementById('detail-avatar').textContent = init;
-            document.getElementById('profile-name').textContent = user.nama;
-            document.getElementById('profile-role-badge').textContent = user.role || 'Guru / Anggota';
-            document.getElementById('header-user-name').textContent = user.nama.toUpperCase() + '!';
-            document.getElementById('profile-npa').textContent = user.npa;
-            document.getElementById('profile-school-dpd').textContent = `${user.sekolah} • ${user.dpd}`;
-            document.getElementById('kta-nama').textContent = user.nama;
-            document.getElementById('kta-npa').textContent = user.npa;
-            document.getElementById('kta-dpd').textContent = user.dpd;
-            document.getElementById('donasi-modal-npa').textContent = user.npa;
-        }
-
-        // --- AUTH ---
-        window.openAuthModal = function(tab = 'login') { switchAuthTab(tab); openModal('modal-login'); };
-        window.switchAuthTab = function(tab) {
-            const isLogin = tab === 'login';
-            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
-            document.getElementById('form-register').classList.toggle('hidden', isLogin);
-            const activeCls = 'py-3 text-jsit-primary dark:text-sky-400 border-b-2 border-jsit-primary dark:border-sky-400 bg-blue-50/50 dark:bg-slate-800/50 transition-all';
-            const idleCls = 'py-3 text-slate-500 hover:text-jsit-primary dark:hover:text-sky-300 border-b-2 border-transparent transition-all';
-            document.getElementById('tab-login-btn').className = isLogin ? activeCls : idleCls;
-            document.getElementById('tab-register-btn').className = !isLogin ? activeCls : idleCls;
-        };
-
-        window.handleLogin = function(e) {
-            if (e) e.preventDefault();
-            const idInput = document.getElementById('login-npa').value.trim().toLowerCase();
-            const passInput = document.getElementById('login-pass').value;
-            const adminCfg = getAdminConfig();
-
-            if (idInput === adminCfg.username.toLowerCase() || idInput === 'admin@jsitlampung.or.id') {
-                if (passInput !== adminCfg.pass) return showToast('Kata sandi Admin salah!', true);
-                try { localStorage.setItem('jsit_role', 'admin'); } catch (err) {}
-                showToast('Login Admin berhasil! Mengarahkan ke Panel Admin...');
-                setTimeout(() => {
-                    try { window.location.assign('admin.html'); }
-                    catch (err) { showToast('Buka file admin.html secara manual.', true); }
-                }, 400);
-                return;
-            }
-
-            membersDB = loadMembers();
-            const found = membersDB.find(m =>
-                (m.username && m.username.toLowerCase() === idInput) ||
-                m.npa.toLowerCase() === idInput ||
-                m.email.toLowerCase() === idInput
-            );
-            if (!found) return showToast('Akun tidak ditemukan. Hubungi Admin Wilayah atau daftar baru.', true);
-            if (found.pass !== passInput) return showToast('Kata sandi salah. Lupa password? Hubungi Admin Wilayah.', true);
-
-            try {
-                localStorage.setItem('jsit_role', found.role || 'Guru / Anggota');
-                localStorage.setItem('jsit_current_npa', found.npa);
-            } catch (err) {}
-
-            syncProfileUI(found);
-            closeModal('modal-login');
-            document.getElementById('portal-view').classList.add('hidden');
-            document.getElementById('dashboard-wrapper').classList.remove('hidden');
-            navigateTo('profil');
-            showToast(`Selamat datang, ${found.nama}!`);
-        };
-
-        window.handleRegister = function(e) {
-            if (e) e.preventDefault();
-            const nama = document.getElementById('reg-nama').value.trim();
-            const username = document.getElementById('reg-username').value.trim().toLowerCase();
-            let npa = document.getElementById('reg-npa').value.trim();
-            const wa = document.getElementById('reg-wa').value.trim();
-            const sekolah = document.getElementById('reg-sekolah').value.trim();
-            const dpd = document.getElementById('reg-dpd').value.trim();
-            const email = document.getElementById('reg-email').value.trim().toLowerCase();
-            const pass = document.getElementById('reg-pass').value;
-            if (!npa) npa = '18.71.' + Math.floor(10000 + Math.random() * 89999);
-            membersDB = loadMembers();
-            if (membersDB.some(m => (m.username && m.username.toLowerCase() === username) || m.email.toLowerCase() === email || m.npa === npa)) {
-                return showToast('Username, Email, atau NPA sudah terdaftar!', true);
-            }
-            membersDB.push({ npa, username, nama, sekolah, dpd, email, wa, pass, role: 'Guru / Anggota', status: 'Aktif' });
-            saveMembers(membersDB);
-            document.getElementById('login-npa').value = username;
-            document.getElementById('login-pass').value = pass;
-            switchAuthTab('login');
-            showToast(`Akun berhasil dibuat! Username: ${username}`);
-        };
-
-        window.handleLogout = function() {
-            try { localStorage.removeItem('jsit_role'); localStorage.removeItem('jsit_current_npa'); } catch (err) {}
-            closeFasilitasMenu();
-            document.getElementById('dashboard-wrapper').classList.add('hidden');
-            document.getElementById('portal-view').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast('Anda telah keluar ke Halaman Portal.');
-        };
-
-        // --- LAYANAN (BAWAAN + KUSTOM DARI ADMIN) ---
-        const DEFAULT_SERVICES = [
-            { name: 'Kartu Anggota', icon: 'fa-id-card', bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400', action: 'kta' },
-            { name: 'Email JSIT & Canva', icon: 'fa-envelope', bg: 'bg-cyan-50 dark:bg-cyan-900/30', text: 'text-cyan-600 dark:text-cyan-400', desc: 'Akses akun email resmi @jsitlampung.or.id dan integrasi Canva for Education.' },
-            { name: 'Arena Catur', icon: 'fa-chess-knight', bg: 'bg-amber-50 dark:bg-amber-900/30', text: 'text-amber-600 dark:text-amber-400', dot: 'bg-blue-500', desc: 'Arena permainan catur online antar guru & anggota JSIT Lampung.' },
-            { name: 'AI Soal Generator', icon: 'fa-robot', bg: 'bg-purple-50 dark:bg-purple-900/30', text: 'text-purple-600 dark:text-purple-400', dot: 'bg-blue-500', desc: 'Buat soal ujian pilihan ganda dan esai secara otomatis dengan bantuan AI.' },
-            { name: 'AI Perangkat KBM', icon: 'fa-chalkboard-user', bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500', desc: 'Susun Modul Ajar, RPP, dan ATP Kurikulum Merdeka terintegrasi nilai SIT.' },
-            { name: 'CBT Private', icon: 'fa-laptop-code', bg: 'bg-teal-50 dark:bg-teal-900/30', text: 'text-teal-600 dark:text-teal-400', dot: 'bg-emerald-500', desc: 'Platform ujian berbasis komputer (CBT) ringan dan anti-curang untuk sekolah.' },
-            { name: 'Kelola Bank Soal', icon: 'fa-list-check', bg: 'bg-amber-50 dark:bg-amber-900/30', text: 'text-amber-500 dark:text-amber-400', desc: 'Kelola dan bagikan koleksi bank soal Anda bersama guru SIT se-Lampung.' },
-            { name: 'Kelola Perangkat KBM', icon: 'fa-file-lines', bg: 'bg-orange-50 dark:bg-orange-900/30', text: 'text-orange-500 dark:text-orange-400', desc: 'Arsip digital perangkat pembelajaran pribadi dan kolaborasi MGMP/KKG.' },
-            { name: 'Advokasi Guru', icon: 'fa-shield-halved', bg: 'bg-rose-50 dark:bg-rose-900/30', text: 'text-rose-500 dark:text-rose-400', desc: 'Layanan pendampingan hukum, perlindungan profesi, dan konsultasi kepegawaian.' },
-            { name: 'Teacher Wellness', icon: 'fa-heart-pulse', bg: 'bg-pink-50 dark:bg-pink-900/30', text: 'text-pink-500 dark:text-pink-400', dot: 'bg-rose-500', desc: 'Program kesehatan fisik & mental serta konseling keluarga untuk pendidik SIT.' },
-            { name: 'Halaman MGMP', icon: 'fa-building-columns', bg: 'bg-indigo-50 dark:bg-indigo-900/30', text: 'text-indigo-600 dark:text-indigo-400', desc: 'Komunitas belajar Musyawarah Guru Mata Pelajaran & KKG JSIT Lampung.' },
-            { name: 'Toko JSIT', icon: 'fa-store', bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'text-emerald-600 dark:text-emerald-400', desc: 'Seragam, buku terbitan JSIT, dan perlengkapan sekolah harga khusus anggota.' },
-            { name: 'Guru Pembelajar', icon: 'fa-graduation-cap', bg: 'bg-violet-50 dark:bg-violet-900/30', text: 'text-violet-600 dark:text-violet-400', desc: 'Portal diklat daring, webinar berkala, dan unduh E-Sertifikat resmi JSIT.' },
-            { name: 'Sub Domain jsit.id', icon: 'fa-globe', bg: 'bg-sky-50 dark:bg-sky-900/30', text: 'text-sky-600 dark:text-sky-400', dot: 'bg-blue-500', desc: 'Ajukan subdomain gratis untuk website sekolah atau portofolio guru Anda.' },
-            { name: 'Short URL', icon: 'fa-link', bg: 'bg-rose-50 dark:bg-rose-900/30', text: 'text-rose-500 dark:text-rose-400', desc: 'Perpendek tautan panjang untuk keperluan administrasi dan materi kelas.' },
-            { name: 'KitaBantu-Soskem', icon: 'fa-hand-holding-heart', bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-700 dark:text-slate-300', action: 'donasi' },
-            { name: 'Twibbon JSIT', icon: 'fa-image', bg: 'bg-teal-50 dark:bg-teal-900/30', text: 'text-teal-600 dark:text-teal-400', desc: 'Buat bingkai foto kampanye resmi hari besar dan kegiatan JSIT Lampung.' },
-            { name: 'Grup JSIT', icon: 'fa-share-nodes', bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400', desc: 'Tautan grup WhatsApp & Telegram resmi koordinasi anggota.' },
-            { name: 'Sedaerah', icon: 'fa-user-group', bg: 'bg-purple-50 dark:bg-purple-900/30', text: 'text-purple-600 dark:text-purple-400', desc: 'Direktori rekan guru SIT satu kabupaten/kota (DPD).' },
-            { name: 'Se-Provinsi', icon: 'fa-users', bg: 'bg-indigo-50 dark:bg-indigo-900/30', text: 'text-indigo-600 dark:text-indigo-400', desc: 'Direktori seluruh pendidik SIT se-Provinsi Lampung.' },
-            { name: 'Pengurus Wilayah', icon: 'fa-map-location-dot', bg: 'bg-sky-50 dark:bg-sky-900/30', text: 'text-sky-600 dark:text-sky-400', desc: 'Struktur organisasi dan kontak Pengurus Wilayah (PW) JSIT Lampung.' },
-            { name: 'Pengurus Daerah', icon: 'fa-building', bg: 'bg-amber-50 dark:bg-amber-900/30', text: 'text-amber-600 dark:text-amber-400', desc: 'Daftar pengurus DPD JSIT di 15 Kabupaten/Kota se-Lampung.' },
-            { name: 'Word Cloud', icon: 'fa-cloud', bg: 'bg-indigo-50 dark:bg-indigo-900/30', text: 'text-indigo-500 dark:text-indigo-400', desc: 'Media interaksi cepat untuk mengumpulkan opini siswa saat pembelajaran.' },
-            { name: 'Portfolio Digital', icon: 'fa-briefcase', bg: 'bg-rose-50 dark:bg-rose-900/30', text: 'text-rose-500 dark:text-rose-400', desc: 'Etalase CV, prestasi, sertifikat, dan rekam jejak mengajar Anda.' },
-            { name: 'JSIT PDF Tools', icon: 'fa-file-pdf', bg: 'bg-red-50 dark:bg-red-900/30', text: 'text-red-500 dark:text-red-400', desc: 'Gabungkan, kompres, dan konversi file PDF administrasi secara praktis.' },
-            { name: 'Gallery Prompt', icon: 'fa-wand-magic-sparkles', bg: 'bg-violet-50 dark:bg-violet-900/30', text: 'text-violet-600 dark:text-violet-400', desc: 'Kumpulan prompt AI siap pakai untuk membantu tugas guru.' },
-            { name: 'QR Code Generator', icon: 'fa-qrcode', bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400', desc: 'Buat QR Code untuk presensi, tautan materi, atau tugas siswa.' },
-            { name: 'Tambah Karya Guru', icon: 'fa-circle-plus', bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'text-emerald-600 dark:text-emerald-400', desc: 'Unggah artikel, buku, atau video praktik baik Anda.' },
-            { name: 'Lihat Karya Guru', icon: 'fa-book-open', bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400', desc: 'Jelajahi karya inspiratif guru SIT se-Lampung.' },
-            { name: 'Agenda / Kalender', icon: 'fa-calendar-days', bg: 'bg-amber-50 dark:bg-amber-900/30', text: 'text-amber-500 dark:text-amber-400', action: 'agenda' }
+        const DEFAULT_SERVICES_SEED = [
+            { name: 'Pendaftaran Anggota Baru', icon: 'fa-user-plus', iconColor: '#1e293b', boxColor: '#f1f5f9', desc: 'Bergabunglah bersama JSIT Wilayah Lampung untuk belajar, berbagi, dan berkembang bersama.', link: '' },
+            { name: 'Kartu Anggota (KTA)', icon: 'fa-id-card', iconColor: '#2563eb', boxColor: '#eff6ff', action: 'kta', desc: 'Lihat, cetak, atau unduh ragam kartu tanda anggota resmi digital Anda secara instan.', link: '' },
+            { name: 'Email JSIT & Canva', icon: 'fa-envelope', iconColor: '#0284c7', boxColor: '#e0f2fe', desc: 'Email resmi @jsitlampung.or.id dan integrasi Canva for Education.', link: '' },
+            { name: 'Advokasi Guru', icon: 'fa-scale-balanced', iconColor: '#e11d48', boxColor: '#ffe4e6', desc: 'Pusat bantuan hukum, konsultasi, serta sistem perlindungan profesi guru bagi anggota.', link: '' },
+            { name: 'Twibbon JSIT', icon: 'fa-image', iconColor: '#0d9488', boxColor: '#ccfbf1', desc: 'Buat template bingkai foto (Twibbon) kustom untuk mendukung syiar dan kegiatan.', link: '' },
+            { name: 'Guru Pembelajar', icon: 'fa-graduation-cap', iconColor: '#7c3aed', boxColor: '#ede9fe', desc: 'Akses portal LMS, manajemen kelas, & diklat pelatihan kompetensi online resmi.', link: '' },
+            { name: 'Donasi / KitaBantu', icon: 'fa-hand-holding-heart', iconColor: '#dc2626', boxColor: '#fee2e2', desc: 'Salurkan kepedulian Anda untuk mendukung program sosial & Dana Abadi.', link: '' },
+            { name: 'ShortURL JSIT', icon: 'fa-link', iconColor: '#334155', boxColor: '#f1f5f9', desc: 'Layanan pemendek tautan (URL Shortener) gratis dan eksklusif dengan domain organisasi.', link: '' },
+            { name: 'Cari Anggota', icon: 'fa-magnifying-glass', iconColor: '#0369a1', boxColor: '#e0f2fe', desc: 'Verifikasi status keanggotaan secara real-time via input Nama, NPA, atau Email.', link: '' },
+            { name: 'Info & Pengumuman', icon: 'fa-newspaper', iconColor: '#475569', boxColor: '#f1f5f9', desc: 'Warta berita, surat keputusan organisasi, dan pengumuman kegiatan terkini.', link: '' },
+            { name: 'Media Sosial & Grup', icon: 'fa-hashtag', iconColor: '#2563eb', boxColor: '#eff6ff', desc: 'Kumpulan tautan grup komunikasi resmi WhatsApp, Telegram, dan media sosial.', link: '' },
+            { name: 'Toko JSIT', icon: 'fa-cart-shopping', iconColor: '#059669', boxColor: '#d1fae5', desc: 'Etalase resmi penyedia seragam, atribut, dan aksesoris khas organisasi.', link: '' },
+            { name: 'Arena Catur JSIT', icon: 'fa-chess-knight', iconColor: '#d97706', boxColor: '#fef3c7', desc: 'Kanal refreshing asah strategi, turnamen berkala, dan komunitas catur guru.', link: '' },
+            { name: 'JSIT PDF Tools', icon: 'fa-file-pdf', iconColor: '#ef4444', boxColor: '#fee2e2', desc: 'Kompres, gabung, pecah berkas PDF, serta otomasi pasang kop surat digital.', link: '' },
+            { name: 'QR Code Generator', icon: 'fa-qrcode', iconColor: '#1d4ed8', boxColor: '#dbeafe', desc: 'Buat QR Code berlogo kustom dengan fitur pengaman tautan soal ujian.', link: '' },
+            { name: 'Aplikasi Mobile', icon: 'fa-mobile-screen-button', iconColor: '#4f46e5', boxColor: '#e0e7ff', desc: 'Unduh aplikasi Android resmi sebagai gerbang utama pelaksanaan layanan.', link: '' },
+            { name: 'Karya Guru', icon: 'fa-book-open', iconColor: '#0284c7', boxColor: '#e0f2fe', desc: 'Jelajahi dan bagikan karya terbaik anggota sebagai media publikasi & inspirasi.', link: '' }
         ];
 
-        function getAllServices() {
-            let custom = [];
-            try { custom = JSON.parse(localStorage.getItem('jsit_custom_services') || '[]'); } catch (e) {}
-            return [...DEFAULT_SERVICES, ...custom];
+        function getServices() {
+            try { const s = JSON.parse(localStorage.getItem('jsit_all_services')); if (Array.isArray(s) && s.length > 0) return s; } catch (e) {}
+            return DEFAULT_SERVICES_SEED;
+        }
+        function getPortalConfig() {
+            try { const c = JSON.parse(localStorage.getItem('jsit_portal_config')); if (c) return c; } catch (e) {}
+            return {
+                heroTitle: 'Selamat Datang di Portal JSIT Lampung',
+                heroSub: 'Sistem Informasi Manajemen satu pintu untuk semua layanan anggota JSIT Wilayah Lampung',
+                linkStat: '#peta', linkLayanan: '#layanan', linkPeta: '#peta', linkTentang: '#tentang', linkCek: '',
+                statCabang: 527, statGratis: 10, statBayar: 517, linkStatLengkap: '#',
+                aboutTitle: 'Tentang Portal JSIT Lampung',
+                aboutDesc: 'Portal JSIT Wilayah Lampung adalah pusat layanan terpadu anggota. Satu pintu untuk pendaftaran, KTA, email resmi, shortURL, pelatihan, donasi KitaBantu-Soskem, dan info kegiatan resmi.',
+                aboutEmail: 'info@jsitlampung.or.id',
+                footerCopy: '© 2026 JSIT Wilayah Lampung',
+                linkHelp: '#',
+                showLayanan: true, ordLayanan: 1, showPeta: true, ordPeta: 2, showTentang: true, ordTentang: 3
+            };
+        }
+
+        function applyPortalConfig() {
+            const pc = getPortalConfig();
+            document.getElementById('portal-hero-title').textContent = pc.heroTitle;
+            document.getElementById('portal-hero-sub').textContent = pc.heroSub;
+            document.getElementById('nav-top-stat').href = pc.linkStat || '#peta';
+            document.getElementById('nav-top-layanan').href = pc.linkLayanan || '#layanan';
+            document.getElementById('nav-top-peta').href = pc.linkPeta || '#peta';
+            document.getElementById('nav-top-tentang').href = pc.linkTentang || '#tentang';
+            const btnCek = document.getElementById('btn-top-cek');
+            btnCek.href = pc.linkCek || '#layanan';
+            if (!pc.linkCek) btnCek.removeAttribute('target');
+
+            document.getElementById('p-stat-cabang').textContent = pc.statCabang;
+            document.getElementById('p-stat-gratis').textContent = pc.statGratis;
+            document.getElementById('p-stat-bayar').textContent = pc.statBayar;
+            document.getElementById('btn-stat-lengkap').href = pc.linkStatLengkap || '#peta';
+            document.getElementById('portal-about-title').textContent = pc.aboutTitle;
+            document.getElementById('portal-about-desc').textContent = pc.aboutDesc;
+            document.getElementById('portal-about-email').textContent = pc.aboutEmail;
+            document.getElementById('portal-footer-copy').textContent = pc.footerCopy;
+            document.getElementById('btn-floating-help').href = pc.linkHelp || '#';
+
+            // Urutan & visibilitas penempatan bagian
+            const sL = document.getElementById('layanan'), sP = document.getElementById('peta'), sT = document.getElementById('tentang');
+            sL.style.order = pc.ordLayanan || 1; sL.classList.toggle('hidden', pc.showLayanan === false);
+            sP.style.order = pc.ordPeta || 2; sP.classList.toggle('hidden', pc.showPeta === false);
+            sT.style.order = pc.ordTentang || 3; sT.classList.toggle('hidden', pc.showTentang === false);
         }
 
         function renderTicker() {
-            let items = [
-                { text: 'CBT Sekolah Berteknologi Tinggi, AI, dan Exambro Super Ringan', link: '' },
-                { text: 'Mari raih Lencana Donatur Dana Abadi melalui KitaBantu-Soskem JSIT Lampung', link: '' },
-                { text: 'Rakorwil JSIT Lampung 2026 segera dilaksanakan — cek menu Agenda!', link: '' }
-            ];
-            try {
-                const savedTicker = JSON.parse(localStorage.getItem('jsit_ticker_list'));
-                if (Array.isArray(savedTicker) && savedTicker.length > 0) {
-                    items = savedTicker.map(x => typeof x === 'string' ? { text: x, link: '' } : x);
-                }
-            } catch (e) {}
+            let items = [{ text: 'CBT Sekolah Berteknologi Tinggi, AI, dan Exambro Super Ringan', link: '' }];
+            try { const s = JSON.parse(localStorage.getItem('jsit_ticker_list')); if (Array.isArray(s) && s.length > 0) items = s.map(x => typeof x === 'string' ? { text: x, link: '' } : x); } catch (e) {}
             const html = items.map(t => t.link
-                ? `<a href="${t.link}" target="_blank" class="flex items-center gap-2 hover:underline text-jsit-primary dark:text-amber-300">${t.text} <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">LINK</span></a>`
-                : `<span class="flex items-center gap-2">${t.text} <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">BARU</span></span>`
+                ? `<a href="${t.link}" target="_blank" class="flex items-center gap-2 hover:underline">${t.text} <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">BACA</span></a>`
+                : `<span class="flex items-center gap-2">${t.text} <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">BACA</span></span>`
             ).join('');
-            document.getElementById('ticker-track').innerHTML = html + html;
+            document.getElementById('portal-ticker-track').innerHTML = html + html;
         }
 
-        function renderServices(query = '') {
-            const q = query.trim().toLowerCase();
-            const filtered = getAllServices().filter(s => s.name.toLowerCase().includes(q));
-            const grid = document.getElementById('services-grid');
-            const empty = document.getElementById('services-empty');
-            if (filtered.length === 0) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
-            empty.classList.add('hidden');
-            grid.innerHTML = filtered.map(s => `
+        function renderPortalServices() {
+            const list = getServices();
+            document.getElementById('portal-services-grid').innerHTML = list.map(s => `
                 <button onclick="openService('${s.name.replace(/'/g, "\\'")}', '${s.action || ''}', '${(s.desc || '').replace(/'/g, "\\'")}', '${s.link || ''}')"
-                        class="group flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all active:scale-95">
-                    <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ${s.bg || 'bg-blue-50 dark:bg-blue-900/30'} ${s.text || 'text-blue-600 dark:text-blue-400'} flex items-center justify-center text-lg sm:text-xl shadow-sm group-hover:-translate-y-1 group-hover:shadow-md transition-all overflow-hidden">
+                        class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 hover:shadow-lg p-6 text-center flex flex-col items-center gap-3 transition-all">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-sm group-hover:-translate-y-1 transition-transform overflow-hidden" style="background-color:${s.boxColor || '#eff6ff'}; color:${s.iconColor || '#2563eb'};">
                         ${s.img ? `<img src="${s.img}" class="w-full h-full object-contain p-1.5">` : `<i class="fa-solid ${s.icon || 'fa-link'}"></i>`}
-                        ${s.dot ? `<span class="absolute -top-1 -right-1 w-3 h-3 rounded-full ${s.dot} ring-2 ring-white dark:ring-slate-900"></span>` : ''}
                     </div>
-                    <span class="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200 text-center leading-tight line-clamp-2">${s.name}</span>
+                    <h3 class="font-bold text-sm text-slate-800 dark:text-white group-hover:text-blue-600 transition-colors">${s.name}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">${s.desc || ''}</p>
                 </button>
             `).join('');
         }
 
-        function renderFasilitasDropdown() {
-            const all = getAllServices();
-            document.getElementById('fasilitas-count-badge').textContent = `${all.length} Modul`;
-            document.getElementById('fasilitas-dropdown-grid').innerHTML = all.map(s => `
-                <button onclick="closeFasilitasMenu(); openService('${s.name.replace(/'/g, "\\'")}', '${s.action || ''}', '${(s.desc || '').replace(/'/g, "\\'")}', '${s.link || ''}')"
-                        class="group flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all active:scale-95">
-                    <div class="relative w-11 h-11 rounded-2xl ${s.bg || 'bg-blue-50 dark:bg-blue-900/30'} ${s.text || 'text-blue-600 dark:text-blue-400'} flex items-center justify-center text-base shadow-sm group-hover:-translate-y-0.5 transition-all overflow-hidden">
-                        ${s.img ? `<img src="${s.img}" class="w-full h-full object-contain p-1">` : `<i class="fa-solid ${s.icon || 'fa-link'}"></i>`}
+        function renderDashboardServices(q = '') {
+            const list = getServices().filter(s => s.name.toLowerCase().includes(q.toLowerCase()));
+            document.getElementById('services-grid').innerHTML = list.map(s => `
+                <button onclick="openService('${s.name.replace(/'/g, "\\'")}', '${s.action || ''}', '${(s.desc || '').replace(/'/g, "\\'")}', '${s.link || ''}')"
+                        class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-sm overflow-hidden" style="background-color:${s.boxColor || '#eff6ff'}; color:${s.iconColor || '#2563eb'};">
+                        ${s.img ? `<img src="${s.img}" class="w-full h-full object-contain p-1.5">` : `<i class="fa-solid ${s.icon || 'fa-link'}"></i>`}
                     </div>
-                    <span class="text-[10px] font-semibold text-slate-700 dark:text-slate-200 text-center leading-tight line-clamp-2">${s.name}</span>
-                </button>
-            `).join('');
+                    <span class="text-[11px] font-semibold text-center leading-tight line-clamp-2">${s.name}</span>
+                </button>`).join('');
         }
 
-        window.toggleFasilitasMenu = function(e) {
-            if (e) e.stopPropagation();
-            const dd = document.getElementById('fasilitas-dropdown');
-            const chev = document.getElementById('fasilitas-chevron');
-            const isHidden = dd.classList.toggle('hidden');
-            chev.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
-        };
-        window.closeFasilitasMenu = function() {
-            const dd = document.getElementById('fasilitas-dropdown');
-            const chev = document.getElementById('fasilitas-chevron');
-            if (dd) dd.classList.add('hidden');
-            if (chev) chev.style.transform = 'rotate(0deg)';
-        };
-        document.addEventListener('click', function(e) {
-            const wrap = document.getElementById('fasilitas-menu-wrapper');
-            if (wrap && !wrap.contains(e.target)) closeFasilitasMenu();
-        });
+        function initPortalMap() {
+            if (!window.L || !document.getElementById('portal-map')) return;
+            const map = L.map('portal-map').setView([-2.5, 118], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+            const points = [
+                [-5.4292, 105.2611, 'Bandar Lampung: 145 Cabang'],
+                [-6.2088, 106.8456, 'DKI Jakarta: 88 Cabang'],
+                [-7.2575, 112.7521, 'Jawa Timur: 102 Cabang'],
+                [-0.7893, 113.9213, 'Kalimantan: 64 Cabang'],
+                [-5.1477, 119.4327, 'Sulawesi: 76 Cabang'],
+                [-2.5337, 140.7181, 'Papua: 52 Cabang']
+            ];
+            points.forEach(([lat, lng, label]) => {
+                L.circleMarker([lat, lng], { radius: 8, fillColor: '#2563eb', color: '#fff', weight: 2, fillOpacity: 0.85 }).addTo(map).bindPopup(`<strong>${label}</strong>`);
+            });
+        }
 
+        // --- AUTH & MODAL ---
         window.openService = function(name, action, desc, link) {
+            if (link && link !== '#') { window.open(link, '_blank'); return; }
             if (action === 'kta') return openModal('modal-kta');
-            if (action === 'donasi') return openModal('modal-donasi');
-            if (action === 'agenda') return navigateTo('agenda');
-            document.getElementById('modal-info-title').innerHTML = `<i class="fa-solid fa-layer-group text-jsit-accentLight"></i> ${name}`;
-            document.getElementById('modal-info-body').textContent = desc || `Layanan ${name} terintegrasi dengan portal JSIT Wilayah Lampung.`;
-            const linkEl = document.getElementById('modal-info-link');
-            if (link) { linkEl.href = link; linkEl.classList.remove('hidden'); }
-            else { linkEl.classList.add('hidden'); }
+            document.getElementById('modal-info-title').textContent = name;
+            document.getElementById('modal-info-body').textContent = desc || `Layanan ${name} JSIT Wilayah Lampung.`;
+            document.getElementById('modal-info-link').classList.add('hidden');
             openModal('modal-info');
         };
-
-        // --- LENCANA DONATUR ---
-        const DONASI_BADGES = [
-            { name: 'Sahabat Abadi', minPoints: 10, icon: 'fa-seedling', color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-700' },
-            { name: 'Perunggu', minPoints: 50, icon: 'fa-medal', color: 'text-amber-700', bg: 'bg-amber-50 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700' },
-            { name: 'Perak', minPoints: 100, icon: 'fa-medal', color: 'text-slate-500', bg: 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-600' },
-            { name: 'Emas', minPoints: 250, icon: 'fa-medal', color: 'text-amber-500', bg: 'bg-yellow-50 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-600' },
-            { name: 'Platinum', minPoints: 500, icon: 'fa-gem', color: 'text-sky-500', bg: 'bg-sky-50 dark:bg-sky-900/30 border-sky-300 dark:border-sky-600' },
-            { name: 'Muhsin Abadi', minPoints: 1000, icon: 'fa-crown', color: 'text-purple-600', bg: 'bg-purple-50 dark:bg-purple-900/30 border-purple-300 dark:border-purple-600' }
-        ];
-        let donasiState = { totalRp: 0, count: 0 };
-        try {
-            const saved = JSON.parse(localStorage.getItem('jsit_donasi_state'));
-            if (saved && typeof saved.totalRp === 'number') donasiState = saved;
-        } catch (e) {}
-
-        function renderDonasiSection() {
-            const totalPoin = Math.floor(donasiState.totalRp / 1000);
-            const unlocked = DONASI_BADGES.filter(b => totalPoin >= b.minPoints);
-            const current = unlocked.length > 0 ? unlocked[unlocked.length - 1] : null;
-            const next = DONASI_BADGES.find(b => totalPoin < b.minPoints);
-            document.getElementById('donasi-total-poin').textContent = totalPoin.toLocaleString('id-ID');
-            document.getElementById('donasi-current-badge').textContent = current ? current.name : '—';
-            document.getElementById('donasi-badge-count').textContent = `Lencana Saat Ini (${unlocked.length} dari ${DONASI_BADGES.length})`;
-            document.getElementById('donasi-total-count').textContent = `${donasiState.count} kali`;
-            document.getElementById('donasi-total-rp').textContent = `Donasi Terverifikasi • Rp${donasiState.totalRp.toLocaleString('id-ID')}`;
-            if (next) {
-                const prevMin = current ? current.minPoints : 0;
-                const pct = Math.min(100, Math.max(0, ((totalPoin - prevMin) / (next.minPoints - prevMin)) * 100));
-                document.getElementById('donasi-progress-label').innerHTML = `Menuju lencana <i class="fa-solid ${next.icon} ${next.color} mx-1"></i> ${next.name}`;
-                document.getElementById('donasi-progress-rem').textContent = `Kurang ${(next.minPoints - totalPoin).toLocaleString('id-ID')} poin lagi`;
-                document.getElementById('donasi-progress-bar').style.width = `${pct}%`;
-            } else {
-                document.getElementById('donasi-progress-label').innerHTML = `<i class="fa-solid fa-crown text-purple-500 mr-1"></i> Seluruh lencana telah terbuka!`;
-                document.getElementById('donasi-progress-rem').textContent = `Jazakallahu khairan`;
-                document.getElementById('donasi-progress-bar').style.width = `100%`;
-            }
-            document.getElementById('donasi-badges-grid').innerHTML = DONASI_BADGES.map(b => {
-                const ok = totalPoin >= b.minPoints;
-                return `<div class="rounded-2xl border p-3.5 text-center transition-all ${ok ? `${b.bg} shadow-sm scale-[1.02]` : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-60 grayscale'}">
-                    <div class="w-11 h-11 mx-auto rounded-full bg-white dark:bg-slate-900 shadow-sm flex items-center justify-center text-lg ${ok ? b.color : 'text-slate-400'} mb-2"><i class="fa-solid ${b.icon}"></i></div>
-                    <div class="font-bold text-xs text-slate-800 dark:text-white leading-tight">${b.name}</div>
-                    <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">${b.minPoints.toLocaleString('id-ID')} poin</div>
-                </div>`;
-            }).join('');
-        }
-        window.selectDonasiAmount = function(amt) { document.getElementById('donasi-custom-amount').value = amt; };
-        window.submitDonasiSimulasi = function() {
-            const raw = parseInt(document.getElementById('donasi-custom-amount').value, 10);
-            if (!raw || raw < 1000) return showToast('Minimal donasi adalah Rp1.000.', true);
-            donasiState.totalRp += raw; donasiState.count += 1;
-            try {
-                localStorage.setItem('jsit_donasi_state', JSON.stringify(donasiState));
-                const log = JSON.parse(localStorage.getItem('jsit_donasi_log') || '[]');
-                log.unshift({ nama: currentUser.nama, npa: currentUser.npa, jumlah: raw, tanggal: '17 Des 2026', status: 'Terverifikasi' });
-                localStorage.setItem('jsit_donasi_log', JSON.stringify(log));
-            } catch (e) {}
-            renderDonasiSection(); closeModal('modal-donasi');
-            document.getElementById('donasi-custom-amount').value = '';
-            showToast(`Alhamdulillah! Donasi Rp${raw.toLocaleString('id-ID')} (+${Math.floor(raw / 1000)} poin) terverifikasi.`);
+        window.openAuthModal = function(tab = 'login') { switchAuthTab(tab); openModal('modal-login'); };
+        window.switchAuthTab = function(tab) {
+            const isL = tab === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isL);
+            document.getElementById('form-register').classList.toggle('hidden', isL);
+            document.getElementById('tab-login-btn').className = isL ? 'py-3 text-[#1c3d82] border-b-2 border-[#1c3d82] bg-blue-50/50' : 'py-3 text-slate-500 border-b-2 border-transparent';
+            document.getElementById('tab-register-btn').className = !isL ? 'py-3 text-[#1c3d82] border-b-2 border-[#1c3d82] bg-blue-50/50' : 'py-3 text-slate-500 border-b-2 border-transparent';
         };
-
-        // --- EDIT & DETAIL PROFIL ---
-        window.openEditProfil = function() {
-            document.getElementById('edit-nama').value = currentUser.nama;
-            document.getElementById('edit-sekolah').value = currentUser.sekolah;
-            document.getElementById('edit-dpd').value = currentUser.dpd;
-            document.getElementById('edit-wa').value = currentUser.wa;
-            document.getElementById('edit-email').value = currentUser.email;
-            openModal('modal-edit-profil');
-        };
-        window.saveEditProfil = function(e) {
-            if (e) e.preventDefault();
-            currentUser.nama = document.getElementById('edit-nama').value.trim();
-            currentUser.sekolah = document.getElementById('edit-sekolah').value.trim();
-            currentUser.dpd = document.getElementById('edit-dpd').value.trim();
-            currentUser.wa = document.getElementById('edit-wa').value.trim();
-            currentUser.email = document.getElementById('edit-email').value.trim();
-            const idx = membersDB.findIndex(m => m.npa === currentUser.npa);
-            if (idx >= 0) { membersDB[idx] = currentUser; saveMembers(membersDB); }
-            syncProfileUI(currentUser); closeModal('modal-edit-profil');
-            showToast('Profil berhasil diperbarui!');
-        };
-        window.openDetailProfil = function() {
-            document.getElementById('detail-nama').textContent = currentUser.nama;
-            document.getElementById('detail-npa-badge').textContent = `NPA: ${currentUser.npa} • Status Aktif`;
-            document.getElementById('detail-username').textContent = currentUser.username || '-';
-            document.getElementById('detail-role').textContent = currentUser.role || 'Guru / Anggota';
-            document.getElementById('detail-sekolah').textContent = currentUser.sekolah;
-            document.getElementById('detail-dpd').textContent = currentUser.dpd;
-            document.getElementById('detail-email').textContent = currentUser.email;
-            document.getElementById('detail-wa').textContent = currentUser.wa;
-            openModal('modal-detail-profil');
-        };
-
-        // --- KABAR & PESAN ---
-        const POSTS = [
-            { author: 'Ust. Budi Santoso', school: 'SMPIT Baitul Jannah', time: '2 jam yang lalu', text: 'Alhamdulillah, pelaksanaan pelatihan Kurikulum Merdeka dan integrasi AI dalam pembelajaran berjalan lancar hari ini.', likes: 18, liked: false },
-            { author: 'Ustadzah Siti Aminah', school: 'SDIT Muhammadiyah Metro', time: '5 jam yang lalu', text: 'Berbagi inspirasi pagi: memulai kelas dengan 5 menit tilawah bersama membuat suasana belajar jauh lebih tenang dan fokus.', likes: 24, liked: true }
-        ];
-        function renderSosialFeed() {
-            document.getElementById('sosial-feed-list').innerHTML = POSTS.map((p, idx) => `
-                <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-jsit-primary/10 text-jsit-primary dark:text-sky-300 flex items-center justify-center font-bold"><i class="fa-solid fa-user"></i></div>
-                        <div><h4 class="font-bold text-sm text-slate-800 dark:text-white">${p.author}</h4><p class="text-[11px] text-slate-400">${p.school} • ${p.time}</p></div>
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${p.text}</p>
-                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-4 text-xs font-semibold text-slate-500">
-                        <button onclick="toggleLike(${idx})" class="flex items-center gap-1.5 hover:text-rose-500 ${p.liked ? 'text-rose-500' : ''}"><i class="${p.liked ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${p.likes} Suka</button>
-                        <button onclick="showToast('Fitur komentar akan segera hadir!')" class="flex items-center gap-1.5 hover:text-jsit-primary"><i class="fa-regular fa-comment"></i> Komentar</button>
-                    </div>
-                </article>
-            `).join('');
-        }
-        window.toggleLike = function(idx) { POSTS[idx].liked = !POSTS[idx].liked; POSTS[idx].likes += POSTS[idx].liked ? 1 : -1; renderSosialFeed(); };
-        window.addNewPost = function() {
-            const el = document.getElementById('new-post-input');
-            const val = el.value.trim();
-            if (!val) return showToast('Tulis pesan terlebih dahulu.', true);
-            POSTS.unshift({ author: currentUser.nama, school: currentUser.sekolah, time: 'Baru saja', text: val, likes: 0, liked: false });
-            el.value = ''; renderSosialFeed(); showToast('Postingan berhasil diterbitkan!');
-        };
-
-        function renderInboxList(query = '') {
-            const msgs = [
-                { name: 'Admin PW JSIT Lampung', school: 'Pengurus Wilayah', msg: 'Selamat datang di Dashboard Anggota terbaru!', time: '10:15', unread: true },
-                { name: 'Ust. Budi Santoso', school: 'SMPIT Baitul Jannah', msg: 'Assalamu’alaikum, mohon kirimkan link modul ajar kemarin ya.', time: 'Kemarin', unread: false },
-                { name: 'Ustadzah Siti Aminah', school: 'SDIT Muhammadiyah Metro', msg: 'Terima kasih atas referensi soal PAS kemarin.', time: '15 Des', unread: false }
-            ];
-            const q = (query || '').trim().toLowerCase();
-            const filtered = msgs.filter(m => m.name.toLowerCase().includes(q) || m.school.toLowerCase().includes(q) || m.msg.toLowerCase().includes(q));
-            const listEl = document.getElementById('inbox-list');
-            if (filtered.length === 0) { listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Anggota atau pesan tidak ditemukan.</div>`; return; }
-            listEl.innerHTML = filtered.map(m => `
-                <div class="py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 px-2 rounded-xl transition-colors" onclick="showToast('Membuka percakapan dengan ${m.name}')">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/40 text-jsit-primary dark:text-sky-300 flex items-center justify-center font-bold shrink-0"><i class="fa-solid fa-user"></i></div>
-                        <div class="min-w-0"><p class="font-bold text-sm text-slate-800 dark:text-white truncate">${m.name}</p><p class="text-[11px] text-slate-400 truncate">${m.school} • ${m.msg}</p></div>
-                    </div>
-                    <div class="text-right shrink-0 space-y-1"><p class="text-[10px] font-semibold text-slate-400">${m.time}</p>${m.unread ? `<span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>` : ''}</div>
-                </div>
-            `).join('');
-        }
-
-        // --- AGENDA ---
-        const DEFAULT_AGENDA = [
-            { day: '18', monthShort: 'DEC', year: '2026', timeLabel: '18 Dec', title: 'ANUGERAH GURU SIT LAMPUNG 2026', cat: 'Pengurus Wilayah', location: 'Daring (Zoom)', isHoliday: false },
-            { day: '22', monthShort: 'DEC', year: '2026', timeLabel: '22 Dec', title: 'Rakorwil Pengurus Wilayah & Daerah JSIT Lampung', cat: 'Bidang', location: 'Bandar Lampung', isHoliday: false },
-            { day: '24', monthShort: 'DEC', year: '2026', timeLabel: '24 Dec', title: 'Cuti Bersama Hari Raya Natal', cat: 'Libur', location: '', isHoliday: true },
-            { day: '25', monthShort: 'DEC', year: '2026', timeLabel: '25 Dec', title: 'Hari Raya Natal', cat: 'Libur', location: '', isHoliday: true },
-            { day: '28', monthShort: 'DEC', year: '2026', timeLabel: '28 Dec', title: 'Penyerahan Bantuan Sosial KitaBantu-Soskem', cat: 'Akademik', location: 'DPD Se-Lampung', isHoliday: false }
-        ];
-        const PASARAN = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
-        let currentCalMonth = 11, currentCalYear = 2026, activeAgendaFilter = 'Semua';
-        const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-        const HIJRI_LABELS = ['Rajab - Sya\'ban 1447 H','Sya\'ban - Ramadhan 1447 H','Ramadhan - Syawal 1447 H','Syawal - Dzulqa\'dah 1447 H','Dzulqa\'dah - Dzulhijjah 1447 H','Dzulhijjah - Muharram 1448 H','Muharram - Safar 1448 H','Safar - Rabi\'ul Awal 1448 H','Rabi\'ul Awal - Akhir 1448 H','Rabi\'ul Akhir - Jumadil Awal 1448 H','Jumadil Awal - Akhir 1448 H','Jumadil Akhir - Rajab 1448 H'];
-
-        function getAgendaData() {
-            try {
-                const s = JSON.parse(localStorage.getItem('jsit_agenda_list'));
-                if (Array.isArray(s) && s.length > 0) return s;
-            } catch (e) {}
-            return DEFAULT_AGENDA;
-        }
-        function getMyAgenda() { try { return JSON.parse(localStorage.getItem('jsit_my_agenda') || '[]'); } catch (e) { return []; } }
-        window.changeCalMonth = function(delta) {
-            currentCalMonth += delta;
-            if (currentCalMonth > 11) { currentCalMonth = 0; currentCalYear++; }
-            if (currentCalMonth < 0) { currentCalMonth = 11; currentCalYear--; }
-            renderCalendar();
-        };
-        function renderCalendar() {
-            document.getElementById('cal-month-title').textContent = `${MONTH_NAMES[currentCalMonth]} ${currentCalYear}`;
-            document.getElementById('cal-hijri-subtitle').textContent = HIJRI_LABELS[currentCalMonth];
-            const firstDay = new Date(currentCalYear, currentCalMonth, 1).getDay();
-            const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
-            const events = getAgendaData();
-            const pinnedDays = new Set(events.map(e => parseInt(e.day || (e.date || '').split(' ')[0], 10)));
-            let html = '';
-            for (let i = 0; i < firstDay; i++) html += `<div class="h-14"></div>`;
-            for (let d = 1; d <= daysInMonth; d++) {
-                const dow = new Date(currentCalYear, currentCalMonth, d).getDay();
-                const isSunday = dow === 0;
-                const isHoliday = currentCalMonth === 11 && (d === 24 || d === 25);
-                const isToday = currentCalYear === 2026 && currentCalMonth === 11 && d === 17;
-                const hasPin = currentCalMonth === 11 && pinnedDays.has(d);
-                const pas = PASARAN[(d + currentCalMonth * 2) % 5];
-                const hijriNum = ((d + 19) % 30) + 1;
-                html += `<div onclick="${hasPin ? `showToast('Terdapat kegiatan pada ${d} ${MONTH_NAMES[currentCalMonth]}')` : ''}"
-                    class="h-14 rounded-xl border ${isToday ? 'border-blue-500 ring-2 ring-blue-200 dark:ring-blue-900 bg-blue-50/40 dark:bg-blue-900/20' : (isHoliday ? 'border-rose-200 bg-rose-50/40 dark:border-rose-900/50 dark:bg-rose-900/10' : 'border-slate-200/70 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60')} p-1 flex flex-col justify-between relative cursor-pointer transition-all">
-                    <span class="self-end text-[9px] font-semibold text-slate-400 leading-none">${hijriNum}</span>
-                    <div class="text-center -mt-1"><div class="text-xs font-extrabold leading-none ${isHoliday || isSunday ? 'text-rose-500' : (isToday ? 'text-blue-700 dark:text-sky-400' : 'text-slate-700 dark:text-slate-200')}">${d}</div><div class="text-[8px] text-slate-400 leading-tight mt-0.5">${pas}</div></div>
-                    ${hasPin ? `<i class="fa-solid fa-thumbtack text-[8px] text-amber-500 absolute bottom-1 right-1 rotate-45"></i>` : ''}
-                </div>`;
-            }
-            document.getElementById('calendar-grid').innerHTML = html;
-        }
-        window.setAgendaFilter = function(filter) {
-            activeAgendaFilter = filter;
-            document.querySelectorAll('.ag-filter-btn').forEach(btn => {
-                const isActive = btn.getAttribute('data-filter') === filter;
-                btn.className = isActive
-                    ? 'ag-filter-btn px-4 py-2 rounded-xl bg-blue-600 text-white whitespace-nowrap transition-all flex items-center gap-1.5'
-                    : (btn.getAttribute('data-filter') === 'Saya'
-                        ? 'ag-filter-btn px-4 py-2 rounded-xl text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 whitespace-nowrap transition-all flex items-center gap-1.5'
-                        : 'ag-filter-btn px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition-all');
-            });
-            document.getElementById('btn-add-my-agenda').classList.toggle('hidden', filter !== 'Saya');
-            renderAgendaList();
-        };
-        window.addPersonalAgendaPrompt = function() {
-            const title = prompt('Judul Agenda Pribadi Anda:');
-            if (!title) return;
-            const day = prompt('Tanggal (mis: 29):', '29') || '29';
-            const list = getMyAgenda();
-            list.unshift({ day, monthShort: 'DEC', year: '2026', timeLabel: `${day} Dec`, title, cat: 'Agenda Saya', location: 'Pribadi', isHoliday: false });
-            localStorage.setItem('jsit_my_agenda', JSON.stringify(list));
-            renderAgendaList(); showToast('Agenda pribadi ditambahkan!');
-        };
-        function renderAgendaList() {
-            let list = activeAgendaFilter === 'Saya' ? getMyAgenda() : getAgendaData();
-            if (activeAgendaFilter !== 'Semua' && activeAgendaFilter !== 'Saya') {
-                list = list.filter(item => (item.cat || '').toLowerCase() === activeAgendaFilter.toLowerCase());
-            }
-            const container = document.getElementById('agenda-list');
-            if (list.length === 0) {
-                container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200 dark:border-slate-800">Belum ada jadwal pada kategori <strong>${activeAgendaFilter}</strong>.</div>`;
+        window.handleLogin = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('login-npa').value.trim().toLowerCase(), pw = document.getElementById('login-pass').value;
+            let adminCfg = { username: 'admin', pass: 'admin123' };
+            try { const c = JSON.parse(localStorage.getItem('jsit_admin_config')); if (c) adminCfg = c; } catch (err) {}
+            if (id === adminCfg.username.toLowerCase()) {
+                if (pw !== adminCfg.pass) return showToast('Kata sandi Admin salah!', true);
+                localStorage.setItem('jsit_role', 'admin');
+                showToast('Login Admin berhasil!');
+                setTimeout(() => { window.location.assign('admin.html'); }, 350);
                 return;
             }
-            container.innerHTML = list.map(e => {
-                const day = e.day || (e.date || '18').split(' ')[0];
-                const monthShort = e.monthShort || ((e.date || 'DEC').split(' ')[1] || 'DEC').toUpperCase();
-                const year = e.year || '2026';
-                const isHoliday = e.isHoliday || (e.cat || '').toLowerCase() === 'libur';
-                const badgeCls = isHoliday ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300' : 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-300';
-                const boxBg = isHoliday ? 'bg-red-600' : 'bg-[#1a2234]';
-                return `
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex items-stretch hover:shadow-md transition-all">
-                    <div class="w-24 sm:w-28 ${boxBg} text-white flex flex-col items-center justify-center p-3 shrink-0"><span class="text-2xl sm:text-3xl font-extrabold leading-none">${day}</span><span class="text-[10px] font-bold tracking-wider mt-1 opacity-90">${monthShort} ${year}</span></div>
-                    <div class="flex-1 p-4 flex flex-col justify-center gap-1.5 min-w-0">
-                        <div class="flex items-center justify-between gap-2"><span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wide ${badgeCls}">${e.cat || 'Kegiatan'}</span><span class="text-[11px] font-semibold text-slate-400 flex items-center gap-1 shrink-0"><i class="fa-regular fa-clock text-blue-500"></i> ${e.timeLabel || e.date || `${day} ${monthShort}`}</span></div>
-                        <h4 class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-white leading-snug">${e.title}</h4>
-                        ${e.location ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-rose-500"></i> ${e.location}</p>` : ''}
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        // --- NAVIGASI & UTIL ---
-        window.navigateTo = function(view) {
-            ['profil', 'kabar', 'pesan', 'agenda'].forEach(v => {
-                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
-                const btn = document.getElementById(`nav-${v}`);
-                if (btn) {
-                    btn.classList.toggle('text-jsit-primary', v === view);
-                    btn.classList.toggle('dark:text-sky-400', v === view);
-                    btn.classList.toggle('text-slate-400', v !== view);
-                }
+            let members = []; try { members = JSON.parse(localStorage.getItem('jsit_members_db') || '[]'); } catch (err) {}
+            const found = members.find(m => (m.username || '').toLowerCase() === id || (m.npa || '').toLowerCase() === id || (m.email || '').toLowerCase() === id);
+            if (!found || found.pass !== pw) return showToast('Akun atau kata sandi salah.', true);
+            document.getElementById('profile-name').textContent = found.nama;
+            document.getElementById('profile-npa').textContent = found.npa;
+            document.getElementById('profile-school-dpd').textContent = `${found.sekolah} • ${found.dpd}`;
+            document.getElementById('kta-nama').textContent = found.nama;
+            document.getElementById('kta-npa').textContent = found.npa;
+            document.getElementById('kta-dpd').textContent = found.dpd;
+            closeModal('modal-login');
+            document.getElementById('portal-view').classList.add('hidden');
+            document.getElementById('dashboard-wrapper').classList.remove('hidden');
+            renderDashboardServices();
+            showToast(`Selamat datang, ${found.nama}!`);
+        };
+        window.handleRegister = function(e) {
+            e.preventDefault();
+            let members = []; try { members = JSON.parse(localStorage.getItem('jsit_members_db') || '[]'); } catch (err) {}
+            members.push({
+                npa: document.getElementById('reg-npa').value.trim() || ('18.71.' + Math.floor(10000 + Math.random() * 89999)),
+                username: document.getElementById('reg-username').value.trim().toLowerCase(),
+                nama: document.getElementById('reg-nama').value.trim(),
+                wa: document.getElementById('reg-wa').value.trim(),
+                email: document.getElementById('reg-email').value.trim(),
+                sekolah: document.getElementById('reg-sekolah').value.trim(),
+                dpd: document.getElementById('reg-dpd').value.trim(),
+                pass: document.getElementById('reg-pass').value,
+                role: 'Guru / Anggota', status: 'Aktif'
             });
-            const showFasilitas = ['kabar', 'pesan', 'agenda'].includes(view);
-            const menuWrap = document.getElementById('fasilitas-menu-wrapper');
-            if (menuWrap) menuWrap.classList.toggle('hidden', !showFasilitas);
-            closeFasilitasMenu();
+            localStorage.setItem('jsit_members_db', JSON.stringify(members));
+            switchAuthTab('login');
+            showToast('Akun berhasil dibuat! Silakan masuk.');
+        };
+        window.handleLogout = function() {
+            document.getElementById('dashboard-wrapper').classList.add('hidden');
+            document.getElementById('portal-view').classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
         window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
         window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); };
         window.toggleDarkMode = function() {
             const isDark = document.documentElement.classList.toggle('dark');
-            document.querySelectorAll('.theme-icon-sync').forEach(el => {
-                el.className = isDark ? 'theme-icon-sync fa-solid fa-sun text-amber-300 text-sm' : 'theme-icon-sync fa-solid fa-moon text-sm';
-            });
+            document.querySelectorAll('.theme-icon-sync').forEach(el => el.className = isDark ? 'theme-icon-sync fa-solid fa-sun text-amber-300 text-xs' : 'theme-icon-sync fa-solid fa-moon text-xs');
         };
         let toastTimer;
-        window.showToast = function(msg, isError = false) {
+        window.showToast = function(msg, isErr = false) {
             const t = document.getElementById('toast');
-            const icon = document.getElementById('toast-icon');
             document.getElementById('toast-msg').textContent = msg;
-            t.className = `fixed top-20 right-4 z-[60] flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white transition-all ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
-            icon.className = isError ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+            t.className = `fixed top-20 right-4 z-[60] flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white ${isErr ? 'bg-rose-600' : 'bg-emerald-600'}`;
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3000);
+            toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
         };
 
         window.onload = function() {
+            applyPortalConfig();
             renderTicker();
-            renderServices();
-            renderFasilitasDropdown();
-            renderDonasiSection();
-            renderSosialFeed();
-            renderInboxList();
-            renderCalendar();
-            renderAgendaList();
-            syncProfileUI(currentUser);
+            renderPortalServices();
+            initPortalMap();
         };
     </script>
 </body>
