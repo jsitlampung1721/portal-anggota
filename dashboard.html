@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id" class="light scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Anggota — JSIT Wilayah Lampung</title>
+    <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256">
+    <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-20">
+
+    <header class="sticky top-0 z-40 bg-gradient-to-r from-[#1c3d82] via-blue-700 to-blue-600 text-white shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <a href="portal.html" class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow overflow-hidden shrink-0">
+                    <img src="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256" alt="Logo" class="w-full h-full object-contain">
+                </div>
+                <div class="leading-tight">
+                    <h1 class="font-extrabold text-sm sm:text-base tracking-tight">JSIT WILAYAH LAMPUNG</h1>
+                    <p class="text-[11px] text-sky-200 font-medium">Dashboard Anggota Terpadu</p>
+                </div>
+            </a>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span class="hidden md:inline-block text-xs font-medium text-sky-100">Halo, <strong id="header-user-name" class="text-white">ANGGOTA</strong></span>
+                <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="theme-icon-sync fa-solid fa-moon text-sm"></i></button>
+                <button onclick="handleLogout()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
+            <div id="profile-avatar" class="w-20 h-20 rounded-2xl bg-[#1c3d82] text-white flex items-center justify-center text-3xl font-extrabold shadow-lg shrink-0">AG</div>
+            <div class="flex-1 text-center sm:text-left space-y-1">
+                <h2 id="profile-name" class="text-xl font-extrabold">Nama Anggota</h2>
+                <p class="text-xs text-slate-500">NPA: <span id="profile-npa" class="font-mono font-bold">-</span></p>
+                <p id="profile-school-dpd" class="text-xs text-slate-600 dark:text-slate-300">-</p>
+            </div>
+            <button onclick="openModal('modal-kta')" class="px-4 py-2.5 rounded-xl bg-[#1c3d82] hover:bg-[#15316b] text-white text-xs font-bold shadow">
+                <i class="fa-solid fa-id-card mr-1"></i> Lihat E-KTA
+            </button>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 class="text-lg font-bold text-[#1c3d82] dark:text-white"><i class="fa-solid fa-table-cells-large text-amber-500 mr-1.5"></i> Layanan & Fasilitas Anggota</h2>
+                <input type="text" oninput="renderDashboardServices(this.value)" placeholder="Cari layanan..." class="px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs w-full sm:w-64">
+            </div>
+            <div id="services-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4"></div>
+        </section>
+    </main>
+
+    <!-- MODAL E-KTA -->
+    <div id="modal-kta" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="bg-gradient-to-br from-[#1c3d82] to-blue-600 p-6 text-white relative">
+                <button onclick="closeModal('modal-kta')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center"><img src="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256" class="w-full h-full object-contain"></div>
+                    <div><p class="text-[10px] uppercase tracking-widest text-sky-200 font-bold">Kartu Tanda Anggota</p><h3 class="font-extrabold text-sm">JSIT WILAYAH LAMPUNG</h3></div>
+                </div>
+                <p id="kta-nama" class="text-lg font-extrabold">-</p>
+                <p id="kta-npa" class="font-mono text-base font-bold text-amber-300 mt-1">-</p>
+                <p id="kta-dpd" class="text-xs text-sky-100 mt-4 pt-3 border-t border-white/20">-</p>
+            </div>
+            <div class="p-4 flex gap-2">
+                <button onclick="showToast('Simulasi unduh E-KTA berhasil!')" class="flex-1 py-2.5 rounded-xl bg-[#1c3d82] text-white text-xs font-bold">Unduh KTA</button>
+                <button onclick="closeModal('modal-kta')" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INFO LAYANAN -->
+    <div id="modal-info" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="px-5 py-4 bg-[#1c3d82] text-white flex items-center justify-between"><h3 id="modal-info-title" class="font-bold text-sm">Layanan</h3><button onclick="closeModal('modal-info')" class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="p-6 space-y-4 text-sm text-slate-700 dark:text-slate-300">
+                <p id="modal-info-body"></p>
+                <div class="flex justify-end"><button onclick="closeModal('modal-info')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Tutup</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-20 right-4 z-[60] hidden items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-emerald-600"><span id="toast-msg">Berhasil!</span></div>
+
+    <script>
+        const DEFAULT_SERVICES_SEED = [
+            { name: 'Pendaftaran Anggota Baru', icon: 'fa-user-plus', iconColor: '#1e293b', boxColor: '#f1f5f9', desc: 'Bergabunglah bersama JSIT Wilayah Lampung.', link: '' },
+            { name: 'Kartu Anggota (KTA)', icon: 'fa-id-card', iconColor: '#2563eb', boxColor: '#eff6ff', action: 'kta', desc: 'Lihat, cetak, atau unduh KTA digital Anda.', link: '' }
+        ];
+
+        function getServices() {
+            try { const s = JSON.parse(localStorage.getItem('jsit_all_services')); if (Array.isArray(s) && s.length > 0) return s; } catch (e) {}
+            return DEFAULT_SERVICES_SEED;
+        }
+
+        function loadCurrentUser() {
+            let user = null;
+            try { user = JSON.parse(localStorage.getItem('jsit_current_user')); } catch (e) {}
+            if (!user) {
+                window.location.assign('portal.html');
+                return;
+            }
+            const initials = (user.nama || 'AG').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+            document.getElementById('profile-avatar').textContent = initials;
+            document.getElementById('header-user-name').textContent = user.nama || 'ANGGOTA';
+            document.getElementById('profile-name').textContent = user.nama || '-';
+            document.getElementById('profile-npa').textContent = user.npa || '-';
+            document.getElementById('profile-school-dpd').textContent = `${user.sekolah || '-'} • ${user.dpd || '-'}`;
+            document.getElementById('kta-nama').textContent = user.nama || '-';
+            document.getElementById('kta-npa').textContent = user.npa || '-';
+            document.getElementById('kta-dpd').textContent = user.dpd || '-';
+        }
+
+        function renderDashboardServices(q = '') {
+            const list = getServices().filter(s => s.name.toLowerCase().includes(q.toLowerCase()));
+            document.getElementById('services-grid').innerHTML = list.map(s => `
+                <button onclick="openService('${s.name.replace(/'/g, "\\'")}', '${s.action || ''}', '${(s.desc || '').replace(/'/g, "\\'")}', '${s.link || ''}')"
+                        class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-sm overflow-hidden" style="background-color:${s.boxColor || '#eff6ff'}; color:${s.iconColor || '#2563eb'};">
+                        ${s.img ? `<img src="${s.img}" class="w-full h-full object-contain p-1.5">` : `<i class="fa-solid ${s.icon || 'fa-link'}"></i>`}
+                    </div>
+                    <span class="text-[11px] font-semibold text-center leading-tight line-clamp-2">${s.name}</span>
+                </button>`).join('');
+        }
+
+        window.openService = function(name, action, desc, link) {
+            if (link && link !== '#') { window.open(link, '_blank'); return; }
+            if (action === 'kta') return openModal('modal-kta');
+            document.getElementById('modal-info-title').textContent = name;
+            document.getElementById('modal-info-body').textContent = desc || `Layanan ${name} JSIT Wilayah Lampung.`;
+            openModal('modal-info');
+        };
+        window.handleLogout = function() {
+            localStorage.removeItem('jsit_role');
+            localStorage.removeItem('jsit_current_user');
+            window.location.assign('portal.html');
+        };
+        window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
+        window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); };
+        window.toggleDarkMode = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.querySelectorAll('.theme-icon-sync').forEach(el => el.className = isDark ? 'theme-icon-sync fa-solid fa-sun text-amber-300 text-sm' : 'theme-icon-sync fa-solid fa-moon text-sm');
+        };
+        let toastTimer;
+        window.showToast = function(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.className = 'fixed top-20 right-4 z-[60] flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-emerald-600';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2500);
+        };
+
+        window.onload = function() {
+            loadCurrentUser();
+            renderDashboardServices();
+        };
+    </script>
+</body>
+</html>
