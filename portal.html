@@ -5,36 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal JSIT Wilayah Lampung</title>
     <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256">
-    <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        jsit: {
-                            primary: '#1e3a8a',
-                            medium: '#1e40af',
-                            light: '#2563eb',
-                            accent: '#f59e0b',
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: { sans: ['Inter', 'sans-serif'] },
+                        colors: {
+                            jsit: {
+                                primary: '#1e3a8a',
+                                medium: '#1e40af',
+                                light: '#2563eb',
+                                accent: '#f59e0b',
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Inter', sans-serif; margin: 0; }
         @keyframes marquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
         .animate-marquee { display: flex; width: max-content; animation: marquee 28s linear infinite; }
         .animate-marquee:hover { animation-play-state: paused; }
-        #portal-map { z-index: 1; }
+        #portal-map { z-index: 1; min-height: 320px; }
     </style>
 </head>
 <body class="bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
@@ -61,7 +62,7 @@
             </nav>
 
             <div class="flex items-center gap-2.5">
-                <button onclick="toggleDarkMode()" title="Ganti Tema" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all">
+                <button type="button" onclick="toggleDarkMode()" title="Ganti Tema" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all">
                     <i class="theme-icon-sync fa-solid fa-moon text-xs"></i>
                 </button>
                 <a id="btn-top-cek" href="#layanan" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-extrabold shadow flex items-center gap-1.5 transition-all active:scale-95">
@@ -89,10 +90,10 @@
             <h1 id="portal-hero-title" class="text-2xl sm:text-4xl font-extrabold text-[#1c3d82] dark:text-sky-300 tracking-tight">Selamat Datang di Portal JSIT Lampung</h1>
             <p id="portal-hero-sub" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Sistem Informasi Manajemen satu pintu untuk semua layanan anggota JSIT Wilayah Lampung</p>
             <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
-                <button onclick="openAuthModal('login')" class="px-8 py-3 rounded-xl bg-[#1c3d82] hover:bg-[#15316b] text-white font-bold text-sm shadow-lg shadow-blue-900/20 transition-all active:scale-95">
+                <button type="button" onclick="openAuthModal('login')" class="px-8 py-3 rounded-xl bg-[#1c3d82] hover:bg-[#15316b] text-white font-bold text-sm shadow-lg shadow-blue-900/20 transition-all active:scale-95">
                     <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login Anggota
                 </button>
-                <button onclick="openAuthModal('register')" class="px-6 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 text-[#1c3d82] dark:text-sky-300 border border-[#1c3d82]/20 dark:border-slate-700 font-bold text-sm shadow-sm transition-all active:scale-95">
+                <button type="button" onclick="openAuthModal('register')" class="px-6 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 text-[#1c3d82] dark:text-sky-300 border border-[#1c3d82]/20 dark:border-slate-700 font-bold text-sm shadow-sm transition-all active:scale-95">
                     <i class="fa-solid fa-user-plus mr-1.5"></i> Daftar Akun
                 </button>
             </div>
@@ -135,10 +136,10 @@
                             <div><p class="text-[10px] font-bold text-slate-400 uppercase">Bayar</p><p id="p-stat-bayar" class="text-xl font-extrabold text-slate-800 dark:text-white">517</p></div>
                         </div>
                     </div>
-                    <div id="portal-map" class="w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700"></div>
+                    <div id="portal-map" class="w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"></div>
                     <div class="text-center space-y-3">
                         <p class="text-[11px] text-slate-400"><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> Tip: Klik pada bulatan biru untuk melihat detail jumlah anggota di setiap cabang</p>
-                        <a id="btn-stat-lengkap" href="#" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition-all">
+                        <a id="btn-stat-lengkap" href="#peta" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition-all">
                             <i class="fa-solid fa-chart-column"></i> Lihat Statistik Lengkap
                         </a>
                     </div>
@@ -178,7 +179,7 @@
                     </div>
                     <div><h3 class="font-extrabold text-sm sm:text-base">Akses Multiuser</h3><p class="text-[11px] text-sky-200">JSIT Wilayah Lampung</p></div>
                 </div>
-                <button onclick="closeModal('modal-login')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal('modal-login')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="grid grid-cols-2 border-b border-slate-200 dark:border-slate-700 text-xs font-bold">
                 <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-3 text-[#1c3d82] dark:text-sky-400 border-b-2 border-[#1c3d82] bg-blue-50/50 dark:bg-slate-800/50"><i class="fa-solid fa-right-to-bracket mr-1"></i> Masuk Akun</button>
@@ -213,12 +214,12 @@
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
             <div class="px-5 py-4 bg-[#1c3d82] text-white flex items-center justify-between">
                 <h3 id="modal-info-title" class="font-bold text-sm">Layanan</h3>
-                <button onclick="closeModal('modal-info')" class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal('modal-info')" class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-6 space-y-4 text-sm text-slate-700 dark:text-slate-300">
                 <p id="modal-info-body"></p>
                 <div class="flex justify-end gap-2">
-                    <button onclick="closeModal('modal-info')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Tutup</button>
+                    <button type="button" onclick="closeModal('modal-info')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Tutup</button>
                 </div>
             </div>
         </div>
@@ -250,23 +251,31 @@
             { name: 'Karya Guru', icon: 'fa-book-open', iconColor: '#0284c7', boxColor: '#e0f2fe', desc: 'Jelajahi dan bagikan karya terbaik anggota sebagai media publikasi & inspirasi.', link: '' }
         ];
 
-        function getServices() {
-            try { const s = JSON.parse(localStorage.getItem('jsit_all_services')); if (Array.isArray(s) && s.length > 0) return s; } catch (e) {}
-            return DEFAULT_SERVICES_SEED;
+        function safeGetStorage(key) {
+            try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
         }
+
+        function getServices() {
+            const s = safeGetStorage('jsit_all_services');
+            return (Array.isArray(s) && s.length > 0) ? s : DEFAULT_SERVICES_SEED;
+        }
+
         function getMembers() {
-            try { const s = JSON.parse(localStorage.getItem('jsit_members_db')); if (Array.isArray(s) && s.length > 0) return s; } catch (e) {}
+            const s = safeGetStorage('jsit_members_db');
+            if (Array.isArray(s) && s.length > 0) return s;
             const seed = [{ npa: '18.71.00482', username: 'ramzil', nama: 'Ramzil Huda, S.Pd.', sekolah: 'SDIT Permata Bunda Bandar Lampung', dpd: 'DPD Kota Bandar Lampung', email: 'ramzil@jsitlampung.or.id', wa: '0812-3456-7890', pass: '123456', role: 'Guru / Anggota', status: 'Aktif' }];
-            localStorage.setItem('jsit_members_db', JSON.stringify(seed));
+            try { localStorage.setItem('jsit_members_db', JSON.stringify(seed)); } catch (e) {}
             return seed;
         }
+
         function getPortalConfig() {
-            try { const c = JSON.parse(localStorage.getItem('jsit_portal_config')); if (c) return c; } catch (e) {}
+            const c = safeGetStorage('jsit_portal_config');
+            if (c) return c;
             return {
                 heroTitle: 'Selamat Datang di Portal JSIT Lampung',
                 heroSub: 'Sistem Informasi Manajemen satu pintu untuk semua layanan anggota JSIT Wilayah Lampung',
                 linkStat: '#peta', linkLayanan: '#layanan', linkPeta: '#peta', linkTentang: '#tentang', linkCek: '',
-                statCabang: 527, statGratis: 10, statBayar: 517, linkStatLengkap: '#',
+                statCabang: 527, statGratis: 10, statBayar: 517, linkStatLengkap: '#peta',
                 aboutTitle: 'Tentang Portal JSIT Lampung',
                 aboutDesc: 'Portal JSIT Wilayah Lampung adalah pusat layanan terpadu anggota. Satu pintu untuk pendaftaran, KTA, email resmi, shortURL, pelatihan, donasi KitaBantu-Soskem, dan info kegiatan resmi.',
                 aboutEmail: 'info@jsitlampung.or.id',
@@ -306,7 +315,8 @@
 
         function renderTicker() {
             let items = [{ text: 'CBT Sekolah Berteknologi Tinggi, AI, dan Exambro Super Ringan', link: '' }];
-            try { const s = JSON.parse(localStorage.getItem('jsit_ticker_list')); if (Array.isArray(s) && s.length > 0) items = s.map(x => typeof x === 'string' ? { text: x, link: '' } : x); } catch (e) {}
+            const s = safeGetStorage('jsit_ticker_list');
+            if (Array.isArray(s) && s.length > 0) items = s.map(x => typeof x === 'string' ? { text: x, link: '' } : x);
             const html = items.map(t => t.link
                 ? `<a href="${t.link}" target="_blank" class="flex items-center gap-2 hover:underline">${t.text} <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">BACA</span></a>`
                 : `<span class="flex items-center gap-2">${t.text} <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">BACA</span></span>`
@@ -317,7 +327,7 @@
         function renderPortalServices() {
             const list = getServices();
             document.getElementById('portal-services-grid').innerHTML = list.map(s => `
-                <button onclick="openService('${s.name.replace(/'/g, "\\'")}', '${(s.desc || '').replace(/'/g, "\\'")}', '${s.link || ''}')"
+                <button type="button" onclick="openService('${(s.name || '').replace(/'/g, "\\'")}', '${(s.desc || '').replace(/'/g, "\\'")}', '${s.link || ''}')"
                         class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 hover:shadow-lg p-6 text-center flex flex-col items-center gap-3 transition-all">
                     <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-sm group-hover:-translate-y-1 transition-transform overflow-hidden" style="background-color:${s.boxColor || '#eff6ff'}; color:${s.iconColor || '#2563eb'};">
                         ${s.img ? `<img src="${s.img}" class="w-full h-full object-contain p-1.5">` : `<i class="fa-solid ${s.icon || 'fa-link'}"></i>`}
@@ -329,25 +339,27 @@
         }
 
         function initPortalMap() {
-            if (!window.L || !document.getElementById('portal-map')) return;
-            const map = L.map('portal-map').setView([-2.5, 118], 5);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
-            let points = [
-                { label: 'Bandar Lampung', count: 145, lat: -5.4292, lng: 105.2611 },
-                { label: 'DKI Jakarta', count: 88, lat: -6.2088, lng: 106.8456 },
-                { label: 'Jawa Timur', count: 102, lat: -7.2575, lng: 112.7521 },
-                { label: 'Kalimantan', count: 64, lat: -0.7893, lng: 113.9213 },
-                { label: 'Sulawesi', count: 76, lat: -5.1477, lng: 119.4327 },
-                { label: 'Papua', count: 52, lat: -2.5337, lng: 140.7181 }
-            ];
             try {
-                const saved = JSON.parse(localStorage.getItem('jsit_map_points'));
+                if (!window.L || !document.getElementById('portal-map')) return;
+                const map = L.map('portal-map').setView([-2.5, 118], 5);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+                let points = [
+                    { label: 'Bandar Lampung', count: 145, lat: -5.4292, lng: 105.2611 },
+                    { label: 'DKI Jakarta', count: 88, lat: -6.2088, lng: 106.8456 },
+                    { label: 'Jawa Timur', count: 102, lat: -7.2575, lng: 112.7521 },
+                    { label: 'Kalimantan', count: 64, lat: -0.7893, lng: 113.9213 },
+                    { label: 'Sulawesi', count: 76, lat: -5.1477, lng: 119.4327 },
+                    { label: 'Papua', count: 52, lat: -2.5337, lng: 140.7181 }
+                ];
+                const saved = safeGetStorage('jsit_map_points');
                 if (Array.isArray(saved) && saved.length > 0) points = saved;
-            } catch (e) {}
-            points.forEach(p => {
-                L.circleMarker([p.lat, p.lng], { radius: 8, fillColor: '#2563eb', color: '#fff', weight: 2, fillOpacity: 0.85 })
-                    .addTo(map).bindPopup(`<strong>${p.label}</strong>: ${p.count} Cabang`);
-            });
+                points.forEach(p => {
+                    L.circleMarker([p.lat, p.lng], { radius: 8, fillColor: '#2563eb', color: '#fff', weight: 2, fillOpacity: 0.85 })
+                        .addTo(map).bindPopup(`<strong>${p.label}</strong>: ${p.count} Cabang`);
+                });
+            } catch (err) {
+                console.warn('Peta gagal dimuat:', err);
+            }
         }
 
         window.openService = function(name, desc, link) {
@@ -370,10 +382,8 @@
             const id = document.getElementById('login-npa').value.trim().toLowerCase();
             const pw = document.getElementById('login-pass').value;
 
-            // 1. Cek Akun Admin Penuh
-            let adminCfg = { nama: 'Administrator PW JSIT Lampung', username: 'admin', pass: 'admin123' };
-            try { const c = JSON.parse(localStorage.getItem('jsit_admin_config')); if (c && c.username) adminCfg = c; } catch (err) {}
-            if (id === adminCfg.username.toLowerCase()) {
+            const adminCfg = safeGetStorage('jsit_admin_config') || { nama: 'Administrator PW JSIT Lampung', username: 'admin', pass: 'admin123' };
+            if (id === (adminCfg.username || 'admin').toLowerCase()) {
                 if (pw !== adminCfg.pass) return showToast('Kata sandi Admin salah!', true);
                 localStorage.setItem('jsit_role', 'admin');
                 localStorage.setItem('jsit_current_user', JSON.stringify({ nama: adminCfg.nama, username: adminCfg.username, role: 'admin' }));
@@ -382,7 +392,6 @@
                 return;
             }
 
-            // 2. Cek Akun Anggota / Pengurus dari database Admin
             const members = getMembers();
             const found = members.find(m =>
                 (m.username || '').toLowerCase() === id ||
@@ -396,7 +405,6 @@
             const role = found.role || 'Guru / Anggota';
             localStorage.setItem('jsit_role', role);
 
-            // Arahkan sesuai peran
             if (role === 'Admin Wilayah' || role === 'Pengurus Daerah') {
                 showToast(`Selamat datang, ${found.nama}! Mengalihkan ke Panel Pengurus...`);
                 setTimeout(() => { window.location.assign('admin.html'); }, 350);
@@ -446,12 +454,12 @@
             toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
         };
 
-        window.onload = function() {
-            applyPortalConfig();
-            renderTicker();
-            renderPortalServices();
-            initPortalMap();
-        };
+        document.addEventListener('DOMContentLoaded', function() {
+            try { applyPortalConfig(); } catch (e) { console.warn(e); }
+            try { renderTicker(); } catch (e) { console.warn(e); }
+            try { renderPortalServices(); } catch (e) { console.warn(e); }
+            try { initPortalMap(); } catch (e) { console.warn(e); }
+        });
     </script>
 </body>
 </html>
