@@ -93,9 +93,6 @@
                 <button type="button" onclick="openAuthModal('login')" class="px-8 py-3 rounded-xl bg-[#1c3d82] hover:bg-[#15316b] text-white font-bold text-sm shadow-lg shadow-blue-900/20 transition-all active:scale-95">
                     <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login Anggota
                 </button>
-                <button type="button" onclick="openAuthModal('register')" class="px-6 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 text-[#1c3d82] dark:text-sky-300 border border-[#1c3d82]/20 dark:border-slate-700 font-bold text-sm shadow-sm transition-all active:scale-95">
-                    <i class="fa-solid fa-user-plus mr-1.5"></i> Daftar Akun
-                </button>
             </div>
         </div>
     </section>
@@ -224,7 +221,29 @@
             </div>
         </div>
     </div>
-
+<!-- MODAL MENUNGGU PERSETUJUAN ADMIN -->
+    <div id="modal-pending-approval" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> Pendaftaran Berhasil</h3>
+                <button type="button" onclick="closeModal('modal-pending-approval')" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 text-center space-y-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                <div class="w-14 h-14 mx-auto rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-user-clock"></i>
+                </div>
+                <p class="leading-relaxed">
+                    Akun Anda berhasil didaftarkan dan saat ini berstatus <strong>Menunggu Persetujuan Admin</strong>. Silakan hubungi Admin melalui WhatsApp untuk proses <em>approval</em> agar akun dapat digunakan untuk login.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2 pt-2">
+                    <a id="btn-wa-approval" href="#" target="_blank" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-base"></i> Hubungi Admin via WA
+                    </a>
+                    <button type="button" onclick="closeModal('modal-pending-approval')" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- TOAST -->
     <div id="toast" class="fixed top-20 right-4 z-[60] hidden items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white bg-emerald-600">
         <span id="toast-msg">Berhasil!</span>
@@ -382,7 +401,7 @@
             const id = document.getElementById('login-npa').value.trim().toLowerCase();
             const pw = document.getElementById('login-pass').value;
 
-            const adminCfg = safeGetStorage('jsit_admin_config') || { nama: 'Administrator PW JSIT Lampung', username: 'admin', pass: 'admin123' };
+            const adminCfg = safeGetStorage('jsit_admin_config') || { nama: 'Administrator JSIT Lampung', username: 'admin', pass: 'admin123' };
             if (id === (adminCfg.username || 'admin').toLowerCase()) {
                 if (pw !== adminCfg.pass) return showToast('Kata sandi Admin salah!', true);
                 localStorage.setItem('jsit_role', 'admin');
@@ -400,6 +419,7 @@
             );
             if (!found || found.pass !== pw) return showToast('Username/NPA atau kata sandi salah.', true);
             if (found.status === 'Nonaktif') return showToast('Akun Anda sedang dinonaktifkan oleh Admin.', true);
+            if (found.status === 'Menunggu Persetujuan') return showToast('Akun Anda menunggu persetujuan (approval) Admin.', true);
 
             localStorage.setItem('jsit_current_user', JSON.stringify(found));
             const role = found.role || 'Guru / Anggota';
@@ -421,22 +441,31 @@
             if (members.some(m => (m.username || '').toLowerCase() === username)) {
                 return showToast('Username sudah digunakan!', true);
             }
+            const nama = document.getElementById('reg-nama').value.trim();
+            const sekolah = document.getElementById('reg-sekolah').value.trim();
+            const dpd = document.getElementById('reg-dpd').value.trim();
             members.push({
                 npa: document.getElementById('reg-npa').value.trim() || ('18.71.' + Math.floor(10000 + Math.random() * 89999)),
                 username,
-                nama: document.getElementById('reg-nama').value.trim(),
+                nama,
                 wa: document.getElementById('reg-wa').value.trim(),
                 email: document.getElementById('reg-email').value.trim(),
-                sekolah: document.getElementById('reg-sekolah').value.trim(),
-                dpd: document.getElementById('reg-dpd').value.trim(),
+                sekolah,
+                dpd,
                 pass: document.getElementById('reg-pass').value,
                 role: 'Guru / Anggota',
-                status: 'Aktif'
+                status: 'Menunggu Persetujuan'
             });
             localStorage.setItem('jsit_members_db', JSON.stringify(members));
             e.target.reset();
-            switchAuthTab('login');
-            showToast('Akun berhasil dibuat! Silakan masuk.');
+            closeModal('modal-login');
+
+            // Ambil nomor WA dari pengaturan "Link Tombol Bantuan (?)" jika berupa link wa.me, atau ganti nomor default di bawah
+            const pc = getPortalConfig();
+            const baseWa = (pc.linkHelp && pc.linkHelp.includes('wa.me')) ? pc.linkHelp.split('?')[0] : 'https://wa.me/6285366685084';
+            const pesanWa = encodeURIComponent(`Assalamu'alaikum Admin JSIT Lampung, saya baru saja mendaftar akun anggota.\n\nNama: ${nama}\nUsername: ${username}\nSekolah: ${sekolah}\nDPD: ${dpd}\n\nMohon bantuannya untuk persetujuan (approval) akun saya. Terima kasih.`);
+            document.getElementById('btn-wa-approval').href = `${baseWa}?text=${pesanWa}`;
+            openModal('modal-pending-approval');
         };
 
         window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
