@@ -402,7 +402,7 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block font-bold text-slate-500 mb-1">Peran / Role</label><select id="m-role" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="Guru / Anggota">Guru / Anggota</option><option value="Pengurus Daerah">Pengurus Daerah</option><option value="Admin Wilayah">Admin Wilayah</option></select></div>
-                    <div><label class="block font-bold text-slate-500 mb-1">Status</label><select id="m-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
+                    <div><label class="block font-bold text-slate-500 mb-1">Status</label><select id="m-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="Aktif">Aktif</option><option value="Menunggu Persetujuan">Menunggu Persetujuan</option><option value="Nonaktif">Nonaktif</option></select></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block font-bold text-slate-500 mb-1">Unit Sekolah</label><input type="text" id="m-sekolah" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
@@ -673,8 +673,9 @@
                     <td class="px-3 py-3 font-mono text-slate-500">${m.pass || '-'}</td>
                     <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">${m.role || 'Guru / Anggota'}</span></td>
                     <td class="px-3 py-3 text-slate-500">${m.sekolah}</td>
-                    <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full ${m.status === 'Nonaktif' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-bold">${m.status || 'Aktif'}</span></td>
+                    <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full ${m.status === 'Nonaktif' ? 'bg-rose-100 text-rose-700' : (m.status === 'Menunggu Persetujuan' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')} text-[10px] font-bold">${m.status || 'Aktif'}</span></td>
                     <td class="px-3 py-3 text-center whitespace-nowrap">
+                        ${m.status === 'Menunggu Persetujuan' ? `<button onclick="approveAnggota(${m.origIdx})" title="Setujui / Aktifkan Anggota" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 inline-flex items-center justify-center mr-1"><i class="fa-solid fa-check"></i></button>` : ''}
                         <button onclick="openMemberModal(${m.origIdx})" class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 inline-flex items-center justify-center mr-1"><i class="fa-solid fa-pen-to-square"></i></button>
                         <button onclick="deleteAnggota(${m.origIdx})" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 inline-flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
                     </td>
@@ -838,6 +839,15 @@
         window.closeMemberModal = function() { document.getElementById('modal-member').classList.add('hidden'); };
         window.saveMember = function(e) { e.preventDefault(); const idx = parseInt(document.getElementById('m-idx').value, 10); const data = {}; ['npa','nama','username','pass','role','status','sekolah','dpd','email','wa'].forEach(k => data[k] = document.getElementById('m-'+k).value.trim()); const members = getMembers(); if (idx >= 0) members[idx] = data; else members.push(data); localStorage.setItem('jsit_members_db', JSON.stringify(members)); closeMemberModal(); renderAll(); showToast('Data anggota disimpan!'); };
         window.deleteAnggota = function(idx) { const members = getMembers(); if (members.length <= 1) return showToast('Minimal 1 anggota.', true); if (!confirm(`Hapus "${members[idx].nama}"?`)) return; members.splice(idx, 1); localStorage.setItem('jsit_members_db', JSON.stringify(members)); renderAll(); showToast('Anggota dihapus.'); };
+        window.approveAnggota = function(idx) {
+            const members = getMembers();
+            if (!members[idx]) return;
+            if (!confirm(`Setujui dan aktifkan akun "${members[idx].nama}"?`)) return;
+            members[idx].status = 'Aktif';
+            localStorage.setItem('jsit_members_db', JSON.stringify(members));
+            renderAll();
+            showToast(`Akun ${members[idx].nama} telah disetujui & aktif!`);
+        };
         window.addAgenda = function(e) { e.preventDefault(); const day = document.getElementById('ag-day').value.trim(), title = document.getElementById('ag-title').value.trim(), cat = document.getElementById('ag-cat').value, location = document.getElementById('ag-loc').value.trim(); const agenda = getAgenda(); agenda.unshift({ day, monthShort: 'DEC', year: '2026', timeLabel: `${day} Dec`, title, cat, location, isHoliday: cat === 'Libur' }); localStorage.setItem('jsit_agenda_list', JSON.stringify(agenda)); e.target.reset(); renderAll(); showToast('Agenda ditambahkan!'); };
         window.deleteAgenda = function(idx) { const agenda = getAgenda(); agenda.splice(idx, 1); localStorage.setItem('jsit_agenda_list', JSON.stringify(agenda)); renderAll(); showToast('Agenda dihapus.'); };
         window.saveTicker = function(e) { e.preventDefault(); const idx = parseInt(document.getElementById('tk-edit-idx').value, 10), text = document.getElementById('tk-text').value.trim(), link = document.getElementById('tk-link').value.trim(); const ticker = getTicker(); if (idx >= 0) ticker[idx] = { text, link }; else ticker.push({ text, link }); localStorage.setItem('jsit_ticker_list', JSON.stringify(ticker)); cancelEditTicker(); renderAll(); showToast('Running text disimpan!'); };
