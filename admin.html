@@ -683,16 +683,27 @@
             document.getElementById('cfg-admin-user').value = adminCfg.username;
             document.getElementById('cfg-admin-pass').value = adminCfg.pass;
 
-            // Anggota
+            // Anggota (Terintegrasi dengan foto profil, NIK, dan NPSN dari edit-data.html)
             const fMembers = members.map((m, origIdx) => ({ ...m, origIdx })).filter(m => !TABLE_STATE.anggota.query || `${m.npa} ${m.nama} ${m.username} ${m.sekolah}`.toLowerCase().includes(TABLE_STATE.anggota.query));
             document.getElementById('tbody-anggota').innerHTML = paginateData(fMembers, 'anggota').map(m => `
                 <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td class="px-3 py-3 font-mono font-bold whitespace-nowrap">${m.npa}</td>
-                    <td class="px-3 py-3 font-semibold whitespace-nowrap">${m.nama}</td>
+                    <td class="px-3 py-3 font-semibold whitespace-nowrap">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${m.foto || 'Logo JSIT Lampung.png'}" alt="${m.nama}" class="w-8 h-8 rounded-full object-cover border border-slate-200 bg-white shrink-0" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(m.nama || 'A')}&background=1e40af&color=fff&size=80'">
+                            <div>
+                                <div>${m.nama}</div>
+                                ${m.no_ktp ? `<div class="text-[10px] font-mono text-slate-400">NIK: ${m.no_ktp}</div>` : ''}
+                            </div>
+                        </div>
+                    </td>
                     <td class="px-3 py-3 font-mono text-jsit-primary dark:text-sky-400">${m.username || '-'}</td>
                     <td class="px-3 py-3 font-mono text-slate-500">${m.pass || '-'}</td>
                     <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">${m.role || 'Guru / Anggota'}</span></td>
-                    <td class="px-3 py-3 text-slate-500">${m.sekolah}</td>
+                    <td class="px-3 py-3 text-slate-500">
+                        <div>${m.sekolah}</div>
+                        ${m.npsn ? `<div class="text-[10px] font-mono text-slate-400">NPSN: ${m.npsn}</div>` : ''}
+                    </td>
                     <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full ${m.status === 'Nonaktif' ? 'bg-rose-100 text-rose-700' : (m.status === 'Menunggu Persetujuan' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')} text-[10px] font-bold">${m.status || 'Aktif'}</span></td>
                     <td class="px-3 py-3 text-center whitespace-nowrap">
                         ${m.status === 'Menunggu Persetujuan' ? `<button onclick="approveAnggota(${m.origIdx})" title="Setujui / Aktifkan Anggota" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 inline-flex items-center justify-center mr-1"><i class="fa-solid fa-check"></i></button>` : ''}
@@ -855,9 +866,57 @@
         window.importExcelMembers = function(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(evt) { const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' }); const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]); if (!rows.length) return showToast('File kosong!', true); const members = getMembers(); rows.forEach(r => members.push({ npa: String(r.npa || r.NPA || ('18.71.' + Math.floor(10000 + Math.random() * 89999))), nama: String(r.nama || r.Nama || 'Anggota Baru'), username: String(r.username || r.Username || ('user' + Math.floor(1000 + Math.random() * 8999))).toLowerCase(), pass: String(r.pass || r.Password || '123456'), role: String(r.role || r.Peran || 'Guru / Anggota'), sekolah: String(r.sekolah || '-'), dpd: String(r.dpd || 'DPD Kota Bandar Lampung'), email: String(r.email || ''), wa: String(r.wa || ''), status: 'Aktif' })); localStorage.setItem('jsit_members_db', JSON.stringify(members)); e.target.value = ''; renderAll(); showToast(`${rows.length} anggota diimpor!`); }; reader.readAsArrayBuffer(file); };
         window.openGsheetModal = function() { document.getElementById('gsheet-url-input').value = localStorage.getItem('jsit_gsheet_url') || ''; document.getElementById('modal-gsheet').classList.remove('hidden'); };
         window.syncFromGoogleSheet = async function() { const url = document.getElementById('gsheet-url-input').value.trim(); if (!url) return showToast('Masukkan URL CSV!', true); try { const res = await fetch(url); const wb = XLSX.read(await res.text(), { type: 'string' }); const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]); if (!rows.length) return showToast('Data kosong.', true); localStorage.setItem('jsit_gsheet_url', url); localStorage.setItem('jsit_members_db', JSON.stringify(rows.map(r => ({ npa: String(r.npa || r.NPA || '-'), nama: String(r.nama || r.Nama || '-'), username: String(r.username || '').toLowerCase(), pass: String(r.pass || '123456'), role: String(r.role || 'Guru / Anggota'), sekolah: String(r.sekolah || '-'), dpd: String(r.dpd || '-'), email: String(r.email || ''), wa: String(r.wa || ''), status: 'Aktif' })))); document.getElementById('modal-gsheet').classList.add('hidden'); renderAll(); showToast('Sinkronisasi berhasil!'); } catch (err) { showToast('Gagal mengambil data CSV.', true); } };
-        window.openMemberModal = function(idx) { const members = getMembers(); document.getElementById('m-idx').value = idx; if (idx >= 0 && members[idx]) { const m = members[idx]; document.getElementById('modal-member-title').textContent = 'Edit Data Anggota'; ['npa','nama','username','pass','role','status','sekolah','dpd','email','wa'].forEach(k => document.getElementById('m-'+k).value = m[k] || (k==='status'?'Aktif':'')); } else { document.getElementById('modal-member-title').textContent = 'Tambah Anggota Baru'; document.getElementById('m-npa').value = '18.71.' + Math.floor(10000 + Math.random() * 89999); ['nama','username','sekolah','email','wa'].forEach(k => document.getElementById('m-'+k).value = ''); document.getElementById('m-pass').value = '123456'; document.getElementById('m-dpd').value = 'DPD Kota Bandar Lampung'; } document.getElementById('modal-member').classList.remove('hidden'); };
+
+        window.openMemberModal = function(idx) {
+            const members = getMembers();
+            document.getElementById('m-idx').value = idx;
+            if (idx >= 0 && members[idx]) {
+                const m = members[idx];
+                document.getElementById('modal-member-title').textContent = 'Edit Data Anggota';
+                ['npa','nama','username','pass','role','status','sekolah','dpd','email','wa'].forEach(k => {
+                    document.getElementById('m-'+k).value = m[k] || (k === 'status' ? 'Aktif' : '');
+                });
+            } else {
+                document.getElementById('modal-member-title').textContent = 'Tambah Anggota Baru';
+                document.getElementById('m-npa').value = '18.71.' + Math.floor(10000 + Math.random() * 89999);
+                ['nama','username','sekolah','email','wa'].forEach(k => document.getElementById('m-'+k).value = '');
+                document.getElementById('m-pass').value = '123456';
+                document.getElementById('m-dpd').value = 'DPD Kota Bandar Lampung';
+                document.getElementById('m-status').value = 'Aktif';
+            }
+            document.getElementById('modal-member').classList.remove('hidden');
+        };
         window.closeMemberModal = function() { document.getElementById('modal-member').classList.add('hidden'); };
-        window.saveMember = function(e) { e.preventDefault(); const idx = parseInt(document.getElementById('m-idx').value, 10); const data = {}; ['npa','nama','username','pass','role','status','sekolah','dpd','email','wa'].forEach(k => data[k] = document.getElementById('m-'+k).value.trim()); const members = getMembers(); if (idx >= 0) members[idx] = data; else members.push(data); localStorage.setItem('jsit_members_db', JSON.stringify(members)); closeMemberModal(); renderAll(); showToast('Data anggota disimpan!'); };
+        window.saveMember = function(e) {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('m-idx').value, 10);
+            const members = getMembers();
+            const existing = (idx >= 0 && members[idx]) ? members[idx] : {};
+
+            // Pertahankan seluruh field biodata tambahan & foto dari edit-data.html
+            const data = { ...existing };
+            ['npa','nama','username','pass','role','status','sekolah','dpd','email','wa'].forEach(k => {
+                data[k] = document.getElementById('m-'+k).value.trim();
+            });
+
+            if (idx >= 0) members[idx] = data;
+            else members.push(data);
+
+            localStorage.setItem('jsit_members_db', JSON.stringify(members));
+
+            // Jika anggota yang diedit adalah user yang sedang login, perbarui juga sesinya
+            try {
+                const cur = JSON.parse(localStorage.getItem('jsit_current_user'));
+                if (cur && (cur.npa === data.npa || (cur.username && cur.username === data.username))) {
+                    localStorage.setItem('jsit_current_user', JSON.stringify(data));
+                }
+            } catch (err) {}
+
+            closeMemberModal();
+            renderAll();
+            showToast('Data anggota disimpan & tersinkronisasi!');
+        };
+
         window.deleteAnggota = function(idx) { const members = getMembers(); if (members.length <= 1) return showToast('Minimal 1 anggota.', true); if (!confirm(`Hapus "${members[idx].nama}"?`)) return; members.splice(idx, 1); localStorage.setItem('jsit_members_db', JSON.stringify(members)); renderAll(); showToast('Anggota dihapus.'); };
         window.approveAnggota = function(idx) {
             const members = getMembers();
