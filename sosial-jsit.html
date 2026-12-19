@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Kabar Guru IGI</title>
+    <title>Kabar Guru JSIT</title>
     <link rel="icon" type="image/png" href="Logo JSIT Lampung.png">
     <link rel="apple-touch-icon" href="Logo JSIT Lampung.png">
 
@@ -113,7 +113,7 @@
             </a>
             <div class="flex flex-col">
                 <h1 class="font-extrabold uppercase text-[11px] md:text-sm tracking-wide">Kabar Guru</h1>
-                <span class="text-[9px] text-blue-200 font-medium">Sistem Informasi Manajemen IGI</span>
+                <span class="text-[9px] text-blue-200 font-medium">Sistem Informasi Manajemen JSIT</span>
             </div>
         </div>
 
@@ -135,7 +135,7 @@
 
                 <div id="dropdownFasilitas" class="hidden absolute right-0 mt-3 w-[420px] bg-white rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.3)] z-[150] border border-slate-100 overflow-hidden">
                     <div class="bg-slate-50 border-b border-slate-100 p-4 flex justify-between items-center">
-                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Fasilitas Anggota IGI</h3>
+                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Fasilitas Anggota JSIT</h3>
                         <span class="bg-blue-100 text-blue-700 text-[9px] font-black px-2 py-0.5 rounded-full">20 Modul</span>
                     </div>
 
@@ -178,11 +178,11 @@
                         </a>
                         <a href="https://s.igi.or.id/twibbon.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
                             <div class="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 mb-2 group-hover:bg-teal-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-images text-xl"></i></div>
-                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Twibbon IGI</span>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Twibbon JSIT</span>
                         </a>
                         <a href="https://s.igi.or.id/grup_igi.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
                             <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500 mb-2 group-hover:bg-blue-500 group-hover:text-white shadow-sm transition-all"><i class="fas fa-share-alt text-xl"></i></div>
-                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Grup IGI</span>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Grup JSIT</span>
                         </a>
                         <a href="https://s.igi.or.id/anggota_sedaerah.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
                             <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 mb-2 group-hover:bg-violet-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-user-friends text-xl"></i></div>
@@ -237,7 +237,7 @@
                 </button>
                 <div id="dropdownProfile" class="hidden absolute right-0 mt-4 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-[150] animate-fade-in">
                     <div class="px-4 py-2 border-b border-slate-100 mb-1">
-                        <p class="text-xs font-bold text-slate-800 truncate" id="header-user-name">ANGGOTA IGI</p>
+                        <p class="text-xs font-bold text-slate-800 truncate" id="header-user-name">ANGGOTA JSIT</p>
                         <p class="text-[10px] text-slate-500 uppercase tracking-widest">Anggota Aktif</p>
                     </div>
                     <a href="dashboard.html" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium transition-colors"><i class="fas fa-user-circle w-5 text-center text-slate-400"></i> Dashboard Profil</a>
@@ -278,7 +278,7 @@
         <div class="bg-slate-50 p-4 border-b border-slate-100 flex items-center gap-3">
             <img src="Logo JSIT Lampung.png" class="w-10 h-10 rounded-full border border-slate-300 object-cover bg-white">
             <div>
-                <div class="font-bold text-slate-800 text-sm" id="mobile-user-name">ANGGOTA IGI</div>
+                <div class="font-bold text-slate-800 text-sm" id="mobile-user-name">ANGGOTA JSIT</div>
                 <div class="text-[10px] font-bold text-blue-600 uppercase tracking-widest mt-0.5">Fasilitas Anggota (20 Modul)</div>
             </div>
         </div>
@@ -443,7 +443,7 @@
     // DATA POSTINGAN, SUKA & KOMENTAR (localStorage)
     // ==========================================
     const STORAGE_KEY = 'igi_kabar_posts_v1';
-    const CURRENT_USER = localStorage.getItem('igi_user_nama') || 'ANGGOTA IGI';
+    const CURRENT_USER = localStorage.getItem('igi_user_nama') || 'ANGGOTA JSIT';
     const CURRENT_WILAYAH = localStorage.getItem('igi_user_wilayah') || 'PROV. LAMPUNG';
 
     const initialPosts = [
@@ -453,7 +453,7 @@
             authorId: 'u_ridwan',
             wilayah: 'KAB. BOGOR, PROV. JAWA BARAT',
             time: '18 Des · 20:24',
-            content: 'Apa sih kriteria Penerima Anugerah Guru Indonesia, tidak jelas banget tidak ada informasi awal via email atau wa, yang berkarya jelas hanya beberapa orang yang dipanggil, ada apa dengan IGI?',
+            content: 'Apa sih kriteria Penerima Anugerah Guru Indonesia, tidak jelas banget tidak ada informasi awal via email atau wa, yang berkarya jelas hanya beberapa orang yang dipanggil, ada apa dengan JSIT?',
             images: [],
             likes: 1,
             likedByMe: false,
@@ -463,7 +463,7 @@
                     id: 'c1',
                     author: 'AMIN MUNGAMAR',
                     verified: true,
-                    content: 'Pengumuman AGI 2026 telah disampaikan secara terbuka untuk seluruh anggota melalui website dan media sosial resmi JSIT Pusat sebelum batas akhir 4 November 2026. Adapun kriteria penerimanya adalah anggota yang mendaftar resmi, memenuhi 2 syarat wajib (mengunggah Produk Inovasi Pembelajaran dan Video Praktik Baik di portal SIM IGI s.igi.or.id/karya), serta lolos proses kurasi tim. Setelah mengisi formulir pendaftaran dengan melampirkan karya dari SIM IGI, masing-masing peserta juga memaparkan karyanya dalam rangkaian webinar selama 17 hari yang ditayangkan secara langsung (live) setiap malam di YouTube resmi IGI.',
+                    content: 'Pengumuman AGI 2026 telah disampaikan secara terbuka untuk seluruh anggota melalui website dan media sosial resmi JSIT Pusat sebelum batas akhir 4 November 2026. Adapun kriteria penerimanya adalah anggota yang mendaftar resmi, memenuhi 2 syarat wajib (mengunggah Produk Inovasi Pembelajaran dan Video Praktik Baik di portal SIM JSIT s.igi.or.id/karya), serta lolos proses kurasi tim. Setelah mengisi formulir pendaftaran dengan melampirkan karya dari SIM JSIT, masing-masing peserta juga memaparkan karyanya dalam rangkaian webinar selama 17 hari yang ditayangkan secara langsung (live) setiap malam di YouTube resmi JSIT.',
                     time: '19 dec, 02:43',
                     isMine: false
                 }
@@ -475,7 +475,7 @@
             authorId: 'u_ega',
             wilayah: 'KAB. BANDUNG BARAT, PROV. JAWA BARAT',
             time: '17 Des · 22:33',
-            content: 'Selamat malam. Perkenalkan, saya Ega dari Kabupaten Bandung Barat. Terima kasih sebesar-besarnya kepada IGI atas fasilitas subdomain gratis eqa.igi.my.id. Ruang baru ini saya niatkan untuk berbagi media ajar dan praktik baik bersama rekan guru se-Indonesia.',
+            content: 'Selamat malam. Perkenalkan, saya Ega dari Kabupaten Bandung Barat. Terima kasih sebesar-besarnya kepada JSIT atas fasilitas subdomain gratis eqa.igi.my.id. Ruang baru ini saya niatkan untuk berbagi media ajar dan praktik baik bersama rekan guru se-Indonesia.',
             images: [],
             likes: 3,
             likedByMe: false,
