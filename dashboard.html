@@ -535,9 +535,10 @@
                 <button type="button"
                         onclick="openService('${(s.name || '').replace(/'/g, "\\'")}', '${s.action || ''}', '${(s.desc || '').replace(/'/g, "\\'")}', '${s.link || ''}')"
                         class="flex flex-col items-center gap-1.5 p-1.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all group">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-lg shadow-sm overflow-hidden group-hover:scale-105 transition-transform"
+                    <div class="relative w-12 h-12 rounded-2xl flex items-center justify-center text-lg shadow-sm overflow-visible group-hover:scale-105 transition-transform"
                          style="background-color:${s.boxColor || '#eff6ff'}; color:${s.iconColor || '#2563eb'};">
-                        ${s.img ? `<img src="${s.img}" class="w-full h-full object-contain p-1.5">` : `<i class="fa-solid ${s.icon || 'fa-link'}"></i>`}
+                        ${s.img ? `<img src="${s.img}" class="w-full h-full object-contain p-1.5 rounded-2xl">` : `<i class="fa-solid ${s.icon || 'fa-link'}"></i>`}
+                        ${s.dot ? `<span class="w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-slate-900 absolute -top-0.5 -right-0.5" style="background-color:${s.dot};"></span>` : ''}
                     </div>
                     <span class="text-[10px] sm:text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center leading-tight line-clamp-2">${s.name}</span>
                 </button>`).join('');
