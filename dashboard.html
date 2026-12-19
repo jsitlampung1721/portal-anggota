@@ -408,14 +408,43 @@
 
     <script>
         const DEFAULT_SERVICES_SEED = [
-            { name: 'Kartu Anggota', icon: 'fa-id-card', iconColor: '#2563eb', boxColor: '#eff6ff', action: 'kta', desc: 'Lihat, cetak, atau unduh KTA digital Anda.', link: '' },
-            { name: 'Email JSIT & Canva', icon: 'fa-envelope', iconColor: '#0284c7', boxColor: '#e0f2fe', desc: 'Email resmi dan integrasi Canva for Education.', link: '' },
+            // Baris 1 (8 menu)
+            { name: 'Kartu Anggota', icon: 'fa-id-card', iconColor: '#2563eb', boxColor: '#eff6ff', action: 'kta', desc: 'Lihat, cetak, atau unduh KTA digital resmi JSIT.', link: '' },
+            { name: 'Email JSIT & Canva', icon: 'fa-envelope', iconColor: '#0284c7', boxColor: '#e0f2fe', desc: 'Email resmi @jsitlampung.or.id dan Canva for Education.', link: '' },
+            { name: 'Arena Catur', icon: 'fa-chess-knight', iconColor: '#d97706', boxColor: '#fef3c7', dot: '#3b82f6', desc: 'Kanal refreshing, asah strategi, dan turnamen catur guru.', link: '' },
+            { name: 'AI Soal Generator', icon: 'fa-robot', iconColor: '#7c3aed', boxColor: '#ede9fe', dot: '#3b82f6', desc: 'Buat soal ujian dan latihan otomatis berbasis AI.', link: '' },
+            { name: 'AI Perangkat KBM', icon: 'fa-chalkboard-user', iconColor: '#059669', boxColor: '#d1fae5', dot: '#10b981', desc: 'Asisten penyusunan RPP, modul ajar, dan perangkat KBM.', link: '' },
+            { name: 'CBT Private', icon: 'fa-laptop-code', iconColor: '#16a34a', boxColor: '#dcfce7', dot: '#10b981', desc: 'Sistem ujian berbasis komputer (CBT) ringan dan aman.', link: '' },
+            { name: 'Kelola Bank Soal', icon: 'fa-list-check', iconColor: '#ca8a04', boxColor: '#fef9c3', desc: 'Simpan, atur, dan bagikan koleksi bank soal Anda.', link: '' },
+            { name: 'Kelola Perangkat KBM', icon: 'fa-clipboard-list', iconColor: '#d97706', boxColor: '#fef3c7', desc: 'Arsip dan manajemen perangkat pembelajaran guru.', link: '' },
+
+            // Baris 2 (8 menu)
             { name: 'Advokasi Guru', icon: 'fa-shield-halved', iconColor: '#e11d48', boxColor: '#ffe4e6', desc: 'Pusat bantuan hukum & perlindungan profesi guru.', link: '' },
-            { name: 'Twibbon JSIT', icon: 'fa-image', iconColor: '#0d9488', boxColor: '#ccfbf1', desc: 'Buat template bingkai foto kegiatan resmi.', link: '' },
-            { name: 'Guru Pembelajar', icon: 'fa-graduation-cap', iconColor: '#7c3aed', boxColor: '#ede9fe', desc: 'Akses portal LMS & pelatihan kompetensi.', link: '' },
-            { name: 'Donasi / KitaBantu', icon: 'fa-hand-holding-heart', iconColor: '#dc2626', boxColor: '#fee2e2', action: 'donasi', desc: 'Salurkan Dana Abadi JSIT Wilayah Lampung.', link: '' },
-            { name: 'Short URL', icon: 'fa-link', iconColor: '#334155', boxColor: '#f1f5f9', desc: 'Pemendek tautan resmi organisasi.', link: '' },
-            { name: 'Agenda / Kalender', icon: 'fa-calendar-days', iconColor: '#d97706', boxColor: '#fef3c7', desc: 'Lihat jadwal kegiatan JSIT Lampung.', link: 'portal-agenda.html' }
+            { name: 'Teacher Wellness', icon: 'fa-heart-pulse', iconColor: '#dc2626', boxColor: '#fee2e2', dot: '#ef4444', desc: 'Layanan kesehatan mental dan kesejahteraan pendidik.', link: '' },
+            { name: 'Halaman MGMP', icon: 'fa-landmark', iconColor: '#1d4ed8', boxColor: '#dbeafe', desc: 'Forum dan komunitas Musyawarah Guru Mata Pelajaran.', link: '' },
+            { name: 'Toko JSIT', icon: 'fa-store', iconColor: '#059669', boxColor: '#d1fae5', desc: 'Etalase resmi seragam, buku, dan atribut organisasi.', link: '' },
+            { name: 'Guru Pembelajar', icon: 'fa-user-graduate', iconColor: '#6d28d9', boxColor: '#ede9fe', desc: 'Akses portal LMS, kelas diklat, dan pelatihan kompetensi.', link: '' },
+            { name: 'Sub Domain jsit.my.id', icon: 'fa-globe', iconColor: '#0284c7', boxColor: '#e0f2fe', dot: '#3b82f6', desc: 'Layanan pembuatan sub-domain pribadi atau sekolah.', link: '' },
+            { name: 'Short URL', icon: 'fa-link', iconColor: '#db2777', boxColor: '#fce7f3', desc: 'Pemendek tautan resmi organisasi JSIT Lampung.', link: '' },
+            { name: 'JSIT Peduli', icon: 'fa-hand-holding-heart', iconColor: '#334155', boxColor: '#f1f5f9', action: 'donasi', desc: 'Salurkan Dana Abadi & bantuan sosial KitaBantu-Soskem.', link: '' },
+
+            // Baris 3 (8 menu)
+            { name: 'Twibbon JSIT', icon: 'fa-image', iconColor: '#0d9488', boxColor: '#ccfbf1', desc: 'Buat bingkai foto kampanye & kegiatan resmi.', link: '' },
+            { name: 'Grup JSIT', icon: 'fa-share-nodes', iconColor: '#2563eb', boxColor: '#eff6ff', desc: 'Kumpulan tautan grup komunikasi WhatsApp & Telegram.', link: '' },
+            { name: 'Sedaerah', icon: 'fa-user-group', iconColor: '#7c3aed', boxColor: '#ede9fe', desc: 'Direktori rekan anggota dalam satu DPD kabupaten/kota.', link: '' },
+            { name: 'Se-Provinsi', icon: 'fa-users', iconColor: '#6d28d9', boxColor: '#f3e8ff', desc: 'Direktori jejaring anggota se-Provinsi Lampung.', link: '' },
+            { name: 'Pengurus Wilayah', icon: 'fa-map-location-dot', iconColor: '#0369a1', boxColor: '#e0f2fe', desc: 'Struktur & kontak Pengurus Wilayah JSIT Lampung.', link: '' },
+            { name: 'Pengurus Daerah', icon: 'fa-building', iconColor: '#d97706', boxColor: '#fef3c7', desc: 'Struktur & kontak Pengurus Daerah (DPD) kab/kota.', link: '' },
+            { name: 'Word Cloud', icon: 'fa-cloud', iconColor: '#4f46e5', boxColor: '#e0e7ff', desc: 'Alat bantu visualisasi kata interaktif untuk kelas.', link: '' },
+            { name: 'Portfolio Digital', icon: 'fa-briefcase', iconColor: '#e11d48', boxColor: '#ffe4e6', desc: 'Tampilkan rekam jejak, sertifikat, dan karya profesional.', link: '' },
+
+            // Baris 4 (6 menu)
+            { name: 'JSIT PDF Tools', icon: 'fa-file-pdf', iconColor: '#dc2626', boxColor: '#fee2e2', desc: 'Kompres, gabung, pecah berkas PDF secara instan.', link: '' },
+            { name: 'Gallery Prompt', icon: 'fa-wand-magic-sparkles', iconColor: '#4f46e5', boxColor: '#e0e7ff', desc: 'Kumpulan prompt AI siap pakai untuk pendidik.', link: '' },
+            { name: 'QR Code Generator', icon: 'fa-qrcode', iconColor: '#4338ca', boxColor: '#e0e7ff', desc: 'Buat QR Code kustom untuk tautan materi atau ujian.', link: '' },
+            { name: 'Tambah Karya Guru', icon: 'fa-circle-plus', iconColor: '#16a34a', boxColor: '#dcfce7', desc: 'Unggah artikel, buku, atau media ajar karya Anda.', link: '' },
+            { name: 'Lihat Karya Guru', icon: 'fa-book-open', iconColor: '#2563eb', boxColor: '#dbeafe', desc: 'Jelajahi publikasi dan inspirasi karya sesama guru.', link: '' },
+            { name: 'Agenda / Kalender', icon: 'fa-calendar-days', iconColor: '#d97706', boxColor: '#fef3c7', desc: 'Jadwal kegiatan resmi PW & DPD JSIT Lampung.', link: 'portal-agenda.html' }
         ];
 
         const DONATION_TIERS = [
