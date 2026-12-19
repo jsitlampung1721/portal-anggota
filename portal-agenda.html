@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agenda IGI</title>
+    <!-- Favicon & Logo terhubung ke repositori -->
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+
+    <!-- Tailwind CSS CDN agar tampilan identik tanpa file eksternal -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            padding-bottom: 5rem !important;
+        }
+        /* Dukungan Mode Gelap */
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .bg-slate-50 {
+            background-color: #0f172a !important;
+        }
+        body.dark-mode .border-slate-100,
+        body.dark-mode .border-slate-200 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .text-slate-800,
+        body.dark-mode .text-slate-700 {
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .calendar-container {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        body.dark-mode .day-cell {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        body.dark-mode .day-date-nasional {
+            color: #f1f5f9;
+        }
+        body.dark-mode .day-cell.today {
+            background: #1e3a8a;
+            border-color: #3b82f6;
+        }
+
+        .hero-pattern {
+            background-color: #1e3a8a;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233b82f6' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .agenda-card:hover {
+            transform: translateY(-2px);
+            transition: all .2s ease;
+        }
+        .calendar-container {
+            width: 100%;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,.1);
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+        .calendar-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 15px;
+            background: linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);
+            color: #fff;
+            position: relative;
+            text-align: center;
+            overflow: hidden;
+        }
+        .calendar-header::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('logo.png');
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: contain;
+            opacity: .08;
+            z-index: 0;
+        }
+        .calendar-header .nav-button,
+        .calendar-header .month-year-display,
+        .calendar-header #hijriMonthDisplay {
+            position: relative;
+            z-index: 10;
+        }
+        .calendar-header .nav-button {
+            background: rgba(255,255,255,.2);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: .2s;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px; height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .calendar-header .nav-button:hover { background: rgba(255,255,255,.4); }
+        #prevBtn { left: 15px; }
+        #nextBtn { right: 15px; }
+        .calendar-header .month-year-display { margin: 0; font-size: 1.3em; font-weight: bold; }
+        .calendar-body { padding: 15px; touch-action: pan-y; }
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7,1fr);
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: #64748b;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+        .calendar-weekdays > div:first-child { color: #ef4444; }
+        .calendar-weekdays > div:nth-child(6) { color: #10b981; }
+        .calendar-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; }
+        .day-cell {
+            position: relative;
+            height: 50px;
+            padding: 5px;
+            border: 1px solid #f1f5f9;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #fff;
+            transition: .2s;
+            cursor: pointer;
+        }
+        .day-cell:hover:not(.empty) {
+            transform: scale(1.05);
+            border-color: #bfdbfe;
+            box-shadow: 0 4px 6px rgba(59,130,246,.1);
+            z-index: 10;
+        }
+        .day-cell.today { border: 2px solid #3b82f6; background: #eff6ff; }
+        .day-cell.empty { border: none; background: transparent; cursor: default; }
+        .day-date-nasional {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #1e293b;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            z-index: 2;
+        }
+        .day-hijriyah { position: absolute; top: 2px; right: 4px; font-size: 9px; color: #94a3b8; font-weight: 600; }
+        .day-jawa { position: absolute; bottom: 2px; left: 4px; font-size: 8px; font-weight: bold; color: #64748b; }
+        .day-cell.sunday .day-date-nasional { color: #ef4444 !important; }
+        .day-cell.friday .day-date-nasional { color: #10b981; }
+        .day-cell.holiday-masehi { background-color: #fef2f2 !important; border-color: #fca5a5 !important; }
+        .day-cell.holiday-masehi .day-date-nasional { color: #dc2626 !important; }
+        .day-cell.academic-event { background-color: #f0fdf4 !important; border-color: #86efac !important; }
+        .day-cell.academic-event .day-date-nasional { color: #166534 !important; }
+        .day-cell.has-agenda { background-color: #f0f9ff; border-color: #bae6fd; }
+        .day-cell.has-agenda .day-date-nasional { color: #1e40af !important; }
+        .day-cell.has-agenda::after {
+            content: '\f08d';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: #f59e0b;
+            font-size: 10px;
+            position: absolute;
+            bottom: 4px; right: 4px;
+            background: #fff;
+            border-radius: 50%;
+            width: 18px; height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            transform: rotate(15deg);
+            z-index: 5;
+        }
+        .day-cell.has-personal-agenda::before {
+            content: '\f02e';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: #10b981;
+            font-size: 10px;
+            position: absolute;
+            bottom: 4px; left: 4px;
+            background: #fff;
+            border-radius: 50%;
+            width: 18px; height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            z-index: 5;
+        }
+        .modal-enter { opacity: 0; transform: scale(.9); }
+        .modal-enter-active { opacity: 1; transform: scale(1); transition: opacity 300ms, transform 300ms; }
+        .modal-leave { opacity: 1; transform: scale(1); }
+        .modal-leave-active { opacity: 0; transform: scale(.9); transition: opacity 300ms, transform 300ms; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .menu-enter { animation: menuFade .2s ease-out forwards; transform-origin: top right; }
+        @keyframes menuFade {
+            from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .animate-fade-in { animation: fadeInSlide .2s ease-out forwards; }
+        .calendar-slide-left { animation: slideLeft .3s ease-out; }
+        .calendar-slide-right { animation: slideRight .3s ease-out; }
+        @keyframes slideLeft { from { opacity: 0.3; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideRight { from { opacity: 0.3; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body class="text-slate-800 bg-slate-50">
+
+<!-- Inisialisasi Instan Mode Gelap -->
+<script>
+    (function(){
+        const currentTheme = localStorage.getItem('theme_mode') || 'light';
+        if (currentTheme === 'dark') document.body.classList.add('dark-mode');
+    })();
+</script>
+
+<!-- HEADER -->
+<header class="fixed top-0 w-full z-[100] bg-blue-800 text-white shadow-lg py-2 px-4 border-b border-blue-700">
+    <div class="container mx-auto flex justify-between items-center max-w-7xl relative">
+
+        <div class="flex items-center gap-3">
+            <a href="dashboard.html" class="transition transform hover:scale-105">
+                <img src="logo.png" alt="Logo IGI" class="h-8 md:h-10 w-auto drop-shadow-md rounded-full">
+            </a>
+            <div class="flex flex-col">
+                <h1 class="font-extrabold uppercase text-[11px] md:text-sm tracking-wide">INFORMASI &amp; AGENDA</h1>
+                <span class="text-[9px] text-blue-200 font-medium">Sistem Informasi Manajemen IGI</span>
+            </div>
+        </div>
+
+        <!-- Menu Desktop -->
+        <div class="hidden lg:flex items-center gap-4">
+            <div class="relative inline-block border-r border-blue-700 pr-4">
+                <button id="btn-notif-bell" class="relative focus:outline-none hover:text-blue-200 transition-colors mt-1" title="Notifikasi">
+                    <i class="fas fa-bell text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Dropdown Menu Fasilitas (Gambar 1 & 2) -->
+            <div class="relative" id="desktopMenuContainer">
+                <button onclick="toggleFasilitasDropdown()" id="btnFasilitas" class="bg-blue-700 hover:bg-blue-600 py-2 px-4 rounded-xl flex items-center space-x-2 font-bold transition-all shadow-inner border border-blue-600 hover:border-blue-500 text-sm">
+                    <i class="fas fa-th-large text-blue-300"></i>
+                    <span>Menu Fasilitas</span>
+                    <i id="iconFasilitas" class="fas fa-chevron-down text-xs transition-transform duration-300 ml-1"></i>
+                </button>
+
+                <div id="dropdownFasilitas" class="hidden absolute right-0 mt-3 w-[420px] bg-white rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.3)] z-[150] border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-100 p-4 flex justify-between items-center">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Fasilitas Anggota IGI</h3>
+                        <span class="bg-blue-100 text-blue-700 text-[9px] font-black px-2 py-0.5 rounded-full">20 Modul</span>
+                    </div>
+
+                    <div class="p-5 grid grid-cols-4 gap-y-5 gap-x-2 max-h-[60vh] overflow-y-auto custom-scrollbar bg-white">
+                        <a href="https://gurupembelajar.igi.or.id" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 mb-2 group-hover:bg-indigo-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-chalkboard-teacher text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Guru Pembelajar</span>
+                        </a>
+                        <a href="kta.html" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 mb-2 group-hover:bg-blue-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-id-card text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Kartu Anggota</span>
+                        </a>
+                        <a href="https://s.igi.or.id/klaim.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-2 group-hover:bg-cyan-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-envelope-open-text text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Email &amp; Canva</span>
+                        </a>
+                        <a href="https://s.igi.or.id/catur/index.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-yellow-50 flex items-center justify-center text-yellow-600 mb-2 group-hover:bg-yellow-500 group-hover:text-white shadow-sm transition-all"><i class="fas fa-chess-knight text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Arena Catur</span>
+                        </a>
+                        <a href="https://share.gemini.google/9Z2nW17FZD9J" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 mb-2 group-hover:bg-purple-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-robot text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">AI Soal Gen</span>
+                        </a>
+                        <a href="https://s.igi.or.id/kelola_soal.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 mb-2 group-hover:bg-amber-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-tasks text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Kelola Soal</span>
+                        </a>
+                        <a href="https://s.igi.or.id/adv/index.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600 mb-2 group-hover:bg-red-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-shield-alt text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Advokasi Guru</span>
+                        </a>
+                        <a href="https://toko.igi.or.id" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2 group-hover:bg-emerald-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-store text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Toko IGI</span>
+                        </a>
+                        <a href="https://s.igi.or.id/shorturl.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-pink-50 flex items-center justify-center text-pink-600 mb-2 group-hover:bg-pink-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-link text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Short URL</span>
+                        </a>
+                        <a href="https://s.igi.or.id/twibbon.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 mb-2 group-hover:bg-teal-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-images text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Twibbon IGI</span>
+                        </a>
+                        <a href="https://s.igi.or.id/grup_igi.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500 mb-2 group-hover:bg-blue-500 group-hover:text-white shadow-sm transition-all"><i class="fas fa-share-alt text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Grup IGI</span>
+                        </a>
+                        <a href="https://s.igi.or.id/anggota_sedaerah.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 mb-2 group-hover:bg-violet-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-user-friends text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Sedaerah</span>
+                        </a>
+                        <a href="https://s.igi.or.id/anggota_seprovinsi.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 mb-2 group-hover:bg-violet-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-users text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Se-Provinsi</span>
+                        </a>
+                        <a href="https://s.igi.or.id/cloud/index.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 mb-2 group-hover:bg-indigo-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-cloud text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Word Cloud</span>
+                        </a>
+                        <a href="https://s.igi.or.id/portfolio.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 mb-2 group-hover:bg-rose-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-briefcase text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Portfolio</span>
+                        </a>
+                        <a href="https://s.igi.or.id/tambah_karya.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2 group-hover:bg-emerald-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-plus-circle text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Tambah Karya</span>
+                        </a>
+                        <a href="https://s.igi.or.id/subdomain.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-2 group-hover:bg-cyan-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-globe text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Sub Domain igi.my.id</span>
+                        </a>
+                        <a href="https://s.igi.or.id/alat/pdf.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600 mb-2 group-hover:bg-red-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-file-pdf text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">PDF Tools</span>
+                        </a>
+                        <a href="https://s.igi.or.id/prompt/" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 mb-2 group-hover:bg-indigo-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-robot text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Gallery Prompt</span>
+                        </a>
+                        <a href="https://s.igi.or.id/qrcode.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-fuchsia-50 flex items-center justify-center text-fuchsia-600 mb-2 group-hover:bg-fuchsia-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-qrcode text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">QR Generator</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toggle Dark Mode Desktop -->
+            <button id="dark-mode-toggle-header" onclick="toggleDarkModeHeader()" class="w-9 h-9 rounded-full bg-blue-900/30 hover:bg-blue-700/50 flex items-center justify-center text-white transition-all shadow border border-blue-700/30 focus:outline-none shrink-0" title="Ganti Mode Layar">
+                <i id="dark-mode-icon-header" class="fas fa-moon text-sm"></i>
+            </button>
+
+            <!-- Dropdown Profil Desktop -->
+            <div class="relative ml-1 pl-4 border-l border-blue-700" id="desktopProfileContainer">
+                <button onclick="toggleProfileDropdown()" class="flex items-center gap-2 hover:text-blue-200 transition-colors focus:outline-none">
+                    <img src="logo.png" alt="Profil" class="w-8 h-8 rounded-full border border-blue-400 object-cover bg-white">
+                    <i id="iconProfile" class="fas fa-chevron-down text-[10px] transition-transform duration-300"></i>
+                </button>
+                <div id="dropdownProfile" class="hidden absolute right-0 mt-4 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-[150] animate-fade-in">
+                    <div class="px-4 py-2 border-b border-slate-100 mb-1">
+                        <p class="text-xs font-bold text-slate-800 truncate">ANGGOTA IGI</p>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-widest">Anggota Aktif</p>
+                    </div>
+                    <a href="dashboard.html" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium transition-colors"><i class="fas fa-user-circle w-5 text-center text-slate-400"></i> Dashboard Profil</a>
+                    <div class="border-t border-slate-100 my-1"></div>
+                    <a href="index.html" class="block px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-bold transition-colors"><i class="fas fa-power-off w-5 text-center"></i> Keluar (Logout)</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div class="lg:hidden flex items-center gap-3">
+            <button id="dark-mode-toggle-mobile" onclick="toggleDarkModeHeader()" class="w-9 h-9 rounded-full bg-blue-900/30 hover:bg-blue-700/50 flex items-center justify-center text-white transition-all shadow border border-blue-700/30 focus:outline-none shrink-0" title="Ganti Mode Layar">
+                <i id="dark-mode-icon-mobile" class="fas fa-moon text-sm"></i>
+            </button>
+            <button id="btn-notif-bell-mobile" class="relative focus:outline-none hover:text-blue-200 transition-colors mt-1">
+                <i class="fas fa-bell text-xl"></i>
+            </button>
+            <button onclick="toggleMobileMenu()" class="bg-blue-700 hover:bg-blue-600 p-2 rounded-lg border border-blue-600 shadow-inner transition-colors focus:outline-none">
+                <i id="iconMobile" class="fas fa-bars text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Dropdown Notifikasi -->
+        <div id="dropdown-notif" class="hidden absolute top-full right-4 mt-2 w-80 max-w-[90vw] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-[200] animate-fade-in">
+            <div class="px-5 py-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                <span class="text-slate-800 font-extrabold text-xs uppercase tracking-wider">Notifikasi</span>
+                <span class="text-[10px] text-blue-600 font-bold bg-blue-50 px-2 py-1 rounded">Terbaru</span>
+            </div>
+            <div id="list-notif-content" class="max-h-[60vh] overflow-y-auto text-slate-800 custom-scrollbar p-6 text-center">
+                <i class="fas fa-bell-slash text-3xl text-slate-200 mb-2 block"></i>
+                <p class="text-xs text-slate-400 font-medium">Belum ada notifikasi baru.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drawer Mobile (Menu Fasilitas) -->
+    <div id="mobileMenu" class="hidden absolute top-full left-0 w-full bg-white border-b border-slate-200 shadow-2xl overflow-hidden z-[140]">
+        <div class="bg-slate-50 p-4 border-b border-slate-100 flex items-center gap-3">
+            <img src="logo.png" class="w-10 h-10 rounded-full border border-slate-300 object-cover bg-white">
+            <div>
+                <div class="font-bold text-slate-800 text-sm">ANGGOTA IGI</div>
+                <div class="text-[10px] font-bold text-blue-600 uppercase tracking-widest mt-0.5">Fasilitas Anggota (20 Modul)</div>
+            </div>
+        </div>
+        <div class="p-5 grid grid-cols-4 gap-y-6 gap-x-2 max-h-[55vh] overflow-y-auto custom-scrollbar" id="mobileFasilitasGrid"></div>
+        <div class="p-4 border-t border-slate-100 bg-white flex gap-3">
+            <a href="dashboard.html" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl flex items-center justify-center text-xs font-bold transition-colors shadow-sm">
+                <i class="fas fa-user-circle mr-2"></i> Profil
+            </a>
+            <a href="index.html" class="flex-1 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white py-3 rounded-xl flex items-center justify-center text-xs font-bold transition-colors shadow-sm">
+                <i class="fas fa-power-off mr-2"></i> Keluar
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- HERO SECTION -->
+<section class="hero-pattern text-white pt-24 md:pt-32 pb-16 px-4 text-center relative overflow-hidden">
+    <div class="max-w-4xl mx-auto">
+        <span class="inline-flex items-center gap-2 bg-blue-500/30 border border-blue-400/30 backdrop-blur-sm px-5 py-2 rounded-full text-sm font-bold mb-4 uppercase tracking-widest text-blue-100 shadow-sm">
+            INFORMASI &amp; AGENDA
+        </span>
+        <p class="text-blue-100 text-sm md:text-base max-w-2xl mx-auto leading-relaxed px-2 font-medium mt-1">
+            Pantau agenda IGI, libur nasional, hari pendidikan, dan simpan jadwal mengajar Anda di kalender digital ini.
+        </p>
+    </div>
+    <div class="absolute bottom-0 left-0 w-full h-8 bg-gradient-to-t from-slate-50 to-transparent"></div>
+</section>
+
+<!-- KONTEN UTAMA -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 -mt-8 pb-20 relative z-10 flex flex-col lg:flex-row gap-8">
+
+    <!-- KALENDER KIRI -->
+    <aside class="w-full lg:w-1/3 flex-shrink-0">
+        <div class="calendar-container sticky top-24">
+            <div class="calendar-header">
+                <span id="prevBtn" class="nav-button"><i class="fas fa-chevron-left"></i></span>
+                <div class="month-year-display" id="monthYearDisplay">
+                    <span id="monthDisplay"></span> <span id="yearDisplaySpan"></span>
+                </div>
+                <div style="font-size: 12px; color: #bfdbfe; margin-top:4px;" id="hijriMonthDisplay"></div>
+                <span id="nextBtn" class="nav-button"><i class="fas fa-chevron-right"></i></span>
+            </div>
+
+            <div class="calendar-body" id="swipeArea">
+                <div class="calendar-weekdays">
+                    <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                </div>
+                <div class="calendar-days" id="calendarDays"></div>
+            </div>
+
+            <div class="bg-blue-50 p-3 text-[10px] md:text-xs text-blue-800 text-center border-t border-blue-100 flex flex-wrap items-center justify-center gap-3 font-bold">
+                <span><i class="fas fa-circle text-red-500 mr-1"></i> Libur</span>
+                <span><i class="fas fa-circle text-emerald-500 mr-1"></i> Akademik</span>
+                <span><i class="fas fa-map-pin text-amber-500 mr-1"></i> IGI</span>
+                <span><i class="fas fa-bookmark text-emerald-500 mr-1"></i> Pribadi</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- DAFTAR AGENDA KANAN -->
+    <section class="w-full lg:w-2/3">
+        <!-- Tab Filter -->
+        <div class="bg-white p-2 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-wrap justify-center lg:justify-start gap-1 sm:gap-2">
+            <button onclick="filterAgenda('Semua')" data-target="Semua" class="filter-btn active px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-md">Semua Jadwal</button>
+            <button onclick="filterAgenda('Kalender Akademik')" data-target="Kalender Akademik" class="filter-btn px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-500 hover:bg-slate-100">Akademik</button>
+            <button onclick="filterAgenda('Libur Nasional')" data-target="Libur Nasional" class="filter-btn px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-500 hover:bg-slate-100">Libur</button>
+            <button onclick="filterAgenda('Ketua Umum')" data-target="Ketua Umum" class="filter-btn px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-500 hover:bg-slate-100">Ketum IGI</button>
+            <button onclick="filterAgenda('Pengurus Pusat')" data-target="Pengurus Pusat" class="filter-btn px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-500 hover:bg-slate-100">Pusat/Bidang</button>
+            <button onclick="filterAgenda('Agenda Pribadi')" data-target="Agenda Pribadi" class="filter-btn px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-500 hover:bg-slate-100 border border-slate-200"><i class="fas fa-bookmark text-emerald-500 mr-1"></i> Agenda Saya</button>
+        </div>
+
+        <!-- Hint khusus saat Tab Agenda Saya aktif -->
+        <div id="hint-agenda-saya" class="hidden mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-xs font-medium flex items-center gap-3">
+            <i class="fas fa-lightbulb text-emerald-500 text-base shrink-0"></i>
+            <span>Klik tanggal mana saja pada <strong>kalender di sebelah kiri</strong> untuk membuka pop-up dan menambahkan catatan <strong>Agenda Saya</strong>.</span>
+        </div>
+
+        <div class="space-y-3 sm:space-y-4" id="agenda-list-container">
+            <div id="empty-agenda-state" class="hidden text-center py-12 sm:py-16 bg-white rounded-2xl border border-dashed border-slate-300">
+                <i class="fas fa-calendar-times text-4xl sm:text-5xl text-slate-300 mb-3 sm:mb-4"></i>
+                <p class="text-sm sm:text-base text-slate-500 font-medium">Belum ada agenda di kategori ini.</p>
+            </div>
+            <!-- Kartu agenda akan dirender otomatis oleh JavaScript -->
+        </div>
+    </section>
+</main>
+
+<!-- POP-UP MODAL TANGGAL & CATATAN PRIBADI (GAMBAR 3) -->
+<div id="agendaModal" class="fixed inset-0 hidden items-center justify-center" style="z-index: 9999;">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal()"></div>
+    <div id="agendaModalContent" class="bg-white rounded-2xl shadow-2xl w-[90%] max-w-md relative z-10 overflow-hidden transform transition-all modal-enter flex flex-col max-h-[90vh] border border-slate-100">
+
+        <!-- Header Modal -->
+        <div class="bg-blue-700 p-4 sm:p-5 text-white flex justify-between items-start shrink-0">
+            <div>
+                <h3 class="font-extrabold text-base sm:text-lg leading-tight" id="modalTanggalMasehi">Tanggal</h3>
+                <p class="text-blue-200 text-[10px] sm:text-xs font-medium mt-0.5 sm:mt-1" id="modalTanggalHijri">Hijriah</p>
+            </div>
+            <button onclick="closeModal()" class="text-white hover:bg-white/20 rounded-full w-8 h-8 flex items-center justify-center transition focus:outline-none">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Isi Modal -->
+        <div class="p-4 sm:p-5 overflow-y-auto flex-1 bg-slate-50 custom-scrollbar">
+            <div id="modalBody"></div>
+
+            <div class="mt-5 border-t border-slate-200 pt-5">
+                <h4 class="font-extrabold text-xs sm:text-sm text-slate-700 mb-3 flex items-center uppercase tracking-widest">
+                    <i class="fas fa-bookmark text-emerald-500 mr-2 text-lg"></i> Catatan Pribadi
+                </h4>
+
+                <div id="personalAgendaList" class="space-y-2.5 mb-4"></div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[9px] font-black text-slate-400 uppercase tracking-wider mb-1">Mulai</label>
+                            <input type="date" id="personalDateMulai" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black text-slate-400 uppercase tracking-wider mb-1">Sampai (Opsional)</label>
+                            <input type="date" id="personalDateSelesai" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-400 uppercase tracking-wider mb-1">Keterangan / Agenda Kegiatan</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="personalAgendaInput" placeholder="PR, Ujian, Jadwal Piket + Jam..." class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-emerald-500 focus:bg-white transition font-medium" onkeypress="if(event.key === 'Enter') savePersonalAgenda()">
+                            <button onclick="savePersonalAgenda()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-md shadow-emerald-500/20 active:scale-95 shrink-0" id="btn-save-personal">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-[9px] text-slate-400 mt-2.5 font-medium leading-relaxed bg-white border border-slate-100 p-2 rounded-lg">
+                    <i class="fas fa-cloud-upload-alt text-blue-500 mr-1"></i> Data otomatis dibersihkan jika lewat dari 6 Bulan.
+                </p>
+            </div>
+        </div>
+
+        <div class="bg-white p-3 sm:p-4 border-t border-slate-200 text-center shrink-0" id="modalFooter"></div>
+    </div>
+</div>
+
+<!-- FOOTER NAVIGASI BAWAH -->
+<footer class="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 shadow-[0_-10px_20px_rgba(0,0,0,0.03)] z-[100] pb-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+        <a href="sosial-igi.html" class="flex flex-col items-center justify-center transition-colors relative text-slate-400 hover:text-blue-500">
+            <i class="fas fa-users text-lg mb-1"></i>
+            <span class="text-[9px] font-bold">Kabar</span>
+        </a>
+        <a href="inbox.html" class="flex flex-col items-center justify-center transition-colors relative text-slate-400 hover:text-blue-500">
+            <i class="fas fa-comment-dots text-lg mb-1"></i>
+            <span class="text-[9px] font-bold">Pesan</span>
+        </a>
+        <a href="kta.html" class="flex flex-col items-center justify-center transition-all relative group">
+            <div class="bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg shadow-blue-600/40 -mt-6 mb-1 group-hover:scale-110 transition-transform border-[3px] border-white">
+                <i class="fas fa-id-card text-xl"></i>
+            </div>
+            <span class="text-[9px] font-extrabold text-blue-600 leading-none">KTA</span>
+        </a>
+        <a href="portal-agenda.html" class="flex flex-col items-center justify-center transition-colors relative text-blue-600">
+            <div class="absolute -top-1 w-8 h-1 bg-blue-600 rounded-b-md"></div>
+            <i class="fas fa-calendar-alt text-xl mb-0.5"></i>
+            <span class="text-[9px] font-extrabold">Agenda</span>
+        </a>
+        <a href="dashboard.html" class="flex flex-col items-center justify-center transition-colors relative text-slate-400 hover:text-blue-500">
+            <i class="fas fa-user-circle text-lg mb-1"></i>
+            <span class="text-[9px] font-bold">Profil</span>
+        </a>
+    </div>
+</footer>
+
+<script>
+    // ==========================================
+    // TOGGLE DROPDOWN HEADER (FASILITAS, PROFIL, MOBILE, NOTIF, DARK MODE)
+    // ==========================================
+    function toggleFasilitasDropdown() {
+        const dropdown = document.getElementById("dropdownFasilitas");
+        const icon = document.getElementById("iconFasilitas");
+        const dpProfile = document.getElementById("dropdownProfile");
+        const icProfile = document.getElementById("iconProfile");
+        if (dpProfile) dpProfile.classList.add("hidden");
+        if (icProfile) icProfile.classList.remove("rotate-180");
+        $('#dropdown-notif').addClass('hidden');
+
+        if (dropdown) {
+            dropdown.classList.toggle("hidden");
+            if (!dropdown.classList.contains("hidden")) {
+                dropdown.classList.add("menu-enter");
+                if (icon) icon.classList.add("rotate-180");
+            } else {
+                dropdown.classList.remove("menu-enter");
+                if (icon) icon.classList.remove("rotate-180");
+            }
+        }
+    }
+
+    function toggleProfileDropdown() {
+        const dropdown = document.getElementById("dropdownProfile");
+        const icon = document.getElementById("iconProfile");
+        const dpFasilitas = document.getElementById("dropdownFasilitas");
+        const icFasilitas = document.getElementById("iconFasilitas");
+        if (dpFasilitas) dpFasilitas.classList.add("hidden");
+        if (icFasilitas) icFasilitas.classList.remove("rotate-180");
+        $('#dropdown-notif').addClass('hidden');
+
+        if (dropdown) {
+            dropdown.classList.toggle("hidden");
+            if (!dropdown.classList.contains("hidden")) {
+                dropdown.classList.add("menu-enter");
+                if (icon) icon.classList.add("rotate-180");
+            } else {
+                dropdown.classList.remove("menu-enter");
+                if (icon) icon.classList.remove("rotate-180");
+            }
+        }
+    }
+
+    function toggleMobileMenu() {
+        const mobileMenu = document.getElementById("mobileMenu");
+        const icon = document.getElementById("iconMobile");
+        $('#dropdown-notif').addClass('hidden');
+        if (mobileMenu) {
+            mobileMenu.classList.toggle("hidden");
+            if (!mobileMenu.classList.contains("hidden")) {
+                mobileMenu.classList.add("menu-enter");
+                if (icon) { icon.classList.remove("fa-bars"); icon.classList.add("fa-times"); }
+            } else {
+                mobileMenu.classList.remove("menu-enter");
+                if (icon) { icon.classList.remove("fa-times"); icon.classList.add("fa-bars"); }
+            }
+        }
+    }
+
+    function toggleDarkModeHeader() {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem('theme_mode', isDark ? 'dark' : 'light');
+        const iconHeader = document.getElementById('dark-mode-icon-header');
+        const iconMobile = document.getElementById('dark-mode-icon-mobile');
+        if (iconHeader) iconHeader.className = isDark ? 'fas fa-sun text-yellow-300 text-sm' : 'fas fa-moon text-sm';
+        if (iconMobile) iconMobile.className = isDark ? 'fas fa-sun text-yellow-300 text-sm' : 'fas fa-moon text-sm';
+    }
+
+    $(document).ready(function() {
+        // Sinkronisasi ikon mode gelap saat load
+        const isDark = document.body.classList.contains('dark-mode');
+        if (isDark) {
+            $('#dark-mode-icon-header').attr('class', 'fas fa-sun text-yellow-300 text-sm');
+            $('#dark-mode-icon-mobile').attr('class', 'fas fa-sun text-yellow-300 text-sm');
+        }
+
+        // Salin grid 20 modul dari dropdown desktop ke mobile menu
+        const desktopGrid = $('#dropdownFasilitas .grid').html();
+        if (desktopGrid) $('#mobileFasilitasGrid').html(desktopGrid);
+
+        $('#btn-notif-bell, #btn-notif-bell-mobile').on('click', function(e) {
+            e.stopPropagation();
+            $('#dropdown-notif').toggleClass('hidden');
+            $('#dropdownFasilitas, #dropdownProfile').addClass('hidden');
+            $('#iconFasilitas, #iconProfile').removeClass('rotate-180');
+        });
+
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#dropdown-notif, #btn-notif-bell, #btn-notif-bell-mobile').length) {
+                $('#dropdown-notif').addClass('hidden');
+            }
+            if (!$(e.target).closest('#desktopMenuContainer').length) {
+                $('#dropdownFasilitas').addClass('hidden');
+                $('#iconFasilitas').removeClass('rotate-180');
+            }
+            if (!$(e.target).closest('#desktopProfileContainer').length) {
+                $('#dropdownProfile').addClass('hidden');
+                $('#iconProfile').removeClass('rotate-180');
+            }
+        });
+    });
+
+    // ==========================================
+    // DATA AGENDA RESMI, LIBUR & AKADEMIK 2026
+    // ==========================================
+    const agendaIgi = {
+        "2026-12-18":[{"kategori":"Pengurus Pusat","kegiatan":"ANUGERAH GURU INDONESIA 2026","lokasi":"Daring (Zoom)"}],
+        "2026-12-16":[{"kategori":"Pengurus Pusat","kegiatan":"GLADI RESIK AGI 2026","lokasi":"Daring (Zoom)"}],
+        "2026-12-15":[{"kategori":"Pengurus Pusat","kegiatan":"Ngobrol Bareng AGI","lokasi":"Daring (Zoom)"}],
+        "2026-12-13":[{"kategori":"Pengurus Pusat","kegiatan":"Rapat Pemantapan Kegiatan AGI 2026 kedua","lokasi":"Daring (Zoom)"}],
+        "2026-12-11":[{"kategori":"Pengurus Pusat","kegiatan":"CAKRAWALA IGI NUSA TENGGARA BARAT","lokasi":"Daring (Zoom)"}],
+        "2026-12-10":[{"kategori":"Pengurus Pusat","kegiatan":"Rapat Pemantapan Kegiatan AGI 2026","lokasi":"Daring (Zoom)"}],
+        "2026-12-8":[{"kategori":"Pengurus Pusat","kegiatan":"Sosialisasi Program Umroh IGI","lokasi":"Daring (Zoom)"}],
+        "2026-12-6":[{"kategori":"Pengurus Pusat","kegiatan":"WORKSHOP SAGUSABLOG KELAS DASAR (102)","lokasi":"Daring (Zoom)"}],
+        "2026-12-5":[{"kategori":"Pengurus Pusat","kegiatan":"RAPAT PP IGI","lokasi":"Daring (Zoom)"}],
+        "2026-12-4":[{"kategori":"Pengurus Pusat","kegiatan":"Diskusi ke 2 Pesiapan AGI 2026","lokasi":"Daring (Zoom)"}],
+        "2026-12-3":[{"kategori":"Pengurus Pusat","kegiatan":"Menuju AGI 2026","lokasi":"Daring (Zoom)"}],
+        "2026-12-2":[{"kategori":"Pengurus Pusat","kegiatan":"Webinar Menuju AGI_2 Desember 2026","lokasi":"Daring (Zoom)"},{"kategori":"Pengurus Pusat","kegiatan":"Diskusi ke 2 Pesiapan AGI 2026","lokasi":"Daring (Zoom)"}],
+        "2026-12-1":[{"kategori":"Pengurus Pusat","kegiatan":"Webinar Menuju AGI_1 Desember 2026","lokasi":"Daring (Zoom)"},{"kategori":"Pengurus Pusat","kegiatan":"Diskusi Pesiapan AGI 2026","lokasi":"Daring (Zoom)"}],
+        "2026-11-30":[{"kategori":"Pengurus Pusat","kegiatan":"WEBINAR SERENTAK BERDAMPAK IGI - DALAM RANGKA HUT IGI DAN BULAN GURU NOVEMBER 2026.","lokasi":"Daring (Zoom)"},{"kategori":"Pengurus Pusat","kegiatan":"Webinar AGI 2026","lokasi":"Daring (Zoom)"}],
+        "2026-11-29":[{"kategori":"Pengurus Pusat","kegiatan":"WEBINAR SERENTAK BERDAMPAK IGI - DALAM RANGKA HUT IGI DAN BULAN GURU NOVEMBER 2026.","lokasi":"Daring (Zoom)"},{"kategori":"Pengurus Pusat","kegiatan":"WEBINAR BERBAGI KARYA & PRAKTIK BAIK - 17 Tahun Ikatan Guru Indonesia (IGI)","lokasi":"Daring (Zoom)"}],
+        "2026-11-28":[{"kategori":"Pengurus Pusat","kegiatan":"WEBINAR SERENTAK BERDAMPAK BPP IGI","lokasi":"Daring (Zoom)"}],
+        "2026-11-27":[{"kategori":"Pengurus Pusat","kegiatan":"WEBINAR MENUJU AGI","lokasi":"Daring (Zoom)"},{"kategori":"Pengurus Pusat","kegiatan":"RAPAT PANITIA AGI 2026","lokasi":"Daring (Zoom)"}],
+        "2026-11-26":[{"kategori":"Pengurus Pusat","kegiatan":"Menuju AGI 2026","lokasi":"Daring (Zoom)"}],
+        "2026-11-25":[{"kategori":"Pengurus Pusat","kegiatan":"Menuju Anugerah Guru Indonesia (AGI) 2026","lokasi":"Daring (Zoom)"}],
+        "2026-11-21":[{"kategori":"Ketua Umum","kegiatan":"Sertifikasi Nasional dan TOT Guru dan Muallim Al-Qur'an","lokasi":"Aula Kantor Kementerian Haji RI, Jakarta Pusat"},{"kategori":"Ketua Umum","kegiatan":"Talkshow 2 – Puncak Temu Pendidik Nusantara XIII (TPN XIII)","lokasi":"Sekolah Cikal Lebak Bulus"}],
+        "2026-11-20":[{"kategori":"Ketua Umum","kegiatan":"Undangan Dinner / Makan Malam Bersama Najeela Shihab","lokasi":"Sekolah Cikal Lebak Bulus, Jakarta Selatan"}],
+        "2026-11-15":[{"kategori":"Pengurus Pusat","kegiatan":"RAPAT KERJA WILAYAH (RAKERWIL) I IGI NUSA TENGGARA BARAT 2026","lokasi":"Daring (Zoom)"},{"kategori":"Ketua Umum","kegiatan":"Sambutan sekaligus Membuka Acara Rakerwil IGI NTB","lokasi":"Daring (Zoom)"}],
+        "2026-10-23":[{"kategori":"Pengurus Pusat","kegiatan":"CAPACITY BUILDING MPI","lokasi":"JAKARTA"}],
+        "2026-9-26":[{"kategori":"Pengurus Pusat","kegiatan":"WORKSHOP PEMBELAJARAN BERMAKNA","lokasi":"KONAWE SELATAN"}],
+        "2026-9-24":[{"kategori":"Pengurus Pusat","kegiatan":"CAPACITY BUILDING MPI (PLAN)","lokasi":"ARTOTEL Gelora Senayan"}],
+        "2026-9-19":[{"kategori":"Pengurus Pusat","kegiatan":"PELANTIKAN PW IGI PROVINSI SULAWESI SELATAN MASA BAKTI 2026-2031","lokasi":"Kantor Bupati Jeneponto"}],
+        "2026-9-4":[{"kategori":"Pengurus Pusat","kegiatan":"CAPACITY BUILDING MPI","lokasi":"LE MERIDIEN HOTEL JAKARTA"},{"kategori":"Pengurus Pusat","kegiatan":"WORKSHOP PEMBELAJARAN BERMAKNA","lokasi":"MAN 1 SERANG, BANTEN"}],
+        "2026-6-12":[{"kategori":"Ketua Umum","kegiatan":"Sosialisasi Pendaftaran Program PKA S-1/D-4 Guru","lokasi":"http://ringkas.kemendikdasmen.go.id/PK"}],
+        "2026-4-29":[{"kategori":"Pengurus Pusat","kegiatan":"RAPAT TRIWULAN MPI-Q2","lokasi":"Artotel Gelora Senayan, Jakarta"}],
+        "2026-4-24":[{"kategori":"Pengurus Pusat","kegiatan":"Sosialisasi Fitur Keanggotaan dan Keuangan di SIM IGI","lokasi":"Zoom"}],
+        "2026-4-17":[{"kategori":"Pengurus Pusat","kegiatan":"Rakernas I IGI","lokasi":"KGTK Banten, Bogor, Jawa Barat"}],
+        "2026-3-3":[{"kategori":"Pengurus Pusat","kegiatan":"Rapat Core Task Team MTR Partnership Compact Indonesia untuk GPE","lokasi":"Kantor UNICEF Indonesia, Jakarta"}],
+        "2026-2-26":[{"kategori":"Pengurus Pusat","kegiatan":"Uji Keterbacaan Draf Juknis Orprof Guru","lokasi":"Swiss-Belhotel Serpong, Banten"}],
+        "2026-2-19":[{"kategori":"Pengurus Pusat","kegiatan":"Joint Monitoring Program KREASI Masa Bridging","lokasi":"Teluk Dalam, Kab. Nias Selatan"}],
+        "2026-2-14":[{"kategori":"Ketua Umum","kegiatan":"Pelantikan IGI Wilayah Sumatera Selatan","lokasi":"Balai Diklat Keagamaan Palembang"}],
+        "2026-2-13":[{"kategori":"Ketua Umum","kegiatan":"Pertemuan MPL Kreasi-GPE","lokasi":"Hotel FX Harris Senayan, Jakarta Selatan"}],
+        "2026-2-9":[{"kategori":"Ketua Umum","kegiatan":"Konsolidasi Nasional Pendidikan Dasar dan Menengah Tahun 2026","lokasi":"PPSDM Kemendikdasmen"}],
+        "2026-2-6":[{"kategori":"Ketua Umum","kegiatan":"Business Meeting-Kemitraan IGIxIntel SFI","lokasi":"Metropolitan Tower, Jakarta Selatan"}]
+    };
+
+    const defaultHolidays = {
+        "0-1":  { name: "Tahun Baru 2026 Masehi", type: "holiday" },
+        "0-16": { name: "Isra Mikraj Nabi Muhammad SAW", type: "holiday" },
+        "1-16": { name: "Cuti Bersama Tahun Baru Imlek", type: "holiday" },
+        "1-17": { name: "Tahun Baru Imlek 2577 Kongzili", type: "holiday" },
+        "2-18": { name: "Cuti Bersama Hari Suci Nyepi", type: "holiday" },
+        "2-19": { name: "Hari Suci Nyepi (Saka 1948)", type: "holiday" },
+        "2-20": { name: "Cuti Bersama Idul Fitri", type: "holiday" },
+        "2-21": { name: "Hari Raya Idul Fitri 1447 H", type: "holiday" },
+        "2-22": { name: "Hari Raya Idul Fitri 1447 H", type: "holiday" },
+        "2-23": { name: "Cuti Bersama Idul Fitri", type: "holiday" },
+        "2-24": { name: "Cuti Bersama Idul Fitri", type: "holiday" },
+        "3-3":  { name: "Wafat Yesus Kristus", type: "holiday" },
+        "3-5":  { name: "Kebangkitan Yesus Kristus (Paskah)", type: "holiday" },
+        "4-1":  { name: "Hari Buruh Internasional", type: "holiday" },
+        "4-2":  { name: "Hari Pendidikan Nasional", type: "academic" },
+        "4-6":  { name: "Pengumuman Kelulusan SMA/SMK/MA", type: "academic" },
+        "4-14": { name: "Kenaikan Yesus Kristus", type: "holiday" },
+        "4-15": { name: "Cuti Bersama Kenaikan Yesus Kristus", type: "holiday" },
+        "4-27": { name: "Hari Raya Idul Adha 1447 H", type: "holiday" },
+        "4-28": { name: "Cuti Bersama Idul Adha", type: "holiday" },
+        "4-31": { name: "Hari Raya Waisak 2570 BE", type: "holiday" },
+        "5-1":  { name: "Hari Lahir Pancasila", type: "holiday" },
+        "5-2":  { name: "Pengumuman Kelulusan SD/MI & SMP/MTs", type: "academic" },
+        "5-16": { name: "Tahun Baru Islam 1448 H", type: "holiday" },
+        "5-22": { name: "Perkiraan Libur Semester Genap / Kenaikan Kelas", type: "academic" },
+        "6-13": { name: "Hari Pertama Masuk Sekolah / MPLS", type: "academic" },
+        "7-14": { name: "Hari Pramuka", type: "academic" },
+        "7-17": { name: "Proklamasi Kemerdekaan RI", type: "holiday" },
+        "7-19": { name: "Asesmen Nasional (AN) SMA/SMK Sederajat (Hari 1)", type: "academic" },
+        "7-20": { name: "Asesmen Nasional (AN) SMA/SMK Sederajat (Hari 2)", type: "academic" },
+        "7-25": { name: "Maulid Nabi Muhammad SAW", type: "holiday" },
+        "8-9":  { name: "Asesmen Nasional (AN) SMP/MTs Sederajat (Hari 1)", type: "academic" },
+        "8-10": { name: "Asesmen Nasional (AN) SMP/MTs Sederajat (Hari 2)", type: "academic" },
+        "9-26": { name: "Asesmen Nasional (AN) SD/MI Sederajat (Tahap 1)", type: "academic" },
+        "9-27": { name: "Asesmen Nasional (AN) SD/MI Sederajat (Tahap 2)", type: "academic" },
+        "9-28": { name: "Hari Sumpah Pemuda", type: "academic" },
+        "10-25":{ name: "Hari Guru Nasional", type: "academic" },
+        "10-26":{ name: "HUT Ikatan Guru Indonesia (IGI)", type: "academic" },
+        "11-15":{ name: "Perkiraan Libur Semester Ganjil", type: "academic" },
+        "11-24":{ name: "Cuti Bersama Hari Raya Natal", type: "holiday" },
+        "11-25":{ name: "Hari Raya Natal", type: "holiday" }
+    };
+
+    let holidays = Object.assign({}, defaultHolidays);
+
+    // Data Agenda Pribadi tersimpan di localStorage browser
+    let personalAgendasAll = JSON.parse(localStorage.getItem('igi_guest_agendas')) || {};
+    let currentFilter = 'Semua';
+
+    const today = new Date();
+    let currentMonth = today.getMonth();
+    let currentYear = today.getFullYear();
+    let currentSelectedDateStr = "";
+
+    const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    const shortMonths = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const islamicMonths = ["Muharram","Safar","Rabi'ul Awal","Rabi'ul Akhir","Jumadil Awal","Jumadil Akhir","Rajab","Sya'ban","Ramadhan","Syawal","Dzulqaidah","Dzulhijjah"];
+    const pasaran = ['Legi','Pahing','Pon','Wage','Kliwon'];
+    const referenceDateJawa = new Date(2014, 0, 1);
+    const referencePasaranIndex = 4;
+
+    // Bersihkan agenda pribadi yang lebih tua dari 6 bulan secara otomatis
+    function cleanupOldPersonalAgendas() {
+        const sixMonthsAgo = new Date();
+        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+        let changed = false;
+        for (const key in personalAgendasAll) {
+            if (new Date(key) < sixMonthsAgo) {
+                delete personalAgendasAll[key];
+                changed = true;
+            }
+        }
+        if (changed) localStorage.setItem('igi_guest_agendas', JSON.stringify(personalAgendasAll));
+    }
+
+    // Muat kaldik.json jika tersedia di repositori
+    async function fetchKaldikData() {
+        cleanupOldPersonalAgendas();
+        try {
+            const response = await fetch('kaldik.json?v=' + new Date().getTime());
+            if (response.ok) {
+                const data = await response.json();
+                data.forEach(item => {
+                    let d = new Date(item.tanggal);
+                    holidays[d.getMonth() + '-' + d.getDate()] = { name: item.nama, type: item.jenis };
+                });
+            }
+        } catch (e) {
+            // Menggunakan defaultHolidays bawaan
+        }
+        renderCalendar('fade');
+        renderAgendaList();
+    }
+
+    function jdFromDate(dd, mm, yy) {
+        const a = Math.floor((14 - mm) / 12); const y = yy + 4800 - a; const m = mm + 12 * a - 3;
+        return dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+    }
+    function kuwaiticalendar(date) {
+        const d = date.getDate(), m = date.getMonth() + 1, y = date.getFullYear();
+        let jd = jdFromDate(d, m, y); const l = jd - 1948440 + 10632; const n = Math.floor((l - 1) / 10631);
+        const l2 = l - 10631 * n + 354; const j = (Math.floor((10985 - l2) / 5316)) * (Math.floor((50 * l2) / 17719)) + (Math.floor(l2 / 5670)) * (Math.floor((43 * l2) / 15238));
+        const l3 = l2 - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+        return { day: l3 - Math.floor((709 * Math.floor((24 * l3) / 709)) / 24), month: Math.floor((24 * l3) / 709) - 1, year: 30 * n + j - 30 };
+    }
+    function getJawaPasaran(date) {
+        return pasaran[(referencePasaranIndex + Math.floor((date.getTime() - referenceDateJawa.getTime()) / (1000 * 60 * 60 * 24)) % 5 + 5) % 5];
+    }
+
+    // ==========================================
+    // RENDER DAFTAR KARTU AGENDA DI KANAN
+    // ==========================================
+    function buildAgendaCardHTML(item) {
+        const d = new Date(item.dateStr + 'T00:00:00');
+        const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const isPast = d < todayMidnight;
+        const dd = String(d.getDate()).padStart(2, '0');
+        const monYear = `${shortMonths[d.getMonth()]} ${d.getFullYear()}`;
+        const timeLabel = `${dd} ${shortMonths[d.getMonth()]}`;
+
+        let leftBg = 'bg-slate-800';
+        let badgeColor = 'text-purple-600';
+        let iconBg = '';
+
+        if (item.kategori === 'Libur Nasional') {
+            leftBg = 'bg-red-600'; badgeColor = 'text-red-600';
+            iconBg = '<i class="fas fa-calendar-times absolute opacity-10 text-5xl right-[-5px] bottom-[-5px]"></i>';
+        } else if (item.kategori === 'Kalender Akademik') {
+            leftBg = 'bg-emerald-600'; badgeColor = 'text-emerald-600';
+            iconBg = '<i class="fas fa-graduation-cap absolute opacity-10 text-5xl right-[-5px] bottom-[-5px]"></i>';
+        } else if (item.kategori === 'Ketua Umum') {
+            leftBg = 'bg-blue-700'; badgeColor = 'text-blue-600';
+        } else if (item.kategori === 'Agenda Pribadi') {
+            leftBg = 'bg-emerald-500'; badgeColor = 'text-emerald-600';
+            iconBg = '<i class="fas fa-bookmark absolute opacity-10 text-5xl right-[-5px] bottom-[-5px]"></i>';
+        }
+
+        const selesaiBadge = isPast && item.kategori !== 'Agenda Pribadi'
+            ? '<div class="absolute top-2 right-2 bg-gray-500 text-white text-[8px] sm:text-[10px] font-bold px-2 py-0.5 rounded-md z-20 shadow-sm border border-gray-400">SELESAI</div>'
+            : '';
+
+        const lokasiHtml = item.lokasi
+            ? `<div class="text-[10px] sm:text-xs text-slate-500 flex items-center mt-1 sm:mt-2 truncate font-medium"><i class="fas fa-map-marker-alt text-rose-500 mr-1.5 w-3"></i> ${item.lokasi}</div>`
+            : '';
+
+        const deletePersonalBtn = item.kategori === 'Agenda Pribadi'
+            ? `<button onclick="deletePersonalAgenda('${item.dateStr}', 0, '${item.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center z-20" title="Hapus Catatan"><i class="fas fa-trash-alt text-[10px]"></i></button>`
+            : '';
+
+        const fadedClass = isPast && item.kategori !== 'Agenda Pribadi' ? 'opacity-70 grayscale' : '';
+
+        return `
+        <div class="agenda-card ${fadedClass} bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-row h-auto sm:h-28 relative animate-fade-in" data-kategori="${item.kategori}">
+            ${selesaiBadge}
+            ${deletePersonalBtn}
+            <div class="w-20 sm:w-28 flex-shrink-0 ${leftBg} p-2 sm:p-3 flex flex-col justify-center items-center text-white relative">
+                ${iconBg}
+                <span class="text-2xl sm:text-3xl font-extrabold relative z-10 leading-none">${dd}</span>
+                <span class="text-[10px] sm:text-xs uppercase font-bold tracking-tighter opacity-90 relative z-10 mt-1">${monYear}</span>
+            </div>
+            <div class="p-3 sm:p-4 flex-1 flex flex-col justify-center pr-16">
+                <div class="flex items-center justify-between mb-1 sm:mb-2 gap-2">
+                    <span class="inline-block px-2 py-0.5 rounded text-[8px] sm:text-[9px] font-bold uppercase ${badgeColor} bg-slate-50 border border-slate-100 whitespace-nowrap">${item.kategori === 'Agenda Pribadi' ? 'Agenda Saya' : item.kategori}</span>
+                    <div class="text-[10px] sm:text-xs text-slate-500 flex items-center whitespace-nowrap font-medium">
+                        <i class="fas fa-clock text-blue-500 mr-1.5 opacity-70"></i> ${timeLabel}
+                    </div>
+                </div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-800 leading-tight line-clamp-2">${item.kegiatan}</h3>
+                ${lokasiHtml}
+            </div>
+        </div>`;
+    }
+
+    function renderAgendaList() {
+        const container = document.getElementById('agenda-list-container');
+        const emptyState = document.getElementById('empty-agenda-state');
+        const hint = document.getElementById('hint-agenda-saya');
+
+        if (hint) {
+            hint.classList.toggle('hidden', currentFilter !== 'Agenda Pribadi');
+        }
+
+        // Hapus kartu lama
+        container.querySelectorAll('.agenda-card').forEach(el => el.remove());
+
+        const allItems = [];
+        const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+        // 1. Agenda Pribadi
+        for (const dateStr in personalAgendasAll) {
+            (personalAgendasAll[dateStr] || []).forEach(ag => {
+                allItems.push({ dateStr, kategori: 'Agenda Pribadi', kegiatan: ag.teks, lokasi: '', id: ag.id });
+            });
+        }
+
+        // 2. Agenda IGI
+        for (const key in agendaIgi) {
+            const [y, m, d] = key.split('-').map(Number);
+            const dateStr = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            agendaIgi[key].forEach(ag => {
+                allItems.push({ dateStr, kategori: ag.kategori, kegiatan: ag.kegiatan, lokasi: ag.lokasi });
+            });
+        }
+
+        // 3. Libur Nasional & Kalender Akademik 2026
+        for (const key in holidays) {
+            const [m, d] = key.split('-').map(Number);
+            const dateStr = `2026-${String(m + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            const ev = holidays[key];
+            allItems.push({
+                dateStr,
+                kategori: ev.type === 'holiday' ? 'Libur Nasional' : 'Kalender Akademik',
+                kegiatan: ev.name,
+                lokasi: ''
+            });
+        }
+
+        // Filter
+        const filtered = allItems.filter(item => currentFilter === 'Semua' || item.kategori === currentFilter);
+
+        // Urutkan: mendatang dulu (paling dekat di atas), lalu yang sudah selesai (terbaru di atas)
+        filtered.sort((a, b) => {
+            const da = new Date(a.dateStr + 'T00:00:00');
+            const db = new Date(b.dateStr + 'T00:00:00');
+            const pa = da < todayMidnight;
+            const pb = db < todayMidnight;
+            if (pa !== pb) return pa ? 1 : -1;
+            return pa ? db - da : da - db;
+        });
+
+        if (filtered.length === 0) {
+            emptyState.classList.remove('hidden');
+        } else {
+            emptyState.classList.add('hidden');
+            filtered.forEach(item => {
+                container.insertAdjacentHTML('beforeend', buildAgendaCardHTML(item));
+            });
+        }
+    }
+
+    function filterAgenda(kategori) {
+        currentFilter = kategori;
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => {
+            const target = btn.getAttribute('data-target');
+            btn.className = 'filter-btn px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-500 hover:bg-slate-100' + (target === 'Agenda Pribadi' ? ' border border-slate-200' : '');
+            if (target === kategori) {
+                if (kategori === 'Kalender Akademik') {
+                    btn.className = 'filter-btn active px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-md';
+                } else if (kategori === 'Libur Nasional') {
+                    btn.className = 'filter-btn active px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-red-600 text-white shadow-md';
+                } else if (kategori === 'Agenda Pribadi') {
+                    btn.className = 'filter-btn active px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-500 text-white shadow-md border-transparent';
+                } else {
+                    btn.className = 'filter-btn active px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-md';
+                }
+            }
+        });
+        renderAgendaList();
+    }
+
+    // ==========================================
+    // CRUD AGENDA PRIBADI (LOCAL STORAGE)
+    // ==========================================
+    function renderPersonalAgendasInModal(dateStr) {
+        const listContainer = document.getElementById('personalAgendaList');
+        if (!listContainer) return;
+        listContainer.innerHTML = '';
+        const dayAgendas = personalAgendasAll[dateStr] || [];
+
+        if (dayAgendas.length === 0) {
+            listContainer.innerHTML = '<div class="bg-white border border-slate-100 p-4 rounded-xl text-center"><p class="text-[11px] sm:text-xs text-slate-400 font-bold italic"><i class="fas fa-pen-alt opacity-50 mr-1"></i> Belum ada catatan.</p></div>';
+            return;
+        }
+
+        dayAgendas.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = "flex justify-between items-center bg-white shadow-sm border border-emerald-100 px-4 py-3 rounded-xl text-[11px] sm:text-xs group";
+            div.innerHTML = `
+                <div class="flex items-start gap-2.5 flex-1 min-w-0 pr-3">
+                    <i class="fas fa-check-circle text-emerald-500 mt-0.5 shrink-0"></i>
+                    <span class="break-words font-bold text-slate-700 leading-snug">${item.teks}</span>
+                </div>
+                <button onclick="deletePersonalAgenda('${dateStr}', ${index}, '${item.id}')" class="w-8 h-8 rounded-full bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors shrink-0 flex items-center justify-center focus:outline-none"><i class="fas fa-trash-alt text-[10px]"></i></button>
+            `;
+            listContainer.appendChild(div);
+        });
+    }
+
+    function savePersonalAgenda() {
+        const input = document.getElementById('personalAgendaInput');
+        const btn = document.getElementById('btn-save-personal');
+        const tglMulaiInput = document.getElementById('personalDateMulai').value;
+        const tglSelesaiInput = document.getElementById('personalDateSelesai').value || tglMulaiInput;
+        const text = input.value.trim();
+
+        if (!text || !tglMulaiInput) return;
+
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        btn.disabled = true;
+
+        let start = new Date(tglMulaiInput + 'T00:00:00');
+        let end = new Date(tglSelesaiInput + 'T00:00:00');
+        if (end < start) end = start;
+        let uniqueId = 'local_' + Date.now();
+
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+            let yyyy = d.getFullYear();
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let dd = String(d.getDate()).padStart(2, '0');
+            let keyStr = `${yyyy}-${mm}-${dd}`;
+            if (!personalAgendasAll[keyStr]) personalAgendasAll[keyStr] = [];
+            personalAgendasAll[keyStr].push({ id: uniqueId, teks: text });
+        }
+
+        localStorage.setItem('igi_guest_agendas', JSON.stringify(personalAgendasAll));
+        input.value = '';
+        renderPersonalAgendasInModal(currentSelectedDateStr);
+        renderCalendar('none');
+        renderAgendaList();
+
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+        btn.disabled = false;
+    }
+
+    function deletePersonalAgenda(dateStr, index, id_personal) {
+        if (!confirm("Hapus catatan ini secara permanen?")) return;
+        for (let key in personalAgendasAll) {
+            personalAgendasAll[key] = personalAgendasAll[key].filter(item => item.id !== id_personal);
+            if (personalAgendasAll[key].length === 0) delete personalAgendasAll[key];
+        }
+        localStorage.setItem('igi_guest_agendas', JSON.stringify(personalAgendasAll));
+        renderPersonalAgendasInModal(dateStr);
+        renderCalendar('none');
+        renderAgendaList();
+    }
+
+    // ==========================================
+    // RENDER KALENDER & MODAL TANGGAL
+    // ==========================================
+    function renderCalendar(animationClass = 'fade') {
+        const calendarDays = document.getElementById('calendarDays');
+        calendarDays.className = 'calendar-days' + (animationClass === 'left' ? ' calendar-slide-left' : (animationClass === 'right' ? ' calendar-slide-right' : ''));
+        calendarDays.innerHTML = '';
+
+        const firstDay = new Date(currentYear, currentMonth, 1);
+        const lastDay = new Date(currentYear, currentMonth + 1, 0);
+        const numDays = lastDay.getDate();
+        const startDay = firstDay.getDay();
+
+        document.getElementById('monthDisplay').textContent = months[currentMonth];
+        document.getElementById('yearDisplaySpan').textContent = currentYear;
+
+        const startHijri = kuwaiticalendar(firstDay);
+        const endHijri = kuwaiticalendar(lastDay);
+        document.getElementById('hijriMonthDisplay').textContent = `${islamicMonths[startHijri.month]} - ${islamicMonths[endHijri.month]} ${startHijri.year} H`;
+
+        for (let i = 0; i < startDay; i++) {
+            const empty = document.createElement('div');
+            empty.className = 'day-cell empty';
+            calendarDays.appendChild(empty);
+        }
+
+        for (let i = 1; i <= numDays; i++) {
+            const date = new Date(currentYear, currentMonth, i);
+            const cell = document.createElement('div');
+            cell.className = 'day-cell';
+            let isHoliday = false, isAcademic = false, holidayName = "";
+
+            if (date.getDay() === 0) cell.classList.add('sunday');
+            if (date.getDay() === 5) cell.classList.add('friday');
+
+            if (holidays[`${currentMonth}-${i}`] && currentYear === 2026) {
+                let ev = holidays[`${currentMonth}-${i}`];
+                holidayName = ev.name;
+                if (ev.type === 'holiday') { cell.classList.add('holiday-masehi'); isHoliday = true; }
+                else if (ev.type === 'academic') { cell.classList.add('academic-event'); isAcademic = true; }
+            }
+
+            const dateKey = `${currentYear}-${currentMonth + 1}-${i}`;
+            const selectedDateStr = `${currentYear}-${String(currentMonth + 1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+
+            let hasAgenda = false;
+            let hasPersonalAgenda = false;
+
+            if (agendaIgi[dateKey] && agendaIgi[dateKey].length > 0) {
+                cell.classList.add('has-agenda');
+                hasAgenda = true;
+            }
+            if (personalAgendasAll[selectedDateStr] && personalAgendasAll[selectedDateStr].length > 0) {
+                cell.classList.add('has-personal-agenda');
+                hasPersonalAgenda = true;
+            }
+            if (currentMonth === today.getMonth() && currentYear === today.getFullYear() && i === today.getDate()) {
+                cell.classList.add('today');
+            }
+
+            const hijriDate = kuwaiticalendar(date);
+            cell.innerHTML = `<div class="day-hijriyah">${hijriDate.day}</div><div class="day-date-nasional">${i}</div><div class="day-jawa">${getJawaPasaran(date)}</div>`;
+
+            cell.addEventListener('click', () => {
+                const tanggalTampil = `${i} ${months[currentMonth]} ${currentYear}`;
+                const hijriTampil = `${hijriDate.day} ${islamicMonths[hijriDate.month]} ${hijriDate.year} H`;
+                openModal(dateKey, tanggalTampil, hijriTampil, selectedDateStr, hasAgenda, isHoliday, isAcademic, holidayName, hasPersonalAgenda);
+            });
+            calendarDays.appendChild(cell);
+        }
+    }
+
+    function openModal(dateKey, tglMasehi, tglHijri, urlDateFilter, hasAgenda, isHoliday, isAcademic, holidayName, hasPersonalAgenda) {
+        const modalElement = document.getElementById('agendaModal');
+        const modalContentElement = document.getElementById('agendaModalContent');
+        currentSelectedDateStr = urlDateFilter;
+
+        document.getElementById('modalTanggalMasehi').textContent = tglMasehi;
+        document.getElementById('modalTanggalHijri').textContent = tglHijri;
+
+        document.getElementById('personalDateMulai').value = urlDateFilter;
+        document.getElementById('personalDateSelesai').value = urlDateFilter;
+
+        const body = document.getElementById('modalBody');
+        const footer = document.getElementById('modalFooter');
+        body.innerHTML = '';
+        footer.innerHTML = '';
+
+        // Pada tab "Agenda Saya", tampilkan tampilan bersih fokus ke Catatan Pribadi (Gambar 3)
+        if (currentFilter === 'Agenda Pribadi' && !hasPersonalAgenda) {
+            body.innerHTML = `<div class="text-center py-6"><i class="far fa-calendar text-4xl text-slate-300 mb-3 block"></i><p class="text-slate-400 text-xs sm:text-sm font-bold uppercase tracking-widest">Kosong</p></div>`;
+        } else {
+            if (isHoliday) {
+                body.innerHTML += `<div class="mb-4 bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center gap-3 shadow-sm"><div class="bg-rose-500 text-white w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-inner"><i class="fas fa-calendar-times text-lg"></i></div><div><span class="text-[9px] sm:text-[10px] font-bold text-rose-500 uppercase tracking-widest">Informasi Libur</span><h4 class="font-extrabold text-rose-800 text-xs sm:text-sm leading-tight mt-0.5">${holidayName}</h4></div></div>`;
+            }
+            if (isAcademic) {
+                body.innerHTML += `<div class="mb-4 bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-3 shadow-sm"><div class="bg-emerald-500 text-white w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-inner"><i class="fas fa-graduation-cap text-lg"></i></div><div><span class="text-[9px] sm:text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Kalender Akademik</span><h4 class="font-extrabold text-emerald-800 text-xs sm:text-sm leading-tight mt-0.5">${holidayName}</h4></div></div>`;
+            }
+            if (hasAgenda) {
+                agendaIgi[dateKey].forEach(ag => {
+                    const bgColor = ag.kategori === 'Ketua Umum' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-800';
+                    body.innerHTML += `<div class="mb-3 border border-slate-200 rounded-xl p-4 shadow-sm relative overflow-hidden bg-white"><div class="absolute top-0 left-0 w-1.5 h-full ${ag.kategori === 'Ketua Umum' ? 'bg-blue-600' : 'bg-slate-800'}"></div><span class="inline-block px-2.5 py-1 rounded-md text-[9px] font-extrabold uppercase tracking-widest mb-2 ${bgColor}">${ag.kategori}</span><h4 class="font-extrabold text-sm text-slate-800 leading-tight mb-2">${ag.kegiatan}</h4><div class="text-[10px] sm:text-xs text-slate-500 flex items-center font-medium"><i class="fas fa-map-marker-alt w-4 text-slate-400"></i> ${ag.lokasi}</div></div>`;
+                });
+            } else if (!isHoliday && !isAcademic && !hasPersonalAgenda) {
+                body.innerHTML = `<div class="text-center py-6"><i class="far fa-calendar text-4xl text-slate-300 mb-3 block"></i><p class="text-slate-400 text-xs sm:text-sm font-bold uppercase tracking-widest">Kosong</p></div>`;
+            }
+        }
+
+        renderPersonalAgendasInModal(urlDateFilter);
+        modalElement.classList.remove('hidden');
+        modalElement.classList.add('flex');
+        setTimeout(() => {
+            modalContentElement.classList.remove('modal-enter');
+            modalContentElement.classList.add('modal-enter-active');
+        }, 10);
+    }
+
+    function closeModal() {
+        const modalElement = document.getElementById('agendaModal');
+        const modalContentElement = document.getElementById('agendaModalContent');
+        modalContentElement.classList.remove('modal-enter-active');
+        modalContentElement.classList.add('modal-leave-active');
+        setTimeout(() => {
+            modalElement.classList.add('hidden');
+            modalElement.classList.remove('flex');
+            modalContentElement.classList.remove('modal-leave-active');
+            modalContentElement.classList.add('modal-enter');
+        }, 300);
+    }
+
+    document.getElementById('prevBtn').onclick = () => {
+        currentMonth--;
+        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        renderCalendar('right');
+    };
+    document.getElementById('nextBtn').onclick = () => {
+        currentMonth++;
+        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        renderCalendar('left');
+    };
+
+    // Gestur swipe di mobile
+    let touchstartX = 0, touchendX = 0;
+    const swipeArea = document.getElementById('swipeArea');
+    swipeArea.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; }, { passive: true });
+    swipeArea.addEventListener('touchend', e => {
+        touchendX = e.changedTouches[0].screenX;
+        if (touchendX < touchstartX - 50) document.getElementById('nextBtn').click();
+        if (touchendX > touchstartX + 50) document.getElementById('prevBtn').click();
+    }, { passive: true });
+
+    fetchKaldikData();
+</script>
+</body>
+</html>
