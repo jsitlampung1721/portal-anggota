@@ -122,7 +122,7 @@
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
                     <h3 class="font-bold text-sm sm:text-base text-jsit-primary dark:text-white mb-2">Selamat Datang, <span id="dash-admin-name">Administrator PW JSIT Lampung</span></h3>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Seluruh data anggota, agenda, running text, <strong>Layanan & Fasilitas Anggota</strong> (ikon, teks, link, warna ikon & kolom), serta <strong>Pengaturan Halaman Portal Awal</strong> (menu atas, statistik peta sebaran, bagian Tentang, dan urutan tampilan) tersinkronisasi otomatis ke <strong>portal.html</strong> dan <strong>dashboard.html</strong>.
+                        Seluruh data anggota, agenda, running text, <strong>Layanan & Fasilitas Anggota</strong> (ikon, teks, link, warna ikon & kolom), serta <strong>Pengaturan Halaman Portal Awal</strong> (menu atas, statistik peta sebaran, bagian Tentang, dan urutan tampilan) tersinkronisasi otomatis ke <strong>index.html</strong> dan <strong>dashboard.html</strong>.
                     </p>
                 </div>
             </section>
@@ -479,7 +479,7 @@
         // --- PROTEKSI AKSES MULTIUSER ---
         const currentRole = localStorage.getItem('jsit_role');
         if (!currentRole) {
-            window.location.assign('portal.html');
+            window.location.assign('index.html');
         } else if (currentRole === 'Guru / Anggota') {
             window.location.assign('dashboard.html');
         }
@@ -859,7 +859,7 @@
                 localStorage.removeItem('jsit_role');
                 localStorage.removeItem('jsit_current_user');
             } catch (e) {}
-            window.location.assign('portal.html');
+            window.location.assign('index.html');
         };
         window.toggleDarkMode = function() { const isDark = document.documentElement.classList.toggle('dark'); document.querySelectorAll('.theme-icon-sync').forEach(el => el.className = isDark ? 'theme-icon-sync fa-solid fa-sun text-amber-300 text-sm' : 'theme-icon-sync fa-solid fa-moon text-sm text-slate-600'); };
         let toastTimer;
