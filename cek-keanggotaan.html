@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Status Pendaftaran — JSIT Wilayah Lampung</title>
+    <link rel="icon" type="image/png" href="Logo JSIT Lampung.png">
+    <link rel="apple-touch-icon" href="Logo JSIT Lampung.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen py-10 px-4">
+
+    <div class="max-w-2xl mx-auto">
+
+        <!-- HEADER LOGO & JUDUL -->
+        <div class="text-center mb-8">
+            <img src="Logo JSIT Lampung.png" alt="Logo JSIT Lampung" class="h-20 mx-auto mb-4 object-contain"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+            <div class="hidden w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-900 text-white items-center justify-center text-2xl shadow">
+                <i class="fa-solid fa-mosque"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-800">Status Pendaftaran</h1>
+            <p class="text-sm text-slate-500 mt-1">Cek status dan kelengkapan keanggotaan JSIT Wilayah Lampung Anda</p>
+        </div>
+
+        <!-- KARTU 1: FORM PENCARIAN EMAIL -->
+        <div id="card-form" class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+            <div class="p-8">
+                <form onsubmit="cekStatus(event)" class="space-y-4">
+                    <div>
+                        <label for="email_cek" class="block text-sm font-medium text-slate-700 mb-2">Masukkan Email Pendaftaran</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-envelope text-slate-400"></i>
+                            </div>
+                            <input type="email" id="email_cek" name="email_cek" required placeholder="nama@email.com"
+                                   class="block w-full pl-10 pr-3 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                        </div>
+                    </div>
+
+                    <div id="error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+                        <span id="error-msg">Email tidak ditemukan.</span>
+                    </div>
+
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-blue-700 transition duration-200 shadow-md flex justify-center items-center gap-2 text-sm">
+                        <i class="fa-solid fa-magnifying-glass"></i> Cek Status
+                    </button>
+                </form>
+
+                <div class="mt-5 text-center">
+                    <a href="index.html" class="text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Portal Utama
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- KARTU 2: HASIL STATUS ANGGOTA -->
+        <div id="card-result" class="hidden bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+            <!-- Header Info Anggota -->
+            <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="min-w-0 leading-tight">
+                        <p id="res-nama" class="font-bold text-sm text-slate-800 uppercase truncate">-</p>
+                        <p id="res-email" class="text-xs text-slate-500 truncate">-</p>
+                    </div>
+                </div>
+                <span id="res-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide shrink-0">
+                    STATUS
+                </span>
+            </div>
+
+            <!-- Isi Status (Diisi dinamis oleh JS) -->
+            <div id="res-body" class="p-8 text-center space-y-4"></div>
+
+            <!-- Tombol Bawah -->
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 text-center">
+                <button type="button" onclick="resetForm()" class="text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Cek Email Lain
+                </button>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="text-center text-xs text-slate-400 mt-8 pb-6">
+            &copy; 2026 JSIT Wilayah Lampung. All rights reserved.
+        </div>
+    </div>
+
+    <script>
+        function getMembers() {
+            try {
+                const s = JSON.parse(localStorage.getItem('jsit_members_db'));
+                if (Array.isArray(s) && s.length > 0) return s;
+            } catch (e) {}
+            return [{
+                npa: '18.71.00482',
+                username: 'ramzil',
+                nama: 'Ramzil Huda, S.Pd.',
+                sekolah: 'SDIT Permata Bunda Bandar Lampung',
+                dpd: 'DPD Kota Bandar Lampung',
+                email: 'ramzil@jsitlampung.or.id',
+                wa: '0812-3456-7890',
+                pass: '123456',
+                role: 'Guru / Anggota',
+                status: 'Aktif'
+            }];
+        }
+
+        function getPortalConfig() {
+            try {
+                return JSON.parse(localStorage.getItem('jsit_portal_config')) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function cekStatus(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('email_cek').value.trim().toLowerCase();
+            const errBox = document.getElementById('error-box');
+            const errMsg = document.getElementById('error-msg');
+
+            errBox.classList.add('hidden');
+
+            const members = getMembers();
+            const found = members.find(m => (m.email || '').trim().toLowerCase() === emailInput);
+
+            if (!found) {
+                errMsg.textContent = 'Email tidak terdaftar dalam database keanggotaan. Pastikan penulisan email sudah benar.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            // Isi Header Hasil
+            document.getElementById('res-nama').textContent = found.nama || '-';
+            document.getElementById('res-email').textContent = found.email || '-';
+
+            const badge = document.getElementById('res-badge');
+            const body = document.getElementById('res-body');
+            const status = found.status || 'Aktif';
+
+            if (status === 'Menunggu Persetujuan') {
+                badge.textContent = 'MENUNGGU APPROVAL';
+                badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide shrink-0 bg-amber-100 text-amber-700';
+
+                const pc = getPortalConfig();
+                const baseWa = (pc.linkHelp && pc.linkHelp.includes('wa.me'))
+                    ? pc.linkHelp.split('?')[0]
+                    : 'https://wa.me/6281234567890';
+                const pesan = encodeURIComponent(
+                    `Assalamu'alaikum Admin JSIT Lampung, saya ingin menanyakan status approval akun anggota saya.\n\nNama: ${found.nama || '-'}\nEmail: ${found.email || '-'}\nSekolah: ${found.sekolah || '-'}\nDPD: ${found.dpd || '-'}\n\nTerima kasih.`
+                );
+
+                body.innerHTML = `
+                    <div class="w-16 h-16 mx-auto rounded-full bg-amber-50 text-amber-500 flex items-center justify-center text-3xl">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Menunggu Persetujuan Admin</h2>
+                    <p class="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+                        Pendaftaran Anda sudah tercatat dengan unit sekolah <strong>${found.sekolah || '-'}</strong> (${found.dpd || '-'}). Silakan hubungi Admin melalui WhatsApp untuk proses verifikasi dan aktivasi akun.
+                    </p>
+                    <div class="pt-2">
+                        <a href="${baseWa}?text=${pesan}" target="_blank"
+                           class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md transition-all">
+                            <i class="fa-brands fa-whatsapp text-base"></i> Hubungi Admin via WA
+                        </a>
+                    </div>
+                `;
+            } else if (status === 'Nonaktif') {
+                badge.textContent = 'NONAKTIF';
+                badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide shrink-0 bg-rose-100 text-rose-700';
+
+                body.innerHTML = `
+                    <div class="w-16 h-16 mx-auto rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-3xl">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Akun Nonaktif</h2>
+                    <p class="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+                        Saat ini status keanggotaan Anda sedang dinonaktifkan oleh Admin. Silakan hubungi pengurus wilayah untuk informasi lebih lanjut.
+                    </p>
+                `;
+            } else {
+                // Status Aktif
+                badge.textContent = 'AKTIF / TERVERIFIKASI';
+                badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide shrink-0 bg-emerald-100 text-emerald-700';
+
+                body.innerHTML = `
+                    <div class="w-16 h-16 mx-auto rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center text-3xl">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Selamat! Akun Aktif</h2>
+                    <p class="text-sm text-slate-500">Nomor Anggota (NPA) Anda:</p>
+                    <div>
+                        <span class="inline-block px-6 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-mono font-bold text-blue-700 text-base tracking-wider">
+                            ${found.npa || '-'}
+                        </span>
+                    </div>
+                    <div class="pt-2">
+                        <a href="index.html"
+                           class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-7 py-3 rounded-xl shadow-md transition-all">
+                            Login &amp; Download KTA
+                        </a>
+                    </div>
+                `;
+            }
+
+            document.getElementById('card-form').classList.add('hidden');
+            document.getElementById('card-result').classList.remove('hidden');
+        }
+
+        function resetForm() {
+            document.getElementById('card-result').classList.add('hidden');
+            document.getElementById('card-form').classList.remove('hidden');
+            document.getElementById('error-box').classList.add('hidden');
+            document.getElementById('email_cek').value = '';
+            document.getElementById('email_cek').focus();
+        }
+    </script>
+</body>
+</html>
