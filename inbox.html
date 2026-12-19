@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pesan Privat - IGI</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+
+    <!-- Tailwind CSS CDN agar tampilan identik tanpa file CSS eksternal -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            padding-bottom: 5rem !important;
+        }
+        /* Dukungan Mode Gelap */
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .bg-slate-50 {
+            background-color: #0f172a !important;
+        }
+        body.dark-mode .border-slate-100,
+        body.dark-mode .border-slate-200 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .text-slate-800,
+        body.dark-mode .text-slate-700 {
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .chat-item:hover {
+            background-color: #0f172a !important;
+        }
+        body.dark-mode .bubble-other {
+            background-color: #334155 !important;
+            color: #f1f5f9 !important;
+            border-color: #475569 !important;
+        }
+        body.dark-mode #chat-room-body {
+            background-color: #0f172a !important;
+        }
+        body.dark-mode #search-input,
+        body.dark-mode #chat-message-input {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn .35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-item { transition: all .2s ease; }
+        .chat-item:hover { background-color: #f8fafc; }
+        .chat-item:active { background-color: #f1f5f9; transform: scale(.99); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .menu-enter { animation: menuFade .2s ease-out forwards; transform-origin: top right; }
+        @keyframes menuFade {
+            from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+    </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+<!-- Inisialisasi Instan Mode Gelap -->
+<script>
+    (function(){
+        const currentTheme = localStorage.getItem('theme_mode') || 'light';
+        if (currentTheme === 'dark') document.body.classList.add('dark-mode');
+    })();
+</script>
+
+<!-- HEADER -->
+<header class="fixed top-0 w-full z-[100] bg-blue-800 text-white shadow-lg py-2 px-4 border-b border-blue-700">
+    <div class="container mx-auto flex justify-between items-center max-w-7xl relative">
+
+        <div class="flex items-center gap-3">
+            <a href="dashboard.html" class="transition transform hover:scale-105">
+                <img src="logo.png" alt="Logo IGI" class="h-8 md:h-10 w-auto drop-shadow-md rounded-full bg-white p-0.5">
+            </a>
+            <div class="flex flex-col">
+                <h1 class="font-extrabold uppercase text-[11px] md:text-sm tracking-wide">Kotak Masuk</h1>
+                <span class="text-[9px] text-blue-200 font-medium">Sistem Informasi Manajemen IGI</span>
+            </div>
+        </div>
+
+        <!-- Menu Desktop -->
+        <div class="hidden lg:flex items-center gap-4">
+            <div class="relative inline-block border-r border-blue-700 pr-4">
+                <button id="btn-notif-bell" class="relative focus:outline-none hover:text-blue-200 transition-colors mt-1" title="Notifikasi">
+                    <i class="fas fa-bell text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Dropdown Menu Fasilitas (20 Modul) -->
+            <div class="relative" id="desktopMenuContainer">
+                <button onclick="toggleFasilitasDropdown()" id="btnFasilitas" class="bg-blue-700 hover:bg-blue-600 py-2 px-4 rounded-xl flex items-center space-x-2 font-bold transition-all shadow-inner border border-blue-600 hover:border-blue-500 text-sm">
+                    <i class="fas fa-th-large text-blue-300"></i>
+                    <span>Menu Fasilitas</span>
+                    <i id="iconFasilitas" class="fas fa-chevron-down text-xs transition-transform duration-300 ml-1"></i>
+                </button>
+
+                <div id="dropdownFasilitas" class="hidden absolute right-0 mt-3 w-[420px] bg-white rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.3)] z-[150] border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-100 p-4 flex justify-between items-center">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Fasilitas Anggota IGI</h3>
+                        <span class="bg-blue-100 text-blue-700 text-[9px] font-black px-2 py-0.5 rounded-full">20 Modul</span>
+                    </div>
+
+                    <div class="p-5 grid grid-cols-4 gap-y-5 gap-x-2 max-h-[60vh] overflow-y-auto custom-scrollbar bg-white">
+                        <a href="https://gurupembelajar.igi.or.id" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 mb-2 group-hover:bg-indigo-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-chalkboard-teacher text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Guru Pembelajar</span>
+                        </a>
+                        <a href="kta.html" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 mb-2 group-hover:bg-blue-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-id-card text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Kartu Anggota</span>
+                        </a>
+                        <a href="https://s.igi.or.id/klaim.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-2 group-hover:bg-cyan-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-envelope-open-text text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Email &amp; Canva</span>
+                        </a>
+                        <a href="https://s.igi.or.id/catur/index.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-yellow-50 flex items-center justify-center text-yellow-600 mb-2 group-hover:bg-yellow-500 group-hover:text-white shadow-sm transition-all"><i class="fas fa-chess-knight text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Arena Catur</span>
+                        </a>
+                        <a href="https://share.gemini.google/9Z2nW17FZD9J" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 mb-2 group-hover:bg-purple-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-robot text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">AI Soal Gen</span>
+                        </a>
+                        <a href="https://s.igi.or.id/kelola_soal.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 mb-2 group-hover:bg-amber-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-tasks text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Kelola Soal</span>
+                        </a>
+                        <a href="https://s.igi.or.id/adv/index.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600 mb-2 group-hover:bg-red-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-shield-alt text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Advokasi Guru</span>
+                        </a>
+                        <a href="https://toko.igi.or.id" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2 group-hover:bg-emerald-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-store text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Toko IGI</span>
+                        </a>
+                        <a href="https://s.igi.or.id/shorturl.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-pink-50 flex items-center justify-center text-pink-600 mb-2 group-hover:bg-pink-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-link text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Short URL</span>
+                        </a>
+                        <a href="https://s.igi.or.id/twibbon.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 mb-2 group-hover:bg-teal-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-images text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Twibbon IGI</span>
+                        </a>
+                        <a href="https://s.igi.or.id/grup_igi.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500 mb-2 group-hover:bg-blue-500 group-hover:text-white shadow-sm transition-all"><i class="fas fa-share-alt text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Grup IGI</span>
+                        </a>
+                        <a href="https://s.igi.or.id/anggota_sedaerah.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 mb-2 group-hover:bg-violet-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-user-friends text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Sedaerah</span>
+                        </a>
+                        <a href="https://s.igi.or.id/anggota_seprovinsi.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 mb-2 group-hover:bg-violet-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-users text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Se-Provinsi</span>
+                        </a>
+                        <a href="https://s.igi.or.id/cloud/index.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 mb-2 group-hover:bg-indigo-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-cloud text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Word Cloud</span>
+                        </a>
+                        <a href="https://s.igi.or.id/portfolio.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 mb-2 group-hover:bg-rose-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-briefcase text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Portfolio</span>
+                        </a>
+                        <a href="https://s.igi.or.id/tambah_karya.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2 group-hover:bg-emerald-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-plus-circle text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Tambah Karya</span>
+                        </a>
+                        <a href="https://s.igi.or.id/subdomain.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-2 group-hover:bg-cyan-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-globe text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Sub Domain igi.my.id</span>
+                        </a>
+                        <a href="https://s.igi.or.id/alat/pdf.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600 mb-2 group-hover:bg-red-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-file-pdf text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">PDF Tools</span>
+                        </a>
+                        <a href="https://s.igi.or.id/prompt/" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 mb-2 group-hover:bg-indigo-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-robot text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Gallery Prompt</span>
+                        </a>
+                        <a href="https://s.igi.or.id/qrcode.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-fuchsia-50 flex items-center justify-center text-fuchsia-600 mb-2 group-hover:bg-fuchsia-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-qrcode text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">QR Generator</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toggle Dark Mode Desktop -->
+            <button id="dark-mode-toggle-header" onclick="toggleDarkModeHeader()" class="w-9 h-9 rounded-full bg-blue-900/30 hover:bg-blue-700/50 flex items-center justify-center text-white transition-all shadow border border-blue-700/30 focus:outline-none shrink-0" title="Ganti Mode Layar">
+                <i id="dark-mode-icon-header" class="fas fa-moon text-sm"></i>
+            </button>
+
+            <!-- Dropdown Profil Desktop -->
+            <div class="relative ml-1 pl-4 border-l border-blue-700" id="desktopProfileContainer">
+                <button onclick="toggleProfileDropdown()" class="flex items-center gap-2 hover:text-blue-200 transition-colors focus:outline-none">
+                    <img src="logo.png" alt="Profil" class="w-8 h-8 rounded-full border border-blue-400 object-cover bg-white">
+                    <i id="iconProfile" class="fas fa-chevron-down text-[10px] transition-transform duration-300"></i>
+                </button>
+                <div id="dropdownProfile" class="hidden absolute right-0 mt-4 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-[150] animate-fade-in">
+                    <div class="px-4 py-2 border-b border-slate-100 mb-1">
+                        <p class="text-xs font-bold text-slate-800 truncate">ANGGOTA IGI</p>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-widest">Anggota Aktif</p>
+                    </div>
+                    <a href="dashboard.html" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium transition-colors"><i class="fas fa-user-circle w-5 text-center text-slate-400"></i> Dashboard Profil</a>
+                    <div class="border-t border-slate-100 my-1"></div>
+                    <a href="index.html" class="block px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-bold transition-colors"><i class="fas fa-power-off w-5 text-center"></i> Keluar (Logout)</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div class="lg:hidden flex items-center gap-3">
+            <button id="dark-mode-toggle-mobile" onclick="toggleDarkModeHeader()" class="w-9 h-9 rounded-full bg-blue-900/30 hover:bg-blue-700/50 flex items-center justify-center text-white transition-all shadow border border-blue-700/30 focus:outline-none shrink-0" title="Ganti Mode Layar">
+                <i id="dark-mode-icon-mobile" class="fas fa-moon text-sm"></i>
+            </button>
+            <button id="btn-notif-bell-mobile" class="relative focus:outline-none hover:text-blue-200 transition-colors mt-1">
+                <i class="fas fa-bell text-xl"></i>
+            </button>
+            <button onclick="toggleMobileMenu()" class="bg-blue-700 hover:bg-blue-600 p-2 rounded-lg border border-blue-600 shadow-inner transition-colors focus:outline-none">
+                <i id="iconMobile" class="fas fa-bars text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Dropdown Notifikasi -->
+        <div id="dropdown-notif" class="hidden absolute top-full right-4 mt-2 w-80 max-w-[90vw] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-[200] animate-fade-in">
+            <div class="px-5 py-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                <span class="text-slate-800 font-extrabold text-xs uppercase tracking-wider">Notifikasi</span>
+                <span class="text-[10px] text-blue-600 font-bold bg-blue-50 px-2 py-1 rounded">Terbaru</span>
+            </div>
+            <div class="p-6 text-center">
+                <i class="fas fa-bell-slash text-3xl text-slate-200 mb-2 block"></i>
+                <p class="text-xs text-slate-400 font-medium">Belum ada notifikasi baru.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drawer Mobile (Menu Fasilitas) -->
+    <div id="mobileMenu" class="hidden absolute top-full left-0 w-full bg-white border-b border-slate-200 shadow-2xl overflow-hidden z-[140]">
+        <div class="bg-slate-50 p-4 border-b border-slate-100 flex items-center gap-3">
+            <img src="logo.png" class="w-10 h-10 rounded-full border border-slate-300 object-cover bg-white">
+            <div>
+                <div class="font-bold text-slate-800 text-sm">ANGGOTA IGI</div>
+                <div class="text-[10px] font-bold text-blue-600 uppercase tracking-widest mt-0.5">Fasilitas Anggota (20 Modul)</div>
+            </div>
+        </div>
+        <div class="p-5 grid grid-cols-4 gap-y-6 gap-x-2 max-h-[55vh] overflow-y-auto custom-scrollbar" id="mobileFasilitasGrid"></div>
+        <div class="p-4 border-t border-slate-100 bg-white flex gap-3">
+            <a href="dashboard.html" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl flex items-center justify-center text-xs font-bold transition-colors shadow-sm">
+                <i class="fas fa-user-circle mr-2"></i> Profil
+            </a>
+            <a href="index.html" class="flex-1 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white py-3 rounded-xl flex items-center justify-center text-xs font-bold transition-colors shadow-sm">
+                <i class="fas fa-power-off mr-2"></i> Keluar
+            </a>
+        </div>
+    </div>
+</header>
+
+<div class="h-[76px] md:h-[88px]"></div>
+
+<!-- KONTEN UTAMA: KOTAK MASUK (GAMBAR 1 & 2) -->
+<main id="inbox-list-view" class="container mx-auto px-4 max-w-2xl pt-2">
+
+    <!-- Kolom Pencarian Anggota (minimal 3 huruf) -->
+    <div class="relative mb-6 z-[60] animate-fade-in">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <i class="fas fa-search text-slate-400"></i>
+        </div>
+        <input type="text" id="search-input" autocomplete="off"
+               class="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all placeholder-slate-400"
+               placeholder="Cari nama anggota IGI untuk mengirim pesan...">
+
+        <!-- Hasil Pencarian Anggota (Gambar 2) -->
+        <div id="search-results" class="hidden absolute w-full mt-2 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-[70]">
+            <div id="results-container" class="max-h-80 overflow-y-auto custom-scrollbar divide-y divide-slate-100"></div>
+        </div>
+    </div>
+
+    <!-- Header Percakapan Terakhir -->
+    <div class="flex justify-between items-end mb-4 px-1 animate-fade-in">
+        <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest flex items-center">
+            <i class="fas fa-history mr-2 text-slate-400"></i> Percakapan Terakhir
+        </h3>
+        <span id="chat-count-badge" class="bg-blue-50 text-blue-600 px-2 py-0.5 rounded text-[10px] font-bold border border-blue-100">
+            0 Obrolan
+        </span>
+    </div>
+
+    <!-- Kartu Daftar Percakapan / Kosong -->
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden mb-8 animate-fade-in">
+        <div id="empty-inbox-state" class="text-center p-12 flex flex-col items-center">
+            <div class="w-20 h-20 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mb-4 border border-slate-100">
+                <i class="fas fa-comments text-4xl"></i>
+            </div>
+            <h3 class="font-extrabold text-slate-700 text-lg mb-1">Kotak Masuk Kosong</h3>
+            <p class="text-xs text-slate-500 max-w-[260px] leading-relaxed">
+                Anda belum memiliki riwayat percakapan. Gunakan kolom pencarian di atas untuk mulai menyapa rekan guru lainnya.
+            </p>
+        </div>
+
+        <div id="conversation-list" class="divide-y divide-slate-100 hidden"></div>
+    </div>
+
+    <div class="text-center pb-8 opacity-40 text-[9px] uppercase tracking-widest text-slate-500 font-bold">
+        Sistem Informasi Manajemen IGI
+    </div>
+</main>
+
+<!-- RUANG CHAT PRIBADI (TAMPILAN IDENTIK GAMBAR 3) -->
+<section id="chat-room-view" class="hidden fixed inset-0 z-[200] flex flex-col bg-[#f4f6f9]">
+    <!-- Header Ruang Chat -->
+    <div class="bg-blue-800 text-white px-4 py-2.5 flex items-center justify-between shadow-md shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+            <button onclick="closeChatRoom()" class="w-8 h-8 rounded-full hover:bg-blue-700 flex items-center justify-center transition focus:outline-none shrink-0" title="Kembali ke Kotak Masuk">
+                <i class="fas fa-arrow-left text-sm"></i>
+            </button>
+            <div id="chat-room-avatar" class="w-9 h-9 rounded-full bg-slate-200 border-2 border-white overflow-hidden flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0">
+                <h2 id="chat-room-name" class="font-extrabold uppercase text-xs sm:text-sm truncate leading-tight">NAMA ANGGOTA</h2>
+                <p id="chat-room-sub" class="text-[10px] text-blue-200 italic font-medium truncate">Anggota IGI Aktif</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button onclick="clearCurrentChat()" class="w-8 h-8 rounded-full hover:bg-blue-700 flex items-center justify-center transition focus:outline-none text-blue-200 hover:text-white" title="Hapus Riwayat Chat">
+                <i class="fas fa-trash-alt text-xs"></i>
+            </button>
+            <img src="logo.png" alt="Logo IGI" class="w-8 h-8 rounded-full bg-white p-0.5 object-cover shadow-sm">
+        </div>
+    </div>
+
+    <!-- Area Isi Chat -->
+    <div id="chat-room-body" class="flex-1 overflow-y-auto px-4 py-5 space-y-3 custom-scrollbar bg-[#f4f6f9]"></div>
+
+    <!-- Input Kirim Pesan Bawah (Gambar 3) -->
+    <div class="bg-white border-t border-slate-200 px-3 py-2.5 pb-safe shrink-0">
+        <div class="flex items-center gap-2">
+            <input type="text" id="chat-message-input" autocomplete="off"
+                   placeholder="Ketik pesan..."
+                   class="flex-1 bg-white border border-blue-400 rounded-full px-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                   onkeypress="if(event.key === 'Enter') sendMessage()">
+            <button onclick="sendMessage()" class="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white flex items-center justify-center shadow-md transition shrink-0" title="Kirim Pesan">
+                <i class="fas fa-paper-plane text-xs"></i>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER NAVIGASI BAWAH -->
+<footer class="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 shadow-[0_-10px_20px_rgba(0,0,0,0.03)] z-[100] pb-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+        <a href="sosial-igi.html" class="flex flex-col items-center justify-center transition-colors relative text-slate-400 hover:text-blue-500">
+            <i class="fas fa-users text-lg mb-1"></i>
+            <span class="text-[9px] font-bold">Kabar</span>
+        </a>
+        <a href="inbox.html" class="flex flex-col items-center justify-center transition-colors relative text-blue-600">
+            <div class="absolute -top-1 w-8 h-1 bg-blue-600 rounded-b-md"></div>
+            <i class="fas fa-comment-dots text-xl mb-0.5"></i>
+            <span class="text-[9px] font-extrabold">Pesan</span>
+        </a>
+        <a href="kta.html" class="flex flex-col items-center justify-center transition-all relative group">
+            <div class="bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg shadow-blue-600/40 -mt-6 mb-1 group-hover:scale-110 transition-transform border-[3px] border-white">
+                <i class="fas fa-id-card text-xl"></i>
+            </div>
+            <span class="text-[9px] font-extrabold text-blue-600 leading-none">KTA</span>
+        </a>
+        <a href="portal-agenda.html" class="flex flex-col items-center justify-center transition-colors relative text-slate-400 hover:text-blue-500">
+            <i class="fas fa-calendar-alt text-lg mb-1"></i>
+            <span class="text-[9px] font-bold">Agenda</span>
+        </a>
+        <a href="dashboard.html" class="flex flex-col items-center justify-center transition-colors relative text-slate-400 hover:text-blue-500">
+            <i class="fas fa-user-circle text-lg mb-1"></i>
+            <span class="text-[9px] font-bold">Profil</span>
+        </a>
+    </div>
+</footer>
+
+<script>
+    // ==========================================
+    // TOGGLE DROPDOWN HEADER & DARK MODE
+    // ==========================================
+    function toggleFasilitasDropdown() {
+        const dropdown = document.getElementById("dropdownFasilitas");
+        const icon = document.getElementById("iconFasilitas");
+        $('#dropdownProfile, #dropdown-notif').addClass("hidden");
+        $('#iconProfile').removeClass("rotate-180");
+
+        if (dropdown) {
+            dropdown.classList.toggle("hidden");
+            const isOpen = !dropdown.classList.contains("hidden");
+            dropdown.classList.toggle("menu-enter", isOpen);
+            if (icon) icon.classList.toggle("rotate-180", isOpen);
+        }
+    }
+
+    function toggleProfileDropdown() {
+        const dropdown = document.getElementById("dropdownProfile");
+        const icon = document.getElementById("iconProfile");
+        $('#dropdownFasilitas, #dropdown-notif').addClass("hidden");
+        $('#iconFasilitas').removeClass("rotate-180");
+
+        if (dropdown) {
+            dropdown.classList.toggle("hidden");
+            const isOpen = !dropdown.classList.contains("hidden");
+            dropdown.classList.toggle("menu-enter", isOpen);
+            if (icon) icon.classList.toggle("rotate-180", isOpen);
+        }
+    }
+
+    function toggleMobileMenu() {
+        const mobileMenu = document.getElementById("mobileMenu");
+        const icon = document.getElementById("iconMobile");
+        $('#dropdown-notif').addClass('hidden');
+        if (mobileMenu) {
+            mobileMenu.classList.toggle("hidden");
+            const isOpen = !mobileMenu.classList.contains("hidden");
+            mobileMenu.classList.toggle("menu-enter", isOpen);
+            if (icon) icon.className = isOpen ? "fas fa-times text-lg" : "fas fa-bars text-lg";
+        }
+    }
+
+    function toggleDarkModeHeader() {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem('theme_mode', isDark ? 'dark' : 'light');
+        const cls = isDark ? 'fas fa-sun text-yellow-300 text-sm' : 'fas fa-moon text-sm';
+        $('#dark-mode-icon-header, #dark-mode-icon-mobile').attr('class', cls);
+    }
+
+    // ==========================================
+    // KONEKSI DATA ANGGOTA DARI ADMIN
+    // ==========================================
+    const CHAT_STORAGE_KEY = 'igi_private_chats_v1';
+
+    // Data cadangan jika file JSON admin / localStorage admin belum ada
+    const defaultMembersFallback = [
+        { id: '4201', nama: 'ARIS WISNU WARDANA', instansi: 'SMKN 1 TUBAN', foto: '' },
+        { id: '4210', nama: 'DANANG HIDAYATULLAH', instansi: 'MAK UI', foto: '' },
+        { id: '4211', nama: 'DANANG EKO PRANOWO', instansi: 'SMA N 2 SUKOREJO', foto: '' },
+        { id: '4212', nama: 'DANANG SETYA AJI', instansi: 'SMAN RUPIT', foto: '' },
+        { id: '4215', nama: 'RAMDANA', instansi: 'MA PP NURUL HAQ', foto: '' }
+    ];
+
+    let allMembers = [];
+    let chatsData = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY)) || {};
+    let activeMemberId = null;
+
+    // Normalisasi format field anggota agar cocok dengan berbagai nama kolom admin
+    function normalizeMember(raw, index) {
+        return {
+            id: String(raw.id || raw.no_anggota || raw.nia || raw.nip || ('m_' + index)),
+            nama: String(raw.nama || raw.name || raw.nama_lengkap || 'Tanpa Nama').toUpperCase(),
+            instansi: String(raw.instansi || raw.sekolah || raw.unit_kerja || raw.asal_sekolah || raw.wilayah || raw.jabatan || 'Anggota IGI Aktif'),
+            foto: raw.foto || raw.avatar || raw.photo || ''
+        };
+    }
+
+    async function loadAdminMembers() {
+        // 1. Cek data anggota yang tersimpan dari halaman admin di localStorage
+        const possibleKeys = ['data_anggota', 'anggota_igi', 'members', 'igi_members', 'admin_anggota'];
+        for (const key of possibleKeys) {
+            try {
+                const stored = localStorage.getItem(key);
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        allMembers = parsed.map(normalizeMember);
+                        return;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // 2. Cek file JSON data anggota di repositori
+        const possibleFiles = ['data_anggota.json', 'anggota.json', 'data/anggota.json', 'members.json'];
+        for (const file of possibleFiles) {
+            try {
+                const res = await fetch(file + '?v=' + Date.now());
+                if (res.ok) {
+                    const data = await res.json();
+                    const list = Array.isArray(data) ? data : (data.anggota || data.members || data.data || []);
+                    if (Array.isArray(list) && list.length > 0) {
+                        allMembers = list.map(normalizeMember);
+                        return;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // 3. Fallback contoh anggota agar fitur pencarian & chat tetap bisa langsung diuji
+        allMembers = defaultMembersFallback.slice();
+    }
+
+    function escapeHtml(text) {
+        return $('<div>').text(text).html();
+    }
+
+    function getAvatarHtml(member, sizeClass = 'w-10 h-10') {
+        if (member.foto) {
+            return `<img src="${escapeHtml(member.foto)}" alt="${escapeHtml(member.nama)}" class="${sizeClass} rounded-full object-cover border border-slate-200 bg-slate-100 shrink-0" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=&quot;${sizeClass} rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-500 shrink-0&quot;><i class=&quot;fas fa-user text-lg&quot;></i></div>'">`;
+        }
+        return `<div class="${sizeClass} rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-500 shrink-0"><i class="fas fa-user text-lg"></i></div>`;
+    }
+
+    function formatTimeNow() {
+        const now = new Date();
+        return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    function saveChatsData() {
+        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatsData));
+    }
+
+    // ==========================================
+    // RENDER DAFTAR PERCAKAPAN TERAKHIR
+    // ==========================================
+    function renderConversationList() {
+        const listEl = $('#conversation-list');
+        const emptyEl = $('#empty-inbox-state');
+        const badgeEl = $('#chat-count-badge');
+
+        const threads = Object.keys(chatsData)
+            .filter(id => chatsData[id] && chatsData[id].messages && chatsData[id].messages.length > 0)
+            .map(id => {
+                const thread = chatsData[id];
+                const lastMsg = thread.messages[thread.messages.length - 1];
+                return { id, member: thread.member, lastMsg, updatedAt: lastMsg.timestamp };
+            })
+            .sort((a, b) => b.updatedAt - a.updatedAt);
+
+        badgeEl.text(threads.length + ' Obrolan');
+
+        if (threads.length === 0) {
+            emptyEl.removeClass('hidden');
+            listEl.addClass('hidden').empty();
+            return;
+        }
+
+        emptyEl.addClass('hidden');
+        listEl.removeClass('hidden').empty();
+
+        threads.forEach(t => {
+            const m = t.member;
+            const prefix = t.lastMsg.sender === 'me' ? '<span class="text-blue-600 font-semibold">Anda: </span>' : '';
+            listEl.append(`
+                <div onclick="openChatRoom('${escapeHtml(m.id)}')" class="chat-item flex items-center gap-3.5 p-4 cursor-pointer">
+                    ${getAvatarHtml(m, 'w-11 h-11')}
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline gap-2 mb-0.5">
+                            <h4 class="font-extrabold text-xs sm:text-sm text-slate-800 truncate">${escapeHtml(m.nama)}</h4>
+                            <span class="text-[10px] text-slate-400 font-medium shrink-0">${t.lastMsg.time}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 truncate">${prefix}${escapeHtml(t.lastMsg.text)}</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-slate-300 text-xs shrink-0"></i>
+                </div>
+            `);
+        });
+    }
+
+    // ==========================================
+    // PENCARIAN ANGGOTA (MINIMAL 3 HURUF - GAMBAR 2)
+    // ==========================================
+    function renderSearchResults(query) {
+        const resultsContainer = $('#results-container');
+        const searchResults = $('#search-results');
+        const q = query.trim().toLowerCase();
+
+        if (q.length < 3) {
+            searchResults.addClass('hidden');
+            return;
+        }
+
+        const matches = allMembers.filter(m =>
+            m.nama.toLowerCase().includes(q) || m.instansi.toLowerCase().includes(q)
+        );
+
+        resultsContainer.empty();
+        if (matches.length === 0) {
+            resultsContainer.html('<div class="p-5 text-center text-xs text-slate-400 font-medium">Tidak ada anggota yang cocok dengan pencarian tersebut.</div>');
+        } else {
+            matches.slice(0, 30).forEach(m => {
+                resultsContainer.append(`
+                    <div onclick="openChatRoom('${escapeHtml(m.id)}')" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 transition-colors cursor-pointer">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${getAvatarHtml(m, 'w-10 h-10')}
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-xs text-slate-800 truncate uppercase">${escapeHtml(m.nama)}</div>
+                                <div class="text-[10px] text-slate-400 font-semibold truncate uppercase">${escapeHtml(m.instansi)}</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); openChatRoom('${escapeHtml(m.id)}')" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition active:scale-95 shrink-0">
+                            <i class="fas fa-paper-plane text-[10px]"></i> Chat
+                        </button>
+                    </div>
+                `);
+            });
+        }
+        searchResults.removeClass('hidden');
+    }
+
+    // ==========================================
+    // RUANG CHAT PRIBADI (GAMBAR 3)
+    // ==========================================
+    function openChatRoom(memberId) {
+        $('#search-results').addClass('hidden');
+        const member = allMembers.find(m => m.id === memberId) || (chatsData[memberId] && chatsData[memberId].member);
+        if (!member) return;
+
+        activeMemberId = memberId;
+        if (!chatsData[memberId]) {
+            chatsData[memberId] = { member, messages: [] };
+        }
+
+        // Perbarui URL query string (?id=...) tanpa reload halaman
+        const newUrl = window.location.pathname + '?id=' + encodeURIComponent(memberId);
+        window.history.replaceState({ memberId }, '', newUrl);
+
+        $('#chat-room-avatar').html(
+            member.foto
+                ? `<img src="${escapeHtml(member.foto)}" alt="${escapeHtml(member.nama)}" class="w-full h-full object-cover">`
+                : `<i class="fas fa-user text-slate-500 text-base"></i>`
+        );
+        $('#chat-room-name').text(member.nama);
+        $('#chat-room-sub').text('Anggota IGI Aktif');
+
+        renderChatMessages();
+        $('#chat-room-view').removeClass('hidden');
+        $('body').addClass('overflow-hidden');
+        setTimeout(() => $('#chat-message-input').focus(), 100);
+    }
+
+    function closeChatRoom() {
+        $('#chat-room-view').addClass('hidden');
+        $('body').removeClass('overflow-hidden');
+        activeMemberId = null;
+        window.history.replaceState({}, '', window.location.pathname);
+        renderConversationList();
+    }
+
+    function renderChatMessages() {
+        const body = $('#chat-room-body');
+        body.empty();
+
+        const thread = chatsData[activeMemberId];
+        if (!thread || thread.messages.length === 0) {
+            return;
+        }
+
+        thread.messages.forEach(msg => {
+            if (msg.sender === 'me') {
+                body.append(`
+                    <div class="flex justify-end animate-fade-in">
+                        <div class="max-w-[78%] bg-blue-600 text-white px-4 py-2.5 rounded-2xl rounded-br-sm shadow-sm">
+                            <p class="text-xs sm:text-sm leading-relaxed break-words">${escapeHtml(msg.text)}</p>
+                            <div class="flex items-center justify-end gap-1 mt-1 text-[9px] text-blue-100">
+                                <span>${msg.time}</span>
+                                <i class="fas fa-check-double"></i>
+                            </div>
+                        </div>
+                    </div>
+                `);
+            } else {
+                body.append(`
+                    <div class="flex justify-start animate-fade-in">
+                        <div class="bubble-other max-w-[78%] bg-white text-slate-800 border border-slate-200 px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm">
+                            <p class="text-xs sm:text-sm leading-relaxed break-words">${escapeHtml(msg.text)}</p>
+                            <div class="text-[9px] text-slate-400 mt-1 text-right">${msg.time}</div>
+                        </div>
+                    </div>
+                `);
+            }
+        });
+
+        body.scrollTop(body[0].scrollHeight);
+    }
+
+    function sendMessage() {
+        const input = $('#chat-message-input');
+        const text = input.val().trim();
+        if (!text || !activeMemberId) return;
+
+        chatsData[activeMemberId].messages.push({
+            sender: 'me',
+            text: text,
+            time: formatTimeNow(),
+            timestamp: Date.now()
+        });
+        saveChatsData();
+        input.val('');
+        renderChatMessages();
+        renderConversationList();
+    }
+
+    function clearCurrentChat() {
+        if (!activeMemberId) return;
+        if (!confirm('Hapus seluruh riwayat percakapan ini?')) return;
+        delete chatsData[activeMemberId];
+        saveChatsData();
+        closeChatRoom();
+    }
+
+    // ==========================================
+    // INISIALISASI HALAMAN
+    // ==========================================
+    $(document).ready(async function() {
+        if (document.body.classList.contains('dark-mode')) {
+            $('#dark-mode-icon-header, #dark-mode-icon-mobile').attr('class', 'fas fa-sun text-yellow-300 text-sm');
+        }
+
+        // Salin grid 20 modul fasilitas ke drawer mobile
+        const desktopGrid = $('#dropdownFasilitas .grid').html();
+        if (desktopGrid) $('#mobileFasilitasGrid').html(desktopGrid);
+
+        // Toggle notifikasi
+        $('#btn-notif-bell, #btn-notif-bell-mobile').on('click', function(e) {
+            e.stopPropagation();
+            $('#dropdown-notif').toggleClass('hidden');
+            $('#dropdownFasilitas, #dropdownProfile').addClass('hidden');
+            $('#iconFasilitas, #iconProfile').removeClass('rotate-180');
+        });
+
+        // Muat data anggota dari admin
+        await loadAdminMembers();
+        renderConversationList();
+
+        // Pencarian dengan jeda ringan, minimal 3 huruf
+        let searchTimer;
+        $('#search-input').on('keyup', function() {
+            clearTimeout(searchTimer);
+            const query = $(this).val();
+            if (query.trim().length < 3) {
+                $('#search-results').addClass('hidden');
+                return;
+            }
+            searchTimer = setTimeout(() => renderSearchResults(query), 200);
+        });
+
+        // Tutup dropdown saat klik di luar
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#search-input, #search-results').length) {
+                $('#search-results').addClass('hidden');
+            }
+            if (!$(e.target).closest('#dropdown-notif, #btn-notif-bell, #btn-notif-bell-mobile').length) {
+                $('#dropdown-notif').addClass('hidden');
+            }
+            if (!$(e.target).closest('#desktopMenuContainer').length) {
+                $('#dropdownFasilitas').addClass('hidden');
+                $('#iconFasilitas').removeClass('rotate-180');
+            }
+            if (!$(e.target).closest('#desktopProfileContainer').length) {
+                $('#dropdownProfile').addClass('hidden');
+                $('#iconProfile').removeClass('rotate-180');
+            }
+        });
+
+        // Jika URL langsung dibuka dengan ?id=..., buka ruang chat anggota tsb
+        const urlParams = new URLSearchParams(window.location.search);
+        const directId = urlParams.get('id');
+        if (directId) {
+            openChatRoom(directId);
+        }
+    });
+</script>
+</body>
+</html>
