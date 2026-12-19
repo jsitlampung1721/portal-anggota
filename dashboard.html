@@ -15,7 +15,7 @@
 
     <header class="sticky top-0 z-40 bg-gradient-to-r from-[#1c3d82] via-blue-700 to-blue-600 text-white shadow-lg">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <a href="portal.html" class="flex items-center gap-3">
+            <a href="index.html" class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow overflow-hidden shrink-0">
                     <img src="https://drive.google.com/thumbnail?id=1F7e5q5JbS2RkKS5Wdn2jJLq0qTeUITPv&sz=w256" alt="Logo" class="w-full h-full object-contain">
                 </div>
@@ -104,7 +104,7 @@
             let user = null;
             try { user = JSON.parse(localStorage.getItem('jsit_current_user')); } catch (e) {}
             if (!user) {
-                window.location.assign('portal.html');
+                window.location.assign('index.html');
                 return;
             }
             const initials = (user.nama || 'AG').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
@@ -140,7 +140,7 @@
         window.handleLogout = function() {
             localStorage.removeItem('jsit_role');
             localStorage.removeItem('jsit_current_user');
-            window.location.assign('portal.html');
+            window.location.assign('index.html');
         };
         window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
         window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); };
