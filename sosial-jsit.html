@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kabar Guru IGI</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+
+    <!-- Tailwind CSS CDN agar tampilan identik tanpa file CSS eksternal -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            font-size: 16px;
+            padding-bottom: 5.5rem !important;
+        }
+        /* Dukungan Mode Gelap */
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .bg-slate-50,
+        body.dark-mode .bg-slate-100 {
+            background-color: #0f172a !important;
+        }
+        body.dark-mode .border-slate-100,
+        body.dark-mode .border-slate-200 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .text-slate-800,
+        body.dark-mode .text-slate-700 {
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .text-slate-500,
+        body.dark-mode .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode .comment-bubble {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode input[type="text"],
+        body.dark-mode textarea {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn .3s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .post-content {
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            word-break: break-word !important;
+            white-space: pre-line;
+            max-width: 100%;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .menu-enter { animation: menuFade .2s ease-out forwards; transform-origin: top right; }
+        @keyframes menuFade {
+            from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes tuingHapus {
+            0% { transform: scale(1); opacity: 1; }
+            30% { transform: scale(1.03) rotate(1deg); }
+            100% { transform: scale(0.8); opacity: 0; }
+        }
+        .efek-hapus {
+            animation: tuingHapus .35s ease-in-out forwards;
+            pointer-events: none;
+        }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+        @media (max-width: 640px) {
+            .btn-aksi-text { font-size: 11px !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-24">
+
+<!-- Inisialisasi Instan Mode Gelap -->
+<script>
+    (function(){
+        const currentTheme = localStorage.getItem('theme_mode') || 'light';
+        if (currentTheme === 'dark') document.body.classList.add('dark-mode');
+    })();
+</script>
+
+<!-- HEADER -->
+<header class="fixed top-0 w-full z-[100] bg-blue-800 text-white shadow-lg py-2 px-4 border-b border-blue-700">
+    <div class="container mx-auto flex justify-between items-center max-w-7xl relative">
+
+        <div class="flex items-center gap-3">
+            <a href="dashboard.html" class="transition transform hover:scale-105">
+                <img src="logo.png" alt="Logo IGI" class="h-8 md:h-10 w-auto drop-shadow-md rounded-full bg-white p-0.5">
+            </a>
+            <div class="flex flex-col">
+                <h1 class="font-extrabold uppercase text-[11px] md:text-sm tracking-wide">Kabar Guru</h1>
+                <span class="text-[9px] text-blue-200 font-medium">Sistem Informasi Manajemen IGI</span>
+            </div>
+        </div>
+
+        <!-- Menu Desktop -->
+        <div class="hidden lg:flex items-center gap-4">
+            <div class="relative inline-block border-r border-blue-700 pr-4">
+                <button id="btn-notif-bell" class="relative focus:outline-none hover:text-blue-200 transition-colors mt-1" title="Notifikasi">
+                    <i class="fas fa-bell text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Dropdown Menu Fasilitas (20 Modul) -->
+            <div class="relative" id="desktopMenuContainer">
+                <button onclick="toggleFasilitasDropdown()" id="btnFasilitas" class="bg-blue-700 hover:bg-blue-600 py-2 px-4 rounded-xl flex items-center space-x-2 font-bold transition-all shadow-inner border border-blue-600 hover:border-blue-500 text-sm">
+                    <i class="fas fa-th-large text-blue-300"></i>
+                    <span>Menu Fasilitas</span>
+                    <i id="iconFasilitas" class="fas fa-chevron-down text-xs transition-transform duration-300 ml-1"></i>
+                </button>
+
+                <div id="dropdownFasilitas" class="hidden absolute right-0 mt-3 w-[420px] bg-white rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.3)] z-[150] border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-100 p-4 flex justify-between items-center">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Fasilitas Anggota IGI</h3>
+                        <span class="bg-blue-100 text-blue-700 text-[9px] font-black px-2 py-0.5 rounded-full">20 Modul</span>
+                    </div>
+
+                    <div class="p-5 grid grid-cols-4 gap-y-5 gap-x-2 max-h-[60vh] overflow-y-auto custom-scrollbar bg-white">
+                        <a href="https://gurupembelajar.igi.or.id" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 mb-2 group-hover:bg-indigo-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-chalkboard-teacher text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Guru Pembelajar</span>
+                        </a>
+                        <a href="kta.html" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 mb-2 group-hover:bg-blue-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-id-card text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Kartu Anggota</span>
+                        </a>
+                        <a href="https://s.igi.or.id/klaim.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-2 group-hover:bg-cyan-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-envelope-open-text text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Email &amp; Canva</span>
+                        </a>
+                        <a href="https://s.igi.or.id/catur/index.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-yellow-50 flex items-center justify-center text-yellow-600 mb-2 group-hover:bg-yellow-500 group-hover:text-white shadow-sm transition-all"><i class="fas fa-chess-knight text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Arena Catur</span>
+                        </a>
+                        <a href="https://share.gemini.google/9Z2nW17FZD9J" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 mb-2 group-hover:bg-purple-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-robot text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">AI Soal Gen</span>
+                        </a>
+                        <a href="https://s.igi.or.id/kelola_soal.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 mb-2 group-hover:bg-amber-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-tasks text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Kelola Soal</span>
+                        </a>
+                        <a href="https://s.igi.or.id/adv/index.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600 mb-2 group-hover:bg-red-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-shield-alt text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Advokasi Guru</span>
+                        </a>
+                        <a href="https://toko.igi.or.id" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2 group-hover:bg-emerald-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-store text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Toko IGI</span>
+                        </a>
+                        <a href="https://s.igi.or.id/shorturl.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-pink-50 flex items-center justify-center text-pink-600 mb-2 group-hover:bg-pink-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-link text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Short URL</span>
+                        </a>
+                        <a href="https://s.igi.or.id/twibbon.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 mb-2 group-hover:bg-teal-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-images text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Twibbon IGI</span>
+                        </a>
+                        <a href="https://s.igi.or.id/grup_igi.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500 mb-2 group-hover:bg-blue-500 group-hover:text-white shadow-sm transition-all"><i class="fas fa-share-alt text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Grup IGI</span>
+                        </a>
+                        <a href="https://s.igi.or.id/anggota_sedaerah.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 mb-2 group-hover:bg-violet-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-user-friends text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Sedaerah</span>
+                        </a>
+                        <a href="https://s.igi.or.id/anggota_seprovinsi.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 mb-2 group-hover:bg-violet-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-users text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Se-Provinsi</span>
+                        </a>
+                        <a href="https://s.igi.or.id/cloud/index.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 mb-2 group-hover:bg-indigo-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-cloud text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Word Cloud</span>
+                        </a>
+                        <a href="https://s.igi.or.id/portfolio.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 mb-2 group-hover:bg-rose-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-briefcase text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Portfolio</span>
+                        </a>
+                        <a href="https://s.igi.or.id/tambah_karya.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2 group-hover:bg-emerald-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-plus-circle text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Tambah Karya</span>
+                        </a>
+                        <a href="https://s.igi.or.id/subdomain.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-2 group-hover:bg-cyan-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-globe text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Sub Domain igi.my.id</span>
+                        </a>
+                        <a href="https://s.igi.or.id/alat/pdf.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600 mb-2 group-hover:bg-red-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-file-pdf text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">PDF Tools</span>
+                        </a>
+                        <a href="https://s.igi.or.id/prompt/" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 mb-2 group-hover:bg-indigo-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-robot text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">Gallery Prompt</span>
+                        </a>
+                        <a href="https://s.igi.or.id/qrcode.php" target="_blank" class="flex flex-col items-center text-center group transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-fuchsia-50 flex items-center justify-center text-fuchsia-600 mb-2 group-hover:bg-fuchsia-600 group-hover:text-white shadow-sm transition-all"><i class="fas fa-qrcode text-xl"></i></div>
+                            <span class="text-[9px] font-bold text-slate-700 leading-tight line-clamp-2 px-1">QR Generator</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toggle Dark Mode Desktop -->
+            <button id="dark-mode-toggle-header" onclick="toggleDarkModeHeader()" class="w-9 h-9 rounded-full bg-blue-900/30 hover:bg-blue-700/50 flex items-center justify-center text-white transition-all shadow border border-blue-700/30 focus:outline-none shrink-0" title="Ganti Mode Layar">
+                <i id="dark-mode-icon-header" class="fas fa-moon text-sm"></i>
+            </button>
+
+            <!-- Dropdown Profil Desktop -->
+            <div class="relative ml-1 pl-4 border-l border-blue-700" id="desktopProfileContainer">
+                <button onclick="toggleProfileDropdown()" class="flex items-center gap-2 hover:text-blue-200 transition-colors focus:outline-none">
+                    <img src="logo.png" alt="Profil" class="w-8 h-8 rounded-full border border-blue-400 object-cover bg-white">
+                    <i id="iconProfile" class="fas fa-chevron-down text-[10px] transition-transform duration-300"></i>
+                </button>
+                <div id="dropdownProfile" class="hidden absolute right-0 mt-4 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-[150] animate-fade-in">
+                    <div class="px-4 py-2 border-b border-slate-100 mb-1">
+                        <p class="text-xs font-bold text-slate-800 truncate" id="header-user-name">ANGGOTA IGI</p>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-widest">Anggota Aktif</p>
+                    </div>
+                    <a href="dashboard.html" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium transition-colors"><i class="fas fa-user-circle w-5 text-center text-slate-400"></i> Dashboard Profil</a>
+                    <div class="border-t border-slate-100 my-1"></div>
+                    <a href="index.html" class="block px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-bold transition-colors"><i class="fas fa-power-off w-5 text-center"></i> Keluar (Logout)</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div class="lg:hidden flex items-center gap-3">
+            <button id="dark-mode-toggle-mobile" onclick="toggleDarkModeHeader()" class="w-9 h-9 rounded-full bg-blue-900/30 hover:bg-blue-700/50 flex items-center justify-center text-white transition-all shadow border border-blue-700/30 focus:outline-none shrink-0" title="Ganti Mode Layar">
+                <i id="dark-mode-icon-mobile" class="fas fa-moon text-sm"></i>
+            </button>
+            <button id="btn-notif-bell-mobile" class="relative focus:outline-none hover:text-blue-200 transition-colors mt-1">
+                <i class="fas fa-bell text-xl"></i>
+            </button>
+            <button onclick="toggleMobileMenu()" class="bg-blue-700 hover:bg-blue-600 p-2 rounded-lg border border-blue-600 shadow-inner transition-colors focus:outline-none">
+                <i id="iconMobile" class="fas fa-bars text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Dropdown Notifikasi -->
+        <div id="dropdown-notif" class="hidden absolute top-full right-4 mt-2 w-80 max-w-[90vw] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-[200] animate-fade-in">
+            <div class="px-5 py-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                <span class="text-slate-800 font-extrabold text-xs uppercase tracking-wider">Notifikasi</span>
+                <span class="text-[10px] text-blue-600 font-bold bg-blue-50 px-2 py-1 rounded">Terbaru</span>
+            </div>
+            <div class="p-6 text-center">
+                <i class="fas fa-bell-slash text-3xl text-slate-200 mb-2 block"></i>
+                <p class="text-xs text-slate-400 font-medium">Belum ada notifikasi baru.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drawer Mobile (Menu Fasilitas) -->
+    <div id="mobileMenu" class="hidden absolute top-full left-0 w-full bg-white border-b border-slate-200 shadow-2xl overflow-hidden z-[140]">
+        <div class="bg-slate-50 p-4 border-b border-slate-100 flex items-center gap-3">
+            <img src="logo.png" class="w-10 h-10 rounded-full border border-slate-300 object-cover bg-white">
+            <div>
+                <div class="font-bold text-slate-800 text-sm" id="mobile-user-name">ANGGOTA IGI</div>
+                <div class="text-[10px] font-bold text-blue-600 uppercase tracking-widest mt-0.5">Fasilitas Anggota (20 Modul)</div>
+            </div>
+        </div>
+        <div class="p-5 grid grid-cols-4 gap-y-6 gap-x-2 max-h-[55vh] overflow-y-auto custom-scrollbar" id="mobileFasilitasGrid"></div>
+        <div class="p-4 border-t border-slate-100 bg-white flex gap-3">
+            <a href="dashboard.html" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl flex items-center justify-center text-xs font-bold transition-colors shadow-sm">
+                <i class="fas fa-user-circle mr-2"></i> Profil
+            </a>
+            <a href="index.html" class="flex-1 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white py-3 rounded-xl flex items-center justify-center text-xs font-bold transition-colors shadow-sm">
+                <i class="fas fa-power-off mr-2"></i> Keluar
+            </a>
+        </div>
+    </div>
+</header>
+
+<div class="h-[76px] md:h-[88px]"></div>
+
+<!-- KONTEN UTAMA -->
+<main class="container mx-auto max-w-2xl px-4 pt-4 pb-12">
+
+    <!-- Kolom Pencarian -->
+    <div class="relative mb-6 animate-fade-in">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <i class="fas fa-search text-slate-400"></i>
+        </div>
+        <input type="text" id="search-post-input"
+               class="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl shadow-sm text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+               placeholder="Cari info, nama guru, atau topik di Kabar Guru...">
+    </div>
+
+    <!-- Kotak Buat Postingan Baru -->
+    <div class="bg-white rounded-2xl shadow-sm p-5 mb-6 border border-slate-200 animate-fade-in">
+        <form id="form-posting">
+            <div class="flex items-start gap-3">
+                <img src="logo.png" alt="Profil" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-slate-200 shadow-sm object-cover mt-0.5 shrink-0 bg-white">
+                <div class="flex-1 min-w-0">
+                    <textarea id="main-input"
+                              class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-blue-400 text-slate-700 text-sm px-4 py-3 rounded-2xl resize-none overflow-hidden transition-all outline-none"
+                              rows="1"
+                              placeholder="Bagikan informasi, berita, atau keluh kesah Anda hari ini..."></textarea>
+
+                    <!-- Action Bar Sisipkan Foto -->
+                    <div class="flex items-center justify-between mt-2.5">
+                        <div class="flex items-center gap-2">
+                            <input type="file" id="upload_post_images" accept="image/*" multiple class="hidden">
+                            <button type="button" id="btn-trigger-upload" class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-blue-50 hover:text-blue-600 border border-slate-200 hover:border-blue-200 text-slate-600 rounded-xl text-xs font-bold transition-all cursor-pointer">
+                                <i class="fas fa-camera text-slate-400 text-sm"></i> Sisipkan Foto
+                            </button>
+                        </div>
+                        <span id="upload-status-label" class="text-[10px] font-bold text-blue-500 italic hidden"></span>
+                    </div>
+
+                    <!-- Preview Grid Foto yang Dipilih -->
+                    <div id="uploaded-images-preview-grid" class="hidden flex flex-wrap gap-2 mt-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-200"></div>
+                </div>
+                <button type="submit" id="btn-submit-post" class="mt-0.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-md shadow-blue-600/30 transition shrink-0" title="Kirim Postingan">
+                    <i class="fas fa-paper-plane text-sm"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Daftar Postingan Grup -->
+    <div id="post-data" class="space-y-5"></div>
+</main>
+
+<!-- FOOTER NAVIGASI BAWAH -->
+<footer class="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 shadow-[0_-10px_20px_rgba(0,0,0,0.03)] z-[100] pb-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+        <a href="sosial-jsit.html" class="flex flex-col items-center justify-center transition-colors relative text-blue-600">
+            <div class="absolute -top-1 w-8 h-1 bg-blue-600 rounded-b-md"></div>
+            <i class="fas fa-users text-xl mb-0.5"></i>
+            <span class="text-[9px] font-extrabold">Kabar</span>
+        </a>
+        <a href="inbox.html" class="flex flex-col items-center justify-center transition-colors relative text-slate-400 hover:text-blue-500">
+            <i class="fas fa-comment-dots text-lg mb-1"></i>
+            <span class="text-[9px] font-bold">Pesan</span>
+        </a>
+        <a href="kta.html" class="flex flex-col items-center justify-center transition-all relative group">
+            <div class="bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg shadow-blue-600/40 -mt-6 mb-1 group-hover:scale-110 transition-transform border-[3px] border-white">
+                <i class="fas fa-id-card text-xl"></i>
+            </div>
+            <span class="text-[9px] font-extrabold text-blue-600 leading-none">KTA</span>
+        </a>
+        <a href="portal-agenda.html" class="flex flex-col items-center justify-center transition-colors relative text-slate-400 hover:text-blue-500">
+            <i class="fas fa-calendar-alt text-lg mb-1"></i>
+            <span class="text-[9px] font-bold">Agenda</span>
+        </a>
+        <a href="dashboard.html" class="flex flex-col items-center justify-center transition-colors relative text-slate-400 hover:text-blue-500">
+            <i class="fas fa-user-circle text-lg mb-1"></i>
+            <span class="text-[9px] font-bold">Profil</span>
+        </a>
+    </div>
+</footer>
+
+<!-- Modal Preview Foto Penuh -->
+<div id="image-lightbox" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-[300] flex items-center justify-center p-4" onclick="closeLightbox()">
+    <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"><i class="fas fa-times"></i></button>
+    <img id="lightbox-img" src="" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" onclick="event.stopPropagation()">
+</div>
+
+<script>
+    // ==========================================
+    // TOGGLE DROPDOWN HEADER & DARK MODE
+    // ==========================================
+    function toggleFasilitasDropdown() {
+        const dropdown = document.getElementById("dropdownFasilitas");
+        const icon = document.getElementById("iconFasilitas");
+        $('#dropdownProfile, #dropdown-notif').addClass("hidden");
+        $('#iconProfile').removeClass("rotate-180");
+
+        if (dropdown) {
+            dropdown.classList.toggle("hidden");
+            const isOpen = !dropdown.classList.contains("hidden");
+            dropdown.classList.toggle("menu-enter", isOpen);
+            if (icon) icon.classList.toggle("rotate-180", isOpen);
+        }
+    }
+
+    function toggleProfileDropdown() {
+        const dropdown = document.getElementById("dropdownProfile");
+        const icon = document.getElementById("iconProfile");
+        $('#dropdownFasilitas, #dropdown-notif').addClass("hidden");
+        $('#iconFasilitas').removeClass("rotate-180");
+
+        if (dropdown) {
+            dropdown.classList.toggle("hidden");
+            const isOpen = !dropdown.classList.contains("hidden");
+            dropdown.classList.toggle("menu-enter", isOpen);
+            if (icon) icon.classList.toggle("rotate-180", isOpen);
+        }
+    }
+
+    function toggleMobileMenu() {
+        const mobileMenu = document.getElementById("mobileMenu");
+        const icon = document.getElementById("iconMobile");
+        $('#dropdown-notif').addClass('hidden');
+        if (mobileMenu) {
+            mobileMenu.classList.toggle("hidden");
+            const isOpen = !mobileMenu.classList.contains("hidden");
+            mobileMenu.classList.toggle("menu-enter", isOpen);
+            if (icon) icon.className = isOpen ? "fas fa-times text-lg" : "fas fa-bars text-lg";
+        }
+    }
+
+    function toggleDarkModeHeader() {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem('theme_mode', isDark ? 'dark' : 'light');
+        const cls = isDark ? 'fas fa-sun text-yellow-300 text-sm' : 'fas fa-moon text-sm';
+        $('#dark-mode-icon-header, #dark-mode-icon-mobile').attr('class', cls);
+    }
+
+    function openLightbox(src) {
+        $('#lightbox-img').attr('src', src);
+        $('#image-lightbox').removeClass('hidden');
+    }
+    function closeLightbox() {
+        $('#image-lightbox').addClass('hidden');
+    }
+
+    // ==========================================
+    // DATA POSTINGAN, SUKA & KOMENTAR (localStorage)
+    // ==========================================
+    const STORAGE_KEY = 'igi_kabar_posts_v1';
+    const CURRENT_USER = localStorage.getItem('igi_user_nama') || 'ANGGOTA IGI';
+    const CURRENT_WILAYAH = localStorage.getItem('igi_user_wilayah') || 'PROV. LAMPUNG';
+
+    const initialPosts = [
+        {
+            id: 'p1',
+            author: 'RIDWAN',
+            authorId: 'u_ridwan',
+            wilayah: 'KAB. BOGOR, PROV. JAWA BARAT',
+            time: '18 Des · 20:24',
+            content: 'Apa sih kriteria Penerima Anugerah Guru Indonesia, tidak jelas banget tidak ada informasi awal via email atau wa, yang berkarya jelas hanya beberapa orang yang dipanggil, ada apa dengan IGI?',
+            images: [],
+            likes: 1,
+            likedByMe: false,
+            isMine: false,
+            comments: [
+                {
+                    id: 'c1',
+                    author: 'AMIN MUNGAMAR',
+                    verified: true,
+                    content: 'Pengumuman AGI 2026 telah disampaikan secara terbuka untuk seluruh anggota melalui website dan media sosial resmi JSIT Pusat sebelum batas akhir 4 November 2026. Adapun kriteria penerimanya adalah anggota yang mendaftar resmi, memenuhi 2 syarat wajib (mengunggah Produk Inovasi Pembelajaran dan Video Praktik Baik di portal SIM IGI s.igi.or.id/karya), serta lolos proses kurasi tim. Setelah mengisi formulir pendaftaran dengan melampirkan karya dari SIM IGI, masing-masing peserta juga memaparkan karyanya dalam rangkaian webinar selama 17 hari yang ditayangkan secara langsung (live) setiap malam di YouTube resmi IGI.',
+                    time: '19 dec, 02:43',
+                    isMine: false
+                }
+            ]
+        },
+        {
+            id: 'p2',
+            author: 'EGA PERMANA',
+            authorId: 'u_ega',
+            wilayah: 'KAB. BANDUNG BARAT, PROV. JAWA BARAT',
+            time: '17 Des · 22:33',
+            content: 'Selamat malam. Perkenalkan, saya Ega dari Kabupaten Bandung Barat. Terima kasih sebesar-besarnya kepada IGI atas fasilitas subdomain gratis eqa.igi.my.id. Ruang baru ini saya niatkan untuk berbagi media ajar dan praktik baik bersama rekan guru se-Indonesia.',
+            images: [],
+            likes: 3,
+            likedByMe: false,
+            isMine: false,
+            comments: [
+                {
+                    id: 'c2',
+                    author: 'SITI RAHMAWATI',
+                    verified: false,
+                    content: 'Salam kenal Pak Ega! Keren sekali, semoga subdomainnya bermanfaat untuk dunia pendidikan.',
+                    time: '18 dec, 07:15',
+                    isMine: false
+                }
+            ]
+        }
+    ];
+
+    let posts = [];
+    let openCommentBoxes = new Set();
+    let pendingImages = [];
+
+    function loadPosts() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                posts = JSON.parse(saved);
+                if (!Array.isArray(posts) || posts.length === 0) posts = initialPosts.slice();
+            } else {
+                posts = initialPosts.slice();
+            }
+        } catch (e) {
+            posts = initialPosts.slice();
+        }
+    }
+
+    function savePosts() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    }
+
+    function escapeHtml(text) {
+        return $('<div>').text(text).html();
+    }
+
+    function getShortTimeNow() {
+        const now = new Date();
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        return `${now.getDate()} ${months[now.getMonth()]} · ${hh}:${mm}`;
+    }
+
+    function getCommentTimeNow() {
+        const now = new Date();
+        const months = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agu', 'sep', 'okt', 'nov', 'des'];
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        return `${now.getDate()} ${months[now.getMonth()]}, ${hh}:${mm}`;
+    }
+
+    // Render seluruh postingan sesuai kata kunci pencarian
+    function renderPosts() {
+        const container = $('#post-data');
+        const query = ($('#search-post-input').val() || '').trim().toLowerCase();
+        container.empty();
+
+        const filtered = posts.filter(p => {
+            if (!query) return true;
+            return p.author.toLowerCase().includes(query) ||
+                   p.wilayah.toLowerCase().includes(query) ||
+                   p.content.toLowerCase().includes(query) ||
+                   p.comments.some(c => c.content.toLowerCase().includes(query) || c.author.toLowerCase().includes(query));
+        });
+
+        if (filtered.length === 0) {
+            container.html(`
+                <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                    <i class="fas fa-search text-4xl text-slate-300 mb-3 block"></i>
+                    <p class="text-slate-500 text-sm font-semibold">Postingan tidak ditemukan.</p>
+                </div>
+            `);
+            return;
+        }
+
+        filtered.forEach(post => {
+            const isLiked = !!post.likedByMe;
+            const isOpen = openCommentBoxes.has(post.id);
+
+            // Grid foto jika ada
+            let imagesHtml = '';
+            if (post.images && post.images.length > 0) {
+                const gridCols = post.images.length === 1 ? 'grid-cols-1' : 'grid-cols-2';
+                imagesHtml = `<div class="grid ${gridCols} gap-2 mt-3">` +
+                    post.images.map(src => `
+                        <img src="${src}" alt="Foto postingan" onclick="openLightbox('${src}')"
+                             class="w-full ${post.images.length === 1 ? 'max-h-[420px]' : 'h-48'} object-cover rounded-xl border border-slate-200 cursor-zoom-in hover:opacity-95 transition">
+                    `).join('') +
+                `</div>`;
+            }
+
+            // Render komentar (Identik Gambar 2)
+            let commentsListHtml = '';
+            if (post.comments && post.comments.length > 0) {
+                commentsListHtml = post.comments.map(c => `
+                    <div id="comment-${c.id}" class="flex items-start gap-2.5 animate-fade-in">
+                        <div class="w-8 h-8 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-500 shrink-0 mt-0.5 overflow-hidden">
+                            <img src="logo.png" alt="${escapeHtml(c.author)}" class="w-full h-full object-cover bg-white">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="comment-bubble bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="font-extrabold text-[11px] text-blue-700 uppercase flex items-center gap-1">
+                                        ${escapeHtml(c.author)}
+                                        ${c.verified ? '<i class="fas fa-check-circle text-blue-500 text-[11px]" title="Terverifikasi"></i>' : ''}
+                                    </span>
+                                    ${c.isMine ? `<button type="button" onclick="deleteComment('${post.id}', '${c.id}')" class="text-slate-400 hover:text-rose-500 text-[10px]" title="Hapus komentar"><i class="fas fa-trash-alt"></i></button>` : ''}
+                                </div>
+                                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed break-words">${escapeHtml(c.content)}</p>
+                            </div>
+                            <span class="block text-[10px] text-slate-400 font-medium mt-1 ml-2">${escapeHtml(c.time)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                commentsListHtml = `<p class="text-center text-xs text-slate-400 py-3">Belum ada komentar. Jadilah yang pertama menanggapi!</p>`;
+            }
+
+            const postHtml = `
+                <article id="post-${post.id}" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 animate-fade-in">
+                    <!-- Header Postingan -->
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="logo.png" alt="${escapeHtml(post.author)}" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-slate-200 object-cover bg-white shrink-0">
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-xs sm:text-sm text-slate-800 uppercase truncate">${escapeHtml(post.author)}</h3>
+                                <p class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wide flex flex-wrap items-center gap-1.5 mt-0.5">
+                                    <span>${escapeHtml(post.wilayah)}</span>
+                                    <span class="text-slate-300">•</span>
+                                    <span class="font-medium normal-case"><i class="far fa-clock mr-0.5"></i> ${escapeHtml(post.time)}</span>
+                                </p>
+                            </div>
+                        </div>
+                        ${post.isMine ? `
+                            <button type="button" onclick="deletePost('${post.id}')" class="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 flex items-center justify-center transition shrink-0" title="Hapus Postingan">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <!-- Isi Postingan -->
+                    <div class="post-content text-sm text-slate-700 leading-relaxed">${escapeHtml(post.content)}</div>
+                    ${imagesHtml}
+
+                    <!-- Bar Aksi: Suka | Pesan | Komentar (Gambar 1) -->
+                    <div class="mt-4 bg-slate-50 border border-slate-100 rounded-xl grid grid-cols-3 divide-x divide-slate-200/70 py-2">
+                        <button type="button" onclick="toggleLike('${post.id}')"
+                                class="flex items-center justify-center gap-1.5 py-1 text-xs font-bold transition active:scale-95 ${isLiked ? 'text-blue-600' : 'text-slate-600 hover:text-blue-600'}">
+                            <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up text-sm"></i>
+                            <span class="btn-aksi-text">Suka</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${isLiked ? 'bg-blue-100 text-blue-700' : 'bg-blue-50 text-blue-600'}">${post.likes}</span>
+                        </button>
+
+                        <a href="inbox.html?id=${encodeURIComponent(post.authorId || post.id)}"
+                           class="flex items-center justify-center gap-1.5 py-1 text-xs font-bold text-slate-600 hover:text-blue-600 transition active:scale-95">
+                            <i class="far fa-paper-plane text-sm"></i>
+                            <span class="btn-aksi-text">Pesan</span>
+                        </a>
+
+                        <button type="button" onclick="toggleComments('${post.id}')"
+                                class="flex items-center justify-center gap-1.5 py-1 text-xs font-bold transition active:scale-95 ${isOpen ? 'text-blue-600' : 'text-slate-600 hover:text-blue-600'}">
+                            <i class="${isOpen ? 'fas' : 'far'} fa-comment-dots text-sm"></i>
+                            <span class="btn-aksi-text">Komentar</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-full font-extrabold bg-slate-200/70 text-slate-600">${post.comments.length}</span>
+                        </button>
+                    </div>
+
+                    <!-- Box Daftar Komentar & Form Balasan (Gambar 2) -->
+                    <div id="box-komentar-${post.id}" class="${isOpen ? '' : 'hidden'} mt-4 pt-4 border-t border-slate-100">
+                        <div class="space-y-3.5 mb-4">
+                            ${commentsListHtml}
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                            <input type="text" id="input-komentar-${post.id}"
+                                   placeholder="Tulis tanggapan positif Anda..."
+                                   class="flex-1 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-400/30 rounded-full px-4 py-2.5 text-xs sm:text-sm outline-none transition"
+                                   onkeypress="if(event.key === 'Enter'){ event.preventDefault(); submitComment('${post.id}'); }">
+                            <button type="button" onclick="submitComment('${post.id}')"
+                                    class="w-10 h-10 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white flex items-center justify-center shadow-md shadow-blue-600/30 transition shrink-0" title="Kirim Komentar">
+                                <i class="fas fa-paper-plane text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+            container.append(postHtml);
+        });
+    }
+
+    // ==========================================
+    // AKSI SUKA, KOMENTAR, HAPUS POSTINGAN
+    // ==========================================
+    function toggleLike(postId) {
+        const post = posts.find(p => p.id === postId);
+        if (!post) return;
+        post.likedByMe = !post.likedByMe;
+        post.likes = Math.max(0, (post.likes || 0) + (post.likedByMe ? 1 : -1));
+        savePosts();
+        renderPosts();
+    }
+
+    function toggleComments(postId) {
+        if (openCommentBoxes.has(postId)) {
+            openCommentBoxes.delete(postId);
+        } else {
+            openCommentBoxes.add(postId);
+        }
+        renderPosts();
+        if (openCommentBoxes.has(postId)) {
+            setTimeout(() => $('#input-komentar-' + postId).focus(), 100);
+        }
+    }
+
+    function submitComment(postId) {
+        const input = $('#input-komentar-' + postId);
+        const text = (input.val() || '').trim();
+        if (!text) return;
+
+        const post = posts.find(p => p.id === postId);
+        if (!post) return;
+
+        post.comments.push({
+            id: 'c_' + Date.now(),
+            author: CURRENT_USER,
+            verified: false,
+            content: text,
+            time: getCommentTimeNow(),
+            isMine: true
+        });
+        openCommentBoxes.add(postId);
+        savePosts();
+        renderPosts();
+    }
+
+    function deleteComment(postId, commentId) {
+        if (!confirm('Hapus komentar ini?')) return;
+        const post = posts.find(p => p.id === postId);
+        if (!post) return;
+        post.comments = post.comments.filter(c => c.id !== commentId);
+        savePosts();
+        renderPosts();
+    }
+
+    function deletePost(postId) {
+        if (!confirm('Hapus postingan ini secara permanen?')) return;
+        const el = $('#post-' + postId);
+        el.addClass('efek-hapus');
+        setTimeout(() => {
+            posts = posts.filter(p => p.id !== postId);
+            savePosts();
+            renderPosts();
+        }, 320);
+    }
+
+    // Preview Foto Sebelum Dikirim
+    function renderPendingImages() {
+        const grid = $('#uploaded-images-preview-grid');
+        if (pendingImages.length === 0) {
+            grid.addClass('hidden').empty();
+            return;
+        }
+        grid.removeClass('hidden').empty();
+        pendingImages.forEach((src, i) => {
+            grid.append(`
+                <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+                    <img src="${src}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removePendingImage(${i})" class="absolute top-0.5 right-0.5 bg-slate-900/70 hover:bg-rose-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-[9px]"><i class="fas fa-times"></i></button>
+                </div>
+            `);
+        });
+    }
+
+    function removePendingImage(index) {
+        pendingImages.splice(index, 1);
+        renderPendingImages();
+    }
+
+    // ==========================================
+    // INISIALISASI HALAMAN
+    // ==========================================
+    $(document).ready(function() {
+        $('#header-user-name, #mobile-user-name').text(CURRENT_USER);
+
+        if (document.body.classList.contains('dark-mode')) {
+            $('#dark-mode-icon-header, #dark-mode-icon-mobile').attr('class', 'fas fa-sun text-yellow-300 text-sm');
+        }
+
+        // Salin grid 20 modul fasilitas ke drawer mobile
+        const desktopGrid = $('#dropdownFasilitas .grid').html();
+        if (desktopGrid) $('#mobileFasilitasGrid').html(desktopGrid);
+
+        // Toggle notifikasi
+        $('#btn-notif-bell, #btn-notif-bell-mobile').on('click', function(e) {
+            e.stopPropagation();
+            $('#dropdown-notif').toggleClass('hidden');
+            $('#dropdownFasilitas, #dropdownProfile').addClass('hidden');
+            $('#iconFasilitas, #iconProfile').removeClass('rotate-180');
+        });
+
+        // Tutup dropdown saat klik di luar
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#dropdown-notif, #btn-notif-bell, #btn-notif-bell-mobile').length) {
+                $('#dropdown-notif').addClass('hidden');
+            }
+            if (!$(e.target).closest('#desktopMenuContainer').length) {
+                $('#dropdownFasilitas').addClass('hidden');
+                $('#iconFasilitas').removeClass('rotate-180');
+            }
+            if (!$(e.target).closest('#desktopProfileContainer').length) {
+                $('#dropdownProfile').addClass('hidden');
+                $('#iconProfile').removeClass('rotate-180');
+            }
+        });
+
+        // Auto-expand textarea
+        $('#main-input').on('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // Pilih foto dari perangkat (diubah ke Data URL agar bisa tersimpan lokal)
+        $('#btn-trigger-upload').on('click', () => $('#upload_post_images').click());
+        $('#upload_post_images').on('change', function() {
+            const files = Array.from(this.files || []);
+            if (!files.length) return;
+            const status = $('#upload-status-label').removeClass('hidden').text('Memuat foto...');
+
+            let loaded = 0;
+            files.forEach(file => {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert(`Foto "${file.name}" melebihi batas 2MB.`);
+                    loaded++;
+                    if (loaded === files.length) status.addClass('hidden');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    pendingImages.push(ev.target.result);
+                    renderPendingImages();
+                    loaded++;
+                    if (loaded === files.length) status.addClass('hidden');
+                };
+                reader.readAsDataURL(file);
+            });
+            $(this).val('');
+        });
+
+        // Submit postingan baru
+        $('#form-posting').on('submit', function(e) {
+            e.preventDefault();
+            const text = ($('#main-input').val() || '').trim();
+            if (!text && pendingImages.length === 0) return;
+
+            const newPost = {
+                id: 'p_' + Date.now(),
+                author: CURRENT_USER,
+                authorId: 'me',
+                wilayah: CURRENT_WILAYAH,
+                time: getShortTimeNow(),
+                content: text,
+                images: pendingImages.slice(),
+                likes: 0,
+                likedByMe: false,
+                isMine: true,
+                comments: []
+            };
+            posts.unshift(newPost);
+            savePosts();
+
+            $('#main-input').val('').css('height', 'auto');
+            pendingImages = [];
+            renderPendingImages();
+            renderPosts();
+        });
+
+        // Pencarian real-time
+        let searchTimer;
+        $('#search-post-input').on('keyup', function() {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(renderPosts, 200);
+        });
+
+        loadPosts();
+        renderPosts();
+    });
+</script>
+</body>
+</html>
