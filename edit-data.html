@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Profil Anggota - JSIT Lampung</title>
+    <link rel="icon" type="image/png" href="Logo JSIT Lampung.png">
+    <link rel="apple-touch-icon" href="Logo JSIT Lampung.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; padding-top: 76px; }
+        #nama_anggota { text-transform: uppercase; }
+        .form-input { width: 100%; padding: 0.72rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; outline: none; transition: all 0.2s; background-color: #fff; font-size: 0.875rem; color: #1f2937; }
+        .form-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+        label { display: block; font-size: 0.8rem; font-weight: 600; color: #374151; margin-bottom: 0.35rem; }
+        .section-card { background: white; border-radius: 1rem; box-shadow: 0 4px 12px -2px rgba(0,0,0,0.06); border: 1px solid #e5e7eb; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .head-title { font-size: 1.125rem; font-weight: 700; color: #111827; border-left: 4px solid #1e40af; padding-left: 0.875rem; margin-bottom: 1.25rem; }
+        #img-preview { transition: transform 0.3s; }
+        #img-preview:hover { transform: scale(1.05); }
+        .img-container { width: 100%; max-height: 380px; background-color: #f3f4f6; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .img-container img { max-width: 100%; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<!-- HEADER -->
+<header class="fixed top-0 w-full z-50 bg-blue-800 text-white shadow-lg">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center max-w-5xl">
+        <div class="flex items-center space-x-3">
+            <img src="Logo JSIT Lampung.png" alt="Logo JSIT" class="h-9 w-auto rounded-full bg-white p-0.5 object-contain" onerror="this.style.display='none'">
+            <h1 class="text-base sm:text-xl font-bold truncate">Update Profil Anggota</h1>
+        </div>
+        <a href="dashboard.html" class="bg-blue-600 hover:bg-blue-700 py-2 px-4 rounded-lg flex items-center space-x-2 text-sm font-semibold transition">
+            <i class="fas fa-arrow-left"></i> <span>Kembali</span>
+        </a>
+    </div>
+</header>
+
+<main class="container mx-auto px-4 py-6 max-w-4xl">
+
+    <form id="mainForm" onsubmit="saveBiodata(event)">
+        <input type="hidden" name="foto_base64" id="foto_base64">
+
+        <!-- BAGIAN 1: FOTO & DATA IDENTITAS PRIBADI -->
+        <div class="section-card">
+            <div class="flex flex-col items-center mb-8">
+                <div class="relative group">
+                    <div class="overflow-hidden w-32 h-32 rounded-full border-4 border-white shadow-xl bg-gray-100 flex items-center justify-center">
+                        <img id="img-preview" src="Logo JSIT Lampung.png" alt="Foto Profil" class="w-full h-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=Anggota+JSIT&background=1e40af&color=fff&size=200'">
+                    </div>
+                    <label for="foto" class="absolute bottom-0 right-0 bg-blue-600 text-white w-9 h-9 rounded-full cursor-pointer shadow-lg hover:bg-blue-700 transition flex items-center justify-center" title="Ganti Foto Profil">
+                        <i class="fas fa-camera text-sm"></i>
+                    </label>
+                    <input type="file" id="foto" name="foto" class="hidden" accept="image/jpeg, image/png, image/webp">
+                </div>
+                <h3 id="display-nama" class="mt-4 text-xl font-bold text-gray-800 uppercase">ANGGOTA JSIT</h3>
+                <span id="display-npa" class="text-blue-600 font-bold text-sm font-mono">-</span>
+                <p id="upload-status" class="text-xs text-green-600 mt-2 font-semibold hidden"><i class="fas fa-check-circle mr-1"></i> Foto siap disimpan bersama data profil</p>
+            </div>
+
+            <h2 class="head-title">Data Identitas Pribadi</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="md:col-span-2">
+                    <label for="no_ktp">NO KTP *</label>
+                    <input type="text" id="no_ktp" name="no_ktp" required maxlength="16" pattern="\d{16}" class="form-input" placeholder="Contoh: 1871012345678901">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="nama_anggota">Nama Lengkap (Tanpa Gelar & Koma) *</label>
+                    <input type="text" id="nama_anggota" name="nama_anggota" required class="form-input" placeholder="HURUF KAPITAL">
+                </div>
+
+                <div>
+                    <label for="gelar_depan">Gelar Depan</label>
+                    <input type="text" id="gelar_depan" name="gelar_depan" class="form-input" placeholder="Dr.">
+                </div>
+                <div>
+                    <label for="gelar_belakang">Gelar Belakang</label>
+                    <input type="text" id="gelar_belakang" name="gelar_belakang" class="form-input" placeholder="S.Pd, M.Pd">
+                </div>
+
+                <div>
+                    <label for="pendidikan">Pendidikan Terakhir *</label>
+                    <select id="pendidikan" name="pendidikan" required class="form-input">
+                        <option value="">Pilih Pendidikan</option>
+                        <option value="SLTA">SLTA</option>
+                        <option value="D1">D1</option>
+                        <option value="D2">D2</option>
+                        <option value="D3">D3</option>
+                        <option value="S1">S1</option>
+                        <option value="S2">S2</option>
+                        <option value="S3">S3</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="jenis_kelamin">Jenis Kelamin</label>
+                    <select id="jenis_kelamin" name="jenis_kelamin" class="form-input">
+                        <option value="L">Laki-laki</option>
+                        <option value="P">Perempuan</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="gol_darah">Golongan Darah</label>
+                    <select id="gol_darah" name="gol_darah" class="form-input">
+                        <option value="">Pilih</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="AB">AB</option>
+                        <option value="O">O</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="tempat_lahir">Tempat Lahir</label>
+                    <input type="text" id="tempat_lahir" name="tempat_lahir" class="form-input" placeholder="Kota lahir">
+                </div>
+
+                <div>
+                    <label for="tanggal_lahir">Tanggal Lahir *</label>
+                    <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="form-input" required>
+                </div>
+
+                <div>
+                    <label for="email_anggota">Email Utama *</label>
+                    <input type="email" id="email_anggota" name="email_anggota" class="form-input" required>
+                </div>
+
+                <div>
+                    <label for="telepon_handphone">No. WhatsApp *</label>
+                    <input type="text" id="telepon_handphone" name="telepon_handphone" class="form-input" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- BAGIAN 2: ALAMAT DOMISILI RUMAH -->
+        <div class="section-card">
+            <h2 class="head-title">Alamat Domisili Rumah</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="md:col-span-2">
+                    <label for="alamat_rumah">Alamat Rumah Lengkap</label>
+                    <textarea id="alamat_rumah" name="alamat_rumah" rows="2" class="form-input" placeholder="Jalan, RT/RW, Kelurahan, Kecamatan..."></textarea>
+                </div>
+                <div>
+                    <label for="id_propinsi_rumah">Provinsi</label>
+                    <select id="id_propinsi_rumah" name="id_propinsi_rumah" class="form-input">
+                        <option value="">Pilih Provinsi</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="id_kabupaten_rumah">Kabupaten/Kota</label>
+                    <select id="id_kabupaten_rumah" name="id_kabupaten_rumah" class="form-input">
+                        <option value="">Pilih Kabupaten/Kota</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- BAGIAN 3: DATA PROFESIONAL -->
+        <div class="section-card">
+            <h2 class="head-title">Data Profesional</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="id_pekerjaan">Pekerjaan</label>
+                    <select id="id_pekerjaan" name="id_pekerjaan" class="form-input">
+                        <option value="GURU">GURU</option>
+                        <option value="DOSEN">DOSEN</option>
+                        <option value="FASILITATOR">FASILITATOR</option>
+                        <option value="LABORAN">LABORAN</option>
+                        <option value="MAHASISWA">MAHASISWA</option>
+                        <option value="OPERATOR SEKOLAH">OPERATOR SEKOLAH</option>
+                        <option value="PAMONG BELAJAR">PAMONG BELAJAR</option>
+                        <option value="PENELITI">PENELITI</option>
+                        <option value="PENGAWAS">PENGAWAS</option>
+                        <option value="PRAKTISI">PRAKTISI</option>
+                        <option value="PUSTAKAWAN">PUSTAKAWAN</option>
+                        <option value="TENAGA ADMINISTRASI SEKOLAH (TU)">TENAGA ADMINISTRASI SEKOLAH (TU)</option>
+                        <option value="TUTOR">TUTOR</option>
+                        <option value="WIDYAISWARA">WIDYAISWARA</option>
+                        <option value="PEKERJAAN LAINNYA">PEKERJAAN LAINNYA</option>
+                    </select>
+                </div>
+                <div id="wrap_jenjang">
+                    <label for="id_jenjang">Jenjang Mengajar *</label>
+                    <select id="id_jenjang" name="id_jenjang" required class="form-input">
+                        <option value="">Pilih Jenjang</option>
+                        <option value="1">PAUD</option>
+                        <option value="2">SD</option>
+                        <option value="3">SLTP</option>
+                        <option value="4">SLTA</option>
+                        <option value="5">PERGURUAN TINGGI</option>
+                        <option value="6">KURSUS/BIMBEL</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2" id="wrap_bidang">
+                    <label for="bidang_studi">Mata Pelajaran / Bidang Studi *</label>
+                    <select id="bidang_studi" name="bidang_studi" required class="form-input"></select>
+                    <div id="bidang_studi_lainnya_container" class="mt-3 hidden">
+                        <input type="text" id="bidang_studi_lainnya" name="bidang_studi_lainnya" class="form-input" placeholder="Tulis Bidang Studi Anda...">
+                    </div>
+                </div>
+                <div id="catatan_nonguru" class="md:col-span-2 hidden">
+                    <p class="text-sm text-gray-500 bg-gray-50 border border-dashed border-gray-300 rounded-lg px-4 py-3">
+                        <i class="fas fa-info-circle mr-1 text-blue-500"></i> Jenjang Mengajar dan Mata Pelajaran hanya diisi oleh <b>Guru</b>. Pekerjaan Anda tidak memerlukannya, silakan lanjut menyimpan data.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- BAGIAN 4: DATA INSTANSI & UNIT KERJA -->
+        <div class="section-card">
+            <h2 class="head-title">Data Instansi & Unit Kerja</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="instansi">Nama Instansi / Sekolah *</label>
+                    <input type="text" id="instansi" name="instansi" required class="form-input">
+                </div>
+                <div>
+                    <label for="npsn">NPSN Sekolah (8 Digit Kemendikbud)</label>
+                    <input type="text" id="npsn" name="npsn" placeholder="Contoh: 70035380" maxlength="15" class="form-input">
+                    <p class="text-xs text-gray-500 mt-1">Digunakan untuk otomatis terhubung ke Dasbor CBT Sekolah.</p>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="alamat_instansi">Alamat Instansi</label>
+                    <textarea id="alamat_instansi" name="alamat_instansi" rows="2" class="form-input"></textarea>
+                </div>
+                <div>
+                    <label for="inklusi">Sekolah Inklusi?</label>
+                    <select id="inklusi" name="inklusi" class="form-input">
+                        <option value="Tidak">Bukan</option>
+                        <option value="Ya">Ya</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Wilayah Instansi (Lock)</label>
+                    <div id="wilayah-lock" class="w-full px-4 py-2.5 bg-gray-100 border border-dashed border-gray-300 rounded-lg text-gray-500 text-sm font-medium">
+                        DPD Kota Bandar Lampung, Prov. Lampung
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOMBOL SIMPAN SEMUA DATA -->
+        <div class="flex justify-center mb-8">
+            <button type="submit" name="simpan" class="bg-blue-800 hover:bg-blue-900 text-white font-bold py-3.5 px-10 rounded-xl shadow-lg transition transform hover:scale-[1.02] active:scale-95 text-sm sm:text-base">
+                <i class="fas fa-save mr-2"></i> SIMPAN SEMUA DATA
+            </button>
+        </div>
+    </form>
+
+    <!-- TOMBOL DROPDOWN GANTI PASSWORD (GAMBAR 4 & 5) -->
+    <div class="text-center mt-2 mb-6">
+        <button type="button" id="btnTogglePassword" class="inline-flex items-center space-x-2 text-sm font-semibold text-gray-600 hover:text-blue-800 bg-white hover:bg-gray-100 border border-gray-300 rounded-xl px-5 py-3 transition shadow-sm">
+            <i class="fas fa-key text-amber-500"></i>
+            <span id="textTogglePassword">Ingin Ganti Password Akun? Klik di sini</span>
+            <i id="iconTogglePassword" class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+        </button>
+    </div>
+
+    <!-- FORM GANTI PASSWORD (TERSEMBUNYI SECARA DEFAULT, MUNCUL SEPERTI GAMBAR 5) -->
+    <div id="passwordSection" class="hidden section-card border-2 border-amber-200 bg-amber-50/40 mb-12">
+        <div class="flex items-center justify-between mb-3 border-b border-amber-200 pb-3">
+            <h2 class="text-lg font-bold text-gray-800 flex items-center">
+                <i class="fas fa-shield-alt text-amber-600 mr-2"></i> Ganti Password Akun
+            </h2>
+            <button type="button" id="btnClosePassword" class="text-gray-400 hover:text-red-500 text-sm font-medium">
+                <i class="fas fa-times mr-1"></i> Tutup
+            </button>
+        </div>
+        <p class="text-xs text-gray-500 mb-4">Masukkan password baru yang mudah Anda ingat (minimal 6 karakter). Klik ikon mata untuk melihat password yang Anda ketik.</p>
+
+        <form onsubmit="saveNewPassword(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Sandi Baru</label>
+                <div class="relative">
+                    <input type="password" id="input_pass_baru" name="password_baru" required minlength="6" placeholder="Minimal 6 karakter" class="form-input pr-10">
+                    <button type="button" onclick="togglePasswordVisibility('input_pass_baru', 'eye_pass_baru')" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600 focus:outline-none" tabindex="-1">
+                        <i id="eye_pass_baru" class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Ulangi Sandi Baru</label>
+                <div class="relative">
+                    <input type="password" id="input_pass_konfirm" name="konfirmasi_password" required minlength="6" placeholder="Ketik ulang sandi baru" class="form-input pr-10">
+                    <button type="button" onclick="togglePasswordVisibility('input_pass_konfirm', 'eye_pass_konfirm')" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600 focus:outline-none" tabindex="-1">
+                        <i id="eye_pass_konfirm" class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <div>
+                <button type="submit" name="ubah_password" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-lg shadow transition text-sm">
+                    <i class="fas fa-save mr-1"></i> SIMPAN SANDI BARU
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<!-- MODAL CROPPER FOTO PROFIL -->
+<div id="cropperModal" class="fixed inset-0 bg-black bg-opacity-75 z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-lg flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold text-gray-800">Sesuaikan Foto Profil</h3>
+            <button type="button" id="btnCloseModalTop" class="text-gray-500 hover:text-red-500">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <div class="img-container mb-4 rounded-lg border-2 border-dashed border-gray-300">
+            <img id="imageToCrop" src="" alt="Gambar untuk dicrop">
+        </div>
+
+        <div class="flex justify-center space-x-4 mb-6">
+            <button type="button" id="btnRotateLeft" class="bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded-lg shadow transition text-sm font-semibold">
+                <i class="fas fa-undo mr-1"></i> Putar Kiri
+            </button>
+            <button type="button" id="btnRotateRight" class="bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded-lg shadow transition text-sm font-semibold">
+                <i class="fas fa-redo mr-1"></i> Putar Kanan
+            </button>
+        </div>
+
+        <div class="flex justify-end space-x-3">
+            <button type="button" id="btnCancelCrop" class="bg-red-500 text-white px-5 py-2.5 rounded-lg hover:bg-red-600 transition font-semibold text-sm">Batal</button>
+            <button type="button" id="btnApplyCrop" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition font-semibold text-sm">
+                <i class="fas fa-crop-alt mr-1"></i> Potong & Terapkan
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST NOTIFIKASI -->
+<div id="toast" class="fixed top-20 right-4 z-[70] hidden items-center gap-2 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold text-white bg-emerald-600">
+    <i class="fas fa-check-circle"></i> <span id="toast-msg">Berhasil disimpan!</span>
+</div>
+
+<!-- FOOTER -->
+<footer class="fixed bottom-0 w-full bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] z-50 pb-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+        <a href="sosial-jsit.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-700 transition">
+            <i class="fas fa-users text-lg"></i>
+            <span class="text-[10px] mt-1 font-medium text-gray-500">Kabar Guru</span>
+        </a>
+        <a href="inbox.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-700 transition">
+            <i class="fas fa-comment-dots text-lg"></i>
+            <span class="text-[10px] mt-1 font-medium text-gray-500">Pesan</span>
+        </a>
+        <a href="kta.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-700 transition">
+            <i class="fas fa-id-card text-lg text-blue-600"></i>
+            <span class="text-[10px] mt-1 font-medium text-gray-500">KTA</span>
+        </a>
+        <a href="dashboard.html" class="flex flex-col items-center justify-center text-blue-800 transition">
+            <i class="fas fa-user-circle text-xl"></i>
+            <span class="text-[10px] mt-1 font-bold">Profil Saya</span>
+        </a>
+    </div>
+</footer>
+
+<div class="h-24"></div>
+<div class="text-center pb-8 opacity-40 text-[9px] uppercase tracking-widest text-gray-500">
+    JSIT Wilayah Lampung • Sharing and Growing Together
+</div>
+
+<script>
+const MEMBERS_KEY = 'jsit_members_db';
+const CURRENT_USER_KEY = 'jsit_current_user';
+
+const bidangStudiData = {
+    "1": ["Pendidikan Anak Usia Dini","Stimulasi Perkembangan Anak","Pembelajaran Berbasis Bermain","Pengembangan Karakter Dini","Psikologi Perkembangan Anak","Metode Montessori","Pendidikan Inklusif PAUD","Seni Kreatif Anak","Lainnya"],
+    "2": ["Guru Kelas","Pendidikan Pancasila","Bahasa Indonesia","Matematika","IPAS","Bahasa Inggris","PJOK","Seni Budaya","Pendidikan Agama Islam","Bimbingan Konseling","Lainnya"],
+    "3": ["Pendidikan Agama Islam","Pendidikan Pancasila","Bahasa Indonesia","Matematika","IPA","IPS","Bahasa Inggris","Seni Budaya","PJOK","Prakarya dan Kewirausahaan","Informatika","Al-Qur'an Hadis","Akidah Akhlak","Fikih","Sejarah Kebudayaan Islam","Bahasa Arab","Bimbingan Konseling","Lainnya"],
+    "4": ["Pendidikan Pancasila","Bahasa Indonesia","Matematika (Umum)","Matematika (Tingkat Lanjut)","Bahasa Inggris","PJOK","Sejarah","Informatika","Seni Budaya","Fisika","Kimia","Biologi","Geografi","Ekonomi","Sosiologi","Bahasa Arab","Pendidikan Agama Islam","Bimbingan Konseling SMA","Lainnya"],
+    "5": ["Matematika","Fisika","Kimia","Biologi","Bahasa Indonesia","Bahasa Inggris","Teknik Informatika","Manajemen Pendidikan","Administrasi Pendidikan","Psikologi","Pendidikan Agama Islam","Lainnya"],
+    "6": ["Kursus Bahasa Inggris","Kursus Komputer dan Teknologi","Bimbingan Belajar SD","Bimbingan Belajar SMP","Bimbingan Belajar SMA","Pelatihan Vokasional","Lainnya"]
+};
+
+const kabupatenData = [
+    { id_propinsi: "12", nama_propinsi: "Prov. Lampung", kabupaten: [
+        { id_kabupaten: "1214", nama_kabupaten: "Kota Bandar Lampung" },
+        { id_kabupaten: "1215", nama_kabupaten: "Kota Metro" },
+        { id_kabupaten: "1201", nama_kabupaten: "Kab. Lampung Selatan" },
+        { id_kabupaten: "1202", nama_kabupaten: "Kab. Lampung Tengah" },
+        { id_kabupaten: "1203", nama_kabupaten: "Kab. Lampung Utara" },
+        { id_kabupaten: "1204", nama_kabupaten: "Kab. Lampung Barat" },
+        { id_kabupaten: "1205", nama_kabupaten: "Kab. Tulang Bawang" },
+        { id_kabupaten: "1206", nama_kabupaten: "Kab. Tanggamus" },
+        { id_kabupaten: "1207", nama_kabupaten: "Kab. Lampung Timur" },
+        { id_kabupaten: "1208", nama_kabupaten: "Kab. Way Kanan" },
+        { id_kabupaten: "1209", nama_kabupaten: "Kab. Pesawaran" },
+        { id_kabupaten: "1210", nama_kabupaten: "Kab. Pringsewu" },
+        { id_kabupaten: "1211", nama_kabupaten: "Kab. Mesuji" },
+        { id_kabupaten: "1212", nama_kabupaten: "Kab. Tulang Bawang Barat" },
+        { id_kabupaten: "1213", nama_kabupaten: "Kab. Pesisir Barat" }
+    ]},
+    { id_propinsi: "11", nama_propinsi: "Prov. Sumatera Selatan", kabupaten: [
+        { id_kabupaten: "1114", nama_kabupaten: "Kota Palembang" },
+        { id_kabupaten: "1117", nama_kabupaten: "Kota Pagar Alam" },
+        { id_kabupaten: "1116", nama_kabupaten: "Kota Lubuk Linggau" },
+        { id_kabupaten: "1115", nama_kabupaten: "Kota Prabumulih" }
+    ]},
+    { id_propinsi: "02", nama_propinsi: "Prov. Jawa Barat", kabupaten: [
+        { id_kabupaten: "0219", nama_kabupaten: "Kota Bandung" },
+        { id_kabupaten: "0220", nama_kabupaten: "Kota Bogor" },
+        { id_kabupaten: "0223", nama_kabupaten: "Kota Bekasi" },
+        { id_kabupaten: "0224", nama_kabupaten: "Kota Depok" }
+    ]},
+    { id_propinsi: "01", nama_propinsi: "Prov. D.K.I. Jakarta", kabupaten: [
+        { id_kabupaten: "0102", nama_kabupaten: "Kota Jakarta Pusat" },
+        { id_kabupaten: "0104", nama_kabupaten: "Kota Jakarta Barat" },
+        { id_kabupaten: "0105", nama_kabupaten: "Kota Jakarta Selatan" },
+        { id_kabupaten: "0106", nama_kabupaten: "Kota Jakarta Timur" },
+        { id_kabupaten: "0103", nama_kabupaten: "Kota Jakarta Utara" }
+    ]},
+    { id_propinsi: "28", nama_propinsi: "Prov. Banten", kabupaten: [
+        { id_kabupaten: "2806", nama_kabupaten: "Kota Tangerang" },
+        { id_kabupaten: "2808", nama_kabupaten: "Kota Tangerang Selatan" },
+        { id_kabupaten: "2807", nama_kabupaten: "Kota Serang" }
+    ]}
+];
+
+let cropper;
+let currentMemberIdx = -1;
+let membersDB = [];
+
+function getMembersDB() {
+    try {
+        const s = JSON.parse(localStorage.getItem(MEMBERS_KEY));
+        if (Array.isArray(s) && s.length > 0) return s;
+    } catch (e) {}
+    return [{
+        npa: '18.71.00482',
+        username: 'ramzil',
+        nama: 'RAMZIL HUDA',
+        gelar_depan: '',
+        gelar_belakang: 'S.Pd.I.',
+        no_ktp: '1672012107880003',
+        pendidikan: 'S1',
+        jenis_kelamin: 'L',
+        gol_darah: 'O+',
+        tempat_lahir: 'Pagaralam',
+        tanggal_lahir: '1988-07-21',
+        sekolah: 'SMP IT Al Firdaus Bandar Lampung',
+        npsn: '70035380',
+        alamat_instansi: 'Jl. Bukit Kemiling Permai Raya, Kemiling Permai, Kec. Kemiling, Kota Bandar Lampung, Lampung 35152',
+        inklusi: 'Ya',
+        dpd: 'DPD Kota Bandar Lampung',
+        alamat_rumah: '',
+        prov_rumah: '12',
+        kab_rumah: '1214',
+        pekerjaan: 'GURU',
+        jenjang: '3',
+        bidang_studi: 'Informatika',
+        email: 'ramzil@jsitlampung.or.id',
+        wa: '085366685084',
+        pass: '123456',
+        role: 'Guru / Anggota',
+        status: 'Aktif',
+        foto: ''
+    }];
+}
+
+function findCurrentMemberIndex(list) {
+    let cur = null;
+    try { cur = JSON.parse(localStorage.getItem(CURRENT_USER_KEY)); } catch (e) {}
+    if (cur) {
+        const byUser = list.findIndex(m => cur.username && m.username && m.username.toLowerCase() === cur.username.toLowerCase());
+        if (byUser >= 0) return byUser;
+        const byNpa = list.findIndex(m => cur.npa && m.npa === cur.npa);
+        if (byNpa >= 0) return byNpa;
+    }
+    return 0;
+}
+
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.className = `fixed top-20 right-4 z-[70] flex items-center gap-2 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold text-white ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
+    setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3000);
+}
+
+function populateProvinsi(selectedProv, selectedKab) {
+    const provSel = $('#id_propinsi_rumah');
+    provSel.html('<option value="">Pilih Provinsi</option>');
+    kabupatenData.forEach(p => {
+        provSel.append(`<option value="${p.id_propinsi}" ${p.id_propinsi == selectedProv ? 'selected' : ''}>${p.nama_propinsi}</option>`);
+    });
+    loadKab(selectedProv, selectedKab);
+}
+
+function loadKab(provId, selectedId) {
+    const select = $('#id_kabupaten_rumah');
+    select.html('<option value="">Pilih Kabupaten/Kota</option>');
+    const prov = kabupatenData.find(p => p.id_propinsi == provId);
+    if (prov && prov.kabupaten) {
+        prov.kabupaten.forEach(k => {
+            select.append(`<option value="${k.id_kabupaten}" ${k.id_kabupaten == selectedId ? 'selected' : ''}>${k.nama_kabupaten}</option>`);
+        });
+    }
+}
+
+function updateBidangStudi(jenjangId, selected = '') {
+    const select = $('#bidang_studi');
+    select.html('<option value="">Pilih Bidang Studi</option>');
+    if (jenjangId && bidangStudiData[jenjangId]) {
+        bidangStudiData[jenjangId].forEach(b => {
+            select.append(`<option value="${b}" ${selected === b ? 'selected' : ''}>${b}</option>`);
+        });
+    }
+    if (selected && jenjangId && bidangStudiData[jenjangId] && !bidangStudiData[jenjangId].includes(selected)) {
+        select.val('Lainnya');
+        $('#bidang_studi_lainnya').val(selected);
+    }
+    toggleLainnya(select.val());
+}
+
+function toggleLainnya(v) {
+    if (v === 'Lainnya') $('#bidang_studi_lainnya_container').removeClass('hidden');
+    else $('#bidang_studi_lainnya_container').addClass('hidden');
+}
+
+function sesuaikanBidangGuru(savedBidang = '') {
+    const isGuru = $('#id_pekerjaan').val() === 'GURU';
+    $('#wrap_jenjang, #wrap_bidang').toggleClass('hidden', !isGuru);
+    $('#catatan_nonguru').toggleClass('hidden', isGuru);
+    $('#id_jenjang').prop('required', isGuru);
+    $('#bidang_studi').prop('required', isGuru);
+    if (!isGuru) {
+        $('#id_jenjang').val('');
+        $('#bidang_studi').html('<option value="">Pilih Bidang Studi</option>');
+        $('#bidang_studi_lainnya').val('');
+        $('#bidang_studi_lainnya_container').addClass('hidden');
+    } else if ($('#id_jenjang').val()) {
+        updateBidangStudi($('#id_jenjang').val(), savedBidang);
+    }
+}
+
+function loadMemberToForm() {
+    membersDB = getMembersDB();
+    currentMemberIdx = findCurrentMemberIndex(membersDB);
+    const m = membersDB[currentMemberIdx];
+
+    if (!m) return;
+
+    // Header profil
+    const namaBersih = (m.nama || 'ANGGOTA JSIT').split(',')[0].toUpperCase();
+    $('#display-nama').text(m.nama || 'ANGGOTA JSIT');
+    $('#display-npa').text(m.npa || '-');
+    if (m.foto) {
+        $('#img-preview').attr('src', m.foto);
+        $('#foto_base64').val(m.foto);
+    }
+
+    // Identitas
+    $('#no_ktp').val(m.no_ktp || '');
+    $('#nama_anggota').val(namaBersih);
+    $('#gelar_depan').val(m.gelar_depan || '');
+    $('#gelar_belakang').val(m.gelar_belakang || '');
+    $('#pendidikan').val(m.pendidikan || 'S1');
+    $('#jenis_kelamin').val(m.jenis_kelamin || 'L');
+    $('#gol_darah').val(m.gol_darah || '');
+    $('#tempat_lahir').val(m.tempat_lahir || '');
+    $('#tanggal_lahir').val(m.tanggal_lahir || '');
+    $('#email_anggota').val(m.email || '');
+    $('#telepon_handphone').val(m.wa || '');
+
+    // Alamat
+    $('#alamat_rumah').val(m.alamat_rumah || '');
+    populateProvinsi(m.prov_rumah || '12', m.kab_rumah || '1214');
+
+    // Profesional
+    $('#id_pekerjaan').val(m.pekerjaan || 'GURU');
+    $('#id_jenjang').val(m.jenjang || '3');
+    sesuaikanBidangGuru(m.bidang_studi || 'Informatika');
+
+    // Instansi
+    $('#instansi').val(m.sekolah || '');
+    $('#npsn').val(m.npsn || '');
+    $('#alamat_instansi').val(m.alamat_instansi || '');
+    $('#inklusi').val(m.inklusi || 'Tidak');
+    $('#wilayah-lock').text(`${m.dpd || 'DPD Kota Bandar Lampung'}, Prov. Lampung`);
+}
+
+function saveBiodata(e) {
+    e.preventDefault();
+
+    const nameVal = $('#nama_anggota').val().trim().toUpperCase();
+    const forbidden = [',', 'S.Pd', 'M.Pd', 'Dr.', 'Drs.', 'Ir.', 'H.', 'Hj.'];
+    if (forbidden.some(p => nameVal.toLowerCase().includes(p.toLowerCase()))) {
+        alert("Hapus Gelar atau Koma dari Nama Lengkap!");
+        return;
+    }
+
+    const nikVal = $('#no_ktp').val().trim();
+    if (nikVal.length !== 16) {
+        alert("NIK harus terdiri dari 16 digit angka!");
+        return;
+    }
+
+    const m = membersDB[currentMemberIdx] || {};
+    const gelarBelakang = $('#gelar_belakang').val().trim();
+    const gelarDepan = $('#gelar_depan').val().trim();
+    const namaTampil = `${gelarDepan ? gelarDepan + ' ' : ''}${nameVal}${gelarBelakang ? ', ' + gelarBelakang : ''}`.trim();
+
+    let bidangFinal = $('#bidang_studi').val() || '';
+    if (bidangFinal === 'Lainnya') {
+        bidangFinal = $('#bidang_studi_lainnya').val().trim() || 'Lainnya';
+    }
+
+    const updated = {
+        ...m,
+        nama: namaTampil,
+        nama_polos: nameVal,
+        no_ktp: nikVal,
+        gelar_depan: gelarDepan,
+        gelar_belakang: gelarBelakang,
+        pendidikan: $('#pendidikan').val(),
+        jenis_kelamin: $('#jenis_kelamin').val(),
+        gol_darah: $('#gol_darah').val(),
+        tempat_lahir: $('#tempat_lahir').val().trim(),
+        tanggal_lahir: $('#tanggal_lahir').val(),
+        email: $('#email_anggota').val().trim(),
+        wa: $('#telepon_handphone').val().trim(),
+        alamat_rumah: $('#alamat_rumah').val().trim(),
+        prov_rumah: $('#id_propinsi_rumah').val(),
+        kab_rumah: $('#id_kabupaten_rumah').val(),
+        pekerjaan: $('#id_pekerjaan').val(),
+        jenjang: $('#id_pekerjaan').val() === 'GURU' ? $('#id_jenjang').val() : '',
+        bidang_studi: $('#id_pekerjaan').val() === 'GURU' ? bidangFinal : '',
+        sekolah: $('#instansi').val().trim(),
+        npsn: $('#npsn').val().trim(),
+        alamat_instansi: $('#alamat_instansi').val().trim(),
+        inklusi: $('#inklusi').val(),
+        foto: $('#foto_base64').val() || m.foto || ''
+    };
+
+    membersDB[currentMemberIdx] = updated;
+    localStorage.setItem(MEMBERS_KEY, JSON.stringify(membersDB));
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updated));
+
+    $('#display-nama').text(updated.nama);
+    $('#upload-status').addClass('hidden');
+    showToast('Semua data & foto profil berhasil disimpan dan disinkronkan ke Admin!');
+}
+
+function saveNewPassword(e) {
+    e.preventDefault();
+    const p1 = $('#input_pass_baru').val();
+    const p2 = $('#input_pass_konfirm').val();
+
+    if (p1.length < 6) {
+        showToast('Password minimal 6 karakter!', true);
+        return;
+    }
+    if (p1 !== p2) {
+        showToast('Konfirmasi password tidak cocok!', true);
+        return;
+    }
+
+    membersDB[currentMemberIdx].pass = p1;
+    localStorage.setItem(MEMBERS_KEY, JSON.stringify(membersDB));
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(membersDB[currentMemberIdx]));
+
+    $('#input_pass_baru, #input_pass_konfirm').val('');
+    showToast('Password baru berhasil disimpan & tersinkronisasi dengan Admin!');
+}
+
+function togglePasswordVisibility(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (!input || !icon) return;
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+$(document).ready(function() {
+    loadMemberToForm();
+
+    $('#no_ktp').on('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
+    $('#nama_anggota').on('input', function() { this.value = this.value.toUpperCase(); });
+    $('#id_propinsi_rumah').change(function() { loadKab(this.value, ''); });
+    $('#id_jenjang').change(function() { updateBidangStudi(this.value); });
+    $('#bidang_studi').change(function() { toggleLainnya(this.value); });
+    $('#id_pekerjaan').change(function() { sesuaikanBidangGuru(''); });
+
+    // Cropper Foto Profil
+    const imageToCrop = document.getElementById('imageToCrop');
+    $('#foto').on('change', function(e) {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                imageToCrop.src = event.target.result;
+                $('#cropperModal').removeClass('hidden').addClass('flex');
+                if (cropper) cropper.destroy();
+                cropper = new Cropper(imageToCrop, {
+                    aspectRatio: 1,
+                    viewMode: 1,
+                    autoCropArea: 0.85,
+                    dragMode: 'move',
+                    guides: true,
+                    center: true,
+                    cropBoxMovable: true,
+                    cropBoxResizable: true
+                });
+            };
+            reader.readAsDataURL(files[0]);
+        }
+    });
+
+    $('#btnRotateLeft').click(() => { if (cropper) cropper.rotate(-90); });
+    $('#btnRotateRight').click(() => { if (cropper) cropper.rotate(90); });
+
+    function closeCropModal() {
+        $('#cropperModal').removeClass('flex').addClass('hidden');
+        $('#foto').val('');
+        if (cropper) { cropper.destroy(); cropper = null; }
+    }
+    $('#btnCancelCrop, #btnCloseModalTop').click(closeCropModal);
+
+    $('#btnApplyCrop').click(function() {
+        if (!cropper) return;
+        const canvas = cropper.getCroppedCanvas({
+            width: 300,
+            height: 300,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high'
+        });
+        const base64Image = canvas.toDataURL('image/jpeg', 0.78);
+        $('#foto_base64').val(base64Image);
+        $('#img-preview').attr('src', base64Image);
+        $('#upload-status').removeClass('hidden').fadeIn();
+
+        // Langsung sinkronkan foto ke DB agar langsung muncul di admin.html meski user lupa klik simpan
+        if (membersDB[currentMemberIdx]) {
+            membersDB[currentMemberIdx].foto = base64Image;
+            localStorage.setItem(MEMBERS_KEY, JSON.stringify(membersDB));
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(membersDB[currentMemberIdx]));
+        }
+
+        $('#cropperModal').removeClass('flex').addClass('hidden');
+        cropper.destroy();
+        cropper = null;
+        showToast('Foto profil diperbarui & tersinkronisasi!');
+    });
+
+    // Toggle Dropdown Ganti Password (Gambar 5)
+    $('#btnTogglePassword, #btnClosePassword').on('click', function() {
+        const section = $('#passwordSection');
+        const icon = $('#iconTogglePassword');
+        const text = $('#textTogglePassword');
+
+        if (section.hasClass('hidden')) {
+            section.removeClass('hidden');
+            icon.addClass('rotate-180');
+            text.text('Tutup Form Ganti Password');
+            $('html, body').animate({ scrollTop: section.offset().top - 85 }, 300);
+        } else {
+            section.addClass('hidden');
+            icon.removeClass('rotate-180');
+            text.text('Ingin Ganti Password Akun? Klik di sini');
+        }
+    });
+});
+</script>
+</body>
+</html>
